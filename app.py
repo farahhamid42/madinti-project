@@ -1,0 +1,135 @@
+import os
+from flask import Flask, jsonify, request, send_from_directory
+from flask_cors import CORS
+from database import init_db, get_all_locations, get_locations_by_category, search_locations, get_location_by_id
+from chatbot import chat_with_gemini, get_quick_recommendations
+
+app = Flask(__name__, static_folder='static', static_url_path='')
+CORS(app)
+
+app.config['SECRET_KEY'] = os.environ.get('SESSION_SECRET', 'madinti-secret-key')
+
+init_db()
+
+@app.route('/')
+def index():
+    """Serve the main page."""
+    return send_from_directory('static', 'index.html')
+
+@app.route('/api/locations', methods=['GET'])
+def api_get_locations():
+    """Get all locations or filter by category."""
+    category = request.args.get('category')
+    
+    if category:
+        locations = get_locations_by_category(category)
+    else:
+        locations = get_all_locations()
+    
+    return jsonify({
+        "success": True,
+        "count": len(locations),
+        "locations": locations
+    })
+
+@app.route('/api/locations/search', methods=['GET'])
+def api_search_locations():
+    """Search locations by query."""
+    query = request.args.get('q', '')
+    
+    if not query:
+        return jsonify({
+            "success": False,
+            "error": "Search query is required"
+        }), 400
+    
+    locations = search_locations(query)
+    
+    return jsonify({
+        "success": True,
+        "query": query,
+        "count": len(locations),
+        "locations": locations
+    })
+
+@app.route('/api/locations/<int:location_id>', methods=['GET'])
+def api_get_location(location_id):
+    """Get a specific location by ID."""
+    location = get_location_by_id(location_id)
+    
+    if location:
+        return jsonify({
+            "success": True,
+            "location": location
+        })
+    else:
+        return jsonify({
+            "success": False,
+            "error": "Location not found"
+        }), 404
+
+@app.route('/api/categories', methods=['GET'])
+def api_get_categories():
+    """Get available categories."""
+    categories = [
+        {"id": "gym", "name": "Gyms & Fitness", "icon": "dumbbell"},
+        {"id": "walking_path", "name": "Walking Paths", "icon": "route"},
+        {"id": "health_center", "name": "Health Centers", "icon": "hospital"},
+        {"id": "healthy_restaurant", "name": "Healthy Restaurants", "icon": "utensils"},
+        {"id": "sports_facility", "name": "Sports Facilities", "icon": "futbol"}
+    ]
+    
+    return jsonify({
+        "success": True,
+        "categories": categories
+    })
+
+@app.route('/api/recommendations', methods=['GET'])
+def api_get_recommendations():
+    """Get quick recommendations."""
+    category = request.args.get('category')
+    recommendations = get_quick_recommendations(category)
+    
+    return jsonify({
+        "success": True,
+        "recommendations": recommendations
+    })
+
+@app.route('/api/chat', methods=['POST'])
+def api_chat():
+    """Chat with the AI assistant."""
+    data = request.get_json()
+    
+    if not data or 'message' not in data:
+        return jsonify({
+            "success": False,
+            "error": "Message is required"
+        }), 400
+    
+    user_message = data['message']
+    conversation_history = data.get('history', [])
+    
+    response = chat_with_gemini(user_message, conversation_history)
+    
+    return jsonify({
+        "success": True,
+        "response": response
+    })
+
+@app.route('/api/health', methods=['GET'])
+def health_check():
+    """Health check endpoint."""
+    return jsonify({
+        "status": "healthy",
+        "service": "Madinti API"
+    })
+
+@app.after_request
+def add_header(response):
+    response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+    response.headers['Pragma'] = 'no-cache'
+    response.headers['Expires'] = '0'
+    return response
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5000, debug=True)

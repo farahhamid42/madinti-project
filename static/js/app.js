@@ -1,0 +1,426 @@
+let map;
+let markers = [];
+let locations = [];
+let conversationHistory = [];
+
+const categoryIcons = {
+    gym: 'fa-dumbbell',
+    walking_path: 'fa-route',
+    health_center: 'fa-hospital',
+    healthy_restaurant: 'fa-utensils',
+    sports_facility: 'fa-futbol'
+};
+
+const categoryNames = {
+    gym: 'Gym & Fitness',
+    walking_path: 'Walking Path',
+    health_center: 'Health Center',
+    healthy_restaurant: 'Healthy Restaurant',
+    sports_facility: 'Sports Facility'
+};
+
+const categoryColors = {
+    gym: '#e74c3c',
+    walking_path: '#27ae60',
+    health_center: '#3498db',
+    healthy_restaurant: '#f39c12',
+    sports_facility: '#9b59b6'
+};
+
+document.addEventListener('DOMContentLoaded', function() {
+    initMap();
+    loadCategories();
+    loadLocations();
+    setupEventListeners();
+});
+
+function initMap() {
+    map = L.map('map').setView([40.7128, -74.0060], 13);
+    
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(map);
+}
+
+async function loadCategories() {
+    try {
+        const response = await fetch('/api/categories');
+        const data = await response.json();
+        
+        if (data.success) {
+            renderCategories(data.categories);
+        }
+    } catch (error) {
+        console.error('Error loading categories:', error);
+    }
+}
+
+function renderCategories(categories) {
+    const container = document.getElementById('category-list');
+    container.innerHTML = '';
+    
+    const allBtn = document.createElement('button');
+    allBtn.className = 'category-btn active';
+    allBtn.innerHTML = '<i class="fas fa-list"></i> All';
+    allBtn.dataset.category = '';
+    container.appendChild(allBtn);
+    
+    categories.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.className = 'category-btn';
+        btn.innerHTML = `<i class="fas ${categoryIcons[cat.id]}"></i> ${cat.name}`;
+        btn.dataset.category = cat.id;
+        container.appendChild(btn);
+    });
+}
+
+async function loadLocations(category = '') {
+    try {
+        let url = '/api/locations';
+        if (category) {
+            url += `?category=${category}`;
+        }
+        
+        const response = await fetch(url);
+        const data = await response.json();
+        
+        if (data.success) {
+            locations = data.locations;
+            renderLocationsList(locations);
+            updateMapMarkers(locations);
+            renderLocationsGrid(locations);
+        }
+    } catch (error) {
+        console.error('Error loading locations:', error);
+    }
+}
+
+function renderLocationsList(locs) {
+    const container = document.querySelector('#location-list .locations-container');
+    container.innerHTML = '';
+    
+    locs.forEach(loc => {
+        const card = document.createElement('div');
+        card.className = 'location-card';
+        card.innerHTML = `
+            <h4>${loc.name}</h4>
+            <span class="category-badge">${categoryNames[loc.category] || loc.category}</span>
+            <div class="rating">
+                ${getStarRating(loc.rating)} ${loc.rating}/5
+            </div>
+            <p class="address"><i class="fas fa-map-marker-alt"></i> ${loc.address}</p>
+        `;
+        card.addEventListener('click', () => showLocationDetails(loc));
+        container.appendChild(card);
+    });
+}
+
+function renderLocationsGrid(locs) {
+    const container = document.getElementById('locations-grid');
+    container.innerHTML = '';
+    
+    locs.forEach(loc => {
+        const card = document.createElement('div');
+        card.className = 'location-card-large';
+        card.innerHTML = `
+            <div class="card-header">
+                <h3>${loc.name}</h3>
+                <span class="category"><i class="fas ${categoryIcons[loc.category]}"></i> ${categoryNames[loc.category] || loc.category}</span>
+            </div>
+            <div class="card-body">
+                <p>${loc.description}</p>
+                <p><i class="fas fa-map-marker-alt"></i> ${loc.address}</p>
+            </div>
+            <div class="card-footer">
+                <span class="rating">${getStarRating(loc.rating)} ${loc.rating}/5</span>
+                <span class="hours"><i class="fas fa-clock"></i> ${loc.hours}</span>
+            </div>
+        `;
+        card.addEventListener('click', () => showLocationDetails(loc));
+        container.appendChild(card);
+    });
+}
+
+function updateMapMarkers(locs) {
+    markers.forEach(marker => map.removeLayer(marker));
+    markers = [];
+    
+    locs.forEach(loc => {
+        const color = categoryColors[loc.category] || '#2ecc71';
+        
+        const icon = L.divIcon({
+            className: 'custom-marker',
+            html: `<div style="background-color: ${color}; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; box-shadow: 0 2px 5px rgba(0,0,0,0.3);"><i class="fas ${categoryIcons[loc.category]}"></i></div>`,
+            iconSize: [30, 30],
+            iconAnchor: [15, 15]
+        });
+        
+        const marker = L.marker([loc.latitude, loc.longitude], { icon })
+            .addTo(map)
+            .bindPopup(`
+                <b>${loc.name}</b><br>
+                ${categoryNames[loc.category]}<br>
+                Rating: ${loc.rating}/5<br>
+                <small>${loc.address}</small>
+            `);
+        
+        marker.on('click', () => showLocationDetails(loc));
+        markers.push(marker);
+    });
+    
+    if (locs.length > 0) {
+        const bounds = L.latLngBounds(locs.map(loc => [loc.latitude, loc.longitude]));
+        map.fitBounds(bounds, { padding: [50, 50] });
+    }
+}
+
+function getStarRating(rating) {
+    const fullStars = Math.floor(rating);
+    const halfStar = rating % 1 >= 0.5;
+    let stars = '';
+    
+    for (let i = 0; i < fullStars; i++) {
+        stars += '<i class="fas fa-star"></i>';
+    }
+    if (halfStar) {
+        stars += '<i class="fas fa-star-half-alt"></i>';
+    }
+    const emptyStars = 5 - fullStars - (halfStar ? 1 : 0);
+    for (let i = 0; i < emptyStars; i++) {
+        stars += '<i class="far fa-star"></i>';
+    }
+    
+    return stars;
+}
+
+function showLocationDetails(loc) {
+    const modal = document.getElementById('location-modal');
+    const modalBody = document.getElementById('modal-body');
+    
+    let amenities = [];
+    try {
+        amenities = JSON.parse(loc.amenities || '[]');
+    } catch (e) {
+        amenities = [];
+    }
+    
+    modalBody.innerHTML = `
+        <div class="modal-header">
+            <h2>${loc.name}</h2>
+            <span class="category"><i class="fas ${categoryIcons[loc.category]}"></i> ${categoryNames[loc.category] || loc.category}</span>
+        </div>
+        <div class="modal-details">
+            <div class="detail-item">
+                <i class="fas fa-star"></i>
+                <div>
+                    <div class="label">Rating</div>
+                    <div class="value">${getStarRating(loc.rating)} ${loc.rating}/5</div>
+                </div>
+            </div>
+            <div class="detail-item">
+                <i class="fas fa-info-circle"></i>
+                <div>
+                    <div class="label">Description</div>
+                    <div class="value">${loc.description}</div>
+                </div>
+            </div>
+            <div class="detail-item">
+                <i class="fas fa-map-marker-alt"></i>
+                <div>
+                    <div class="label">Address</div>
+                    <div class="value">${loc.address}</div>
+                </div>
+            </div>
+            <div class="detail-item">
+                <i class="fas fa-clock"></i>
+                <div>
+                    <div class="label">Hours</div>
+                    <div class="value">${loc.hours}</div>
+                </div>
+            </div>
+            ${loc.phone ? `
+            <div class="detail-item">
+                <i class="fas fa-phone"></i>
+                <div>
+                    <div class="label">Phone</div>
+                    <div class="value">${loc.phone}</div>
+                </div>
+            </div>
+            ` : ''}
+            ${loc.website ? `
+            <div class="detail-item">
+                <i class="fas fa-globe"></i>
+                <div>
+                    <div class="label">Website</div>
+                    <div class="value"><a href="${loc.website}" target="_blank">${loc.website}</a></div>
+                </div>
+            </div>
+            ` : ''}
+            ${amenities.length > 0 ? `
+            <div class="detail-item">
+                <i class="fas fa-check-circle"></i>
+                <div>
+                    <div class="label">Amenities</div>
+                    <div class="amenities-list">
+                        ${amenities.map(a => `<span class="amenity-tag">${a}</span>`).join('')}
+                    </div>
+                </div>
+            </div>
+            ` : ''}
+        </div>
+    `;
+    
+    modal.classList.add('active');
+}
+
+function setupEventListeners() {
+    document.querySelectorAll('.nav-link').forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            const section = this.dataset.section;
+            
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            this.classList.add('active');
+            
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(`${section}-section`).classList.add('active');
+            
+            if (section === 'map') {
+                setTimeout(() => map.invalidateSize(), 100);
+            }
+        });
+    });
+    
+    document.getElementById('category-list').addEventListener('click', function(e) {
+        const btn = e.target.closest('.category-btn');
+        if (btn) {
+            document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            loadLocations(btn.dataset.category);
+        }
+    });
+    
+    document.getElementById('category-filter').addEventListener('change', function() {
+        loadLocations(this.value);
+    });
+    
+    let searchTimeout;
+    document.getElementById('search-input').addEventListener('input', function() {
+        clearTimeout(searchTimeout);
+        const query = this.value.trim();
+        
+        searchTimeout = setTimeout(async () => {
+            if (query.length >= 2) {
+                try {
+                    const response = await fetch(`/api/locations/search?q=${encodeURIComponent(query)}`);
+                    const data = await response.json();
+                    if (data.success) {
+                        renderLocationsList(data.locations);
+                        updateMapMarkers(data.locations);
+                    }
+                } catch (error) {
+                    console.error('Search error:', error);
+                }
+            } else if (query.length === 0) {
+                loadLocations();
+            }
+        }, 300);
+    });
+    
+    document.getElementById('send-btn').addEventListener('click', sendMessage);
+    document.getElementById('chat-input').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            sendMessage();
+        }
+    });
+    
+    document.querySelector('.close-modal').addEventListener('click', function() {
+        document.getElementById('location-modal').classList.remove('active');
+    });
+    
+    document.getElementById('location-modal').addEventListener('click', function(e) {
+        if (e.target === this) {
+            this.classList.remove('active');
+        }
+    });
+}
+
+async function sendMessage() {
+    const input = document.getElementById('chat-input');
+    const message = input.value.trim();
+    
+    if (!message) return;
+    
+    addMessage(message, 'user');
+    input.value = '';
+    
+    const typingIndicator = addTypingIndicator();
+    
+    try {
+        const response = await fetch('/api/chat', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                message: message,
+                history: conversationHistory
+            })
+        });
+        
+        const data = await response.json();
+        
+        typingIndicator.remove();
+        
+        if (data.success) {
+            addMessage(data.response, 'bot');
+            conversationHistory.push({ role: 'user', content: message });
+            conversationHistory.push({ role: 'assistant', content: data.response });
+            
+            if (conversationHistory.length > 20) {
+                conversationHistory = conversationHistory.slice(-20);
+            }
+        } else {
+            addMessage('Sorry, I encountered an error. Please try again.', 'bot');
+        }
+    } catch (error) {
+        typingIndicator.remove();
+        addMessage('Sorry, I could not connect to the server. Please try again later.', 'bot');
+    }
+}
+
+function addMessage(content, sender) {
+    const container = document.getElementById('chat-messages');
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `message ${sender}`;
+    messageDiv.innerHTML = `
+        <div class="message-content">
+            <p>${formatMessage(content)}</p>
+        </div>
+    `;
+    container.appendChild(messageDiv);
+    container.scrollTop = container.scrollHeight;
+}
+
+function formatMessage(text) {
+    return text
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.*?)\*/g, '<em>$1</em>')
+        .replace(/\n/g, '<br>');
+}
+
+function addTypingIndicator() {
+    const container = document.getElementById('chat-messages');
+    const typingDiv = document.createElement('div');
+    typingDiv.className = 'message bot';
+    typingDiv.innerHTML = `
+        <div class="message-content typing-indicator">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    `;
+    container.appendChild(typingDiv);
+    container.scrollTop = container.scrollHeight;
+    return typingDiv;
+}
