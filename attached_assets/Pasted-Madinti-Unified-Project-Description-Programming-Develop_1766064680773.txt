@@ -1,0 +1,31 @@
+Madinti – Unified Project Description (Programming & Development Plan)
+
+Madinti is a smart digital platform designed to help users easily find health and sports locations in their city through interactive maps and an AI-powered chatbot. The project is developed using Python as the core programming language and integrates modern technologies to support healthy lifestyles and smart city concepts.
+
+Since the development team needs to learn Python and the required tools first, the project follows a structured one-month plan that combines learning with practical implementation.
+
+In the first phase, the team studies Python fundamentals, backend development concepts, and how APIs work. A Python backend framework such as Flask or FastAPI is chosen to handle system logic, user requests, and data processing. At the same time, the team learns how to use Git and GitHub for collaboration and version control, and studies the basics of AI chatbots and the Gemini API.
+
+After building a strong foundation, the team develops the backend system using Python. A simple database (SQLite or JSON) is created to store information about sports facilities, health centers, walking paths, and healthy restaurants. The backend provides APIs that allow searching, filtering, and retrieving nearby locations based on user input.
+
+A key component of Madinti is the AI chatbot powered by Gemini. The chatbot is integrated into the system through an API connection and uses natural language processing to understand user questions. It provides smart responses, recommends nearby sports and health places, and offers general guidance about physical activity and healthy habits. The chatbot is connected to the project database and map system to ensure accurate and relevant answers.
+
+The frontend of the project is built using HTML, CSS, and JavaScript, and is connected to the Python backend. Interactive maps (using Google Maps API or OpenStreetMap) are used to visually display locations. In the final stage, the team focuses on testing, improving performance, fixing errors, and preparing documentation and a live demo of the system.
+
+Technologies and Programs Used
+
+Python – main programming language
+
+Flask or FastAPI – backend framework
+
+Gemini API – AI chatbot and natural language understanding
+
+SQLite or JSON – database
+
+HTML / CSS / JavaScript – frontend interface
+
+Google Maps API or OpenStreetMap – interactive maps
+
+Git & GitHub – version control and teamwork
+
+VS Code – development environment
