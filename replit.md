@@ -29,14 +29,14 @@ The project is fully functional with:
 └── replit.md           # This file
 ```
 
-## How to Add Gemini API Key
+## How to Add Google API Key
 
 **Step 1:** Get your free API key from https://aistudio.google.com/app/apikey
 
 **Step 2:** Add it to Replit
 - Click **Secrets** tab on the left
 - Click **+ Add new secret**
-- Secret name: `GEMINI_API_KEY`
+- Secret name: `GOOGLE_API_KEY`
 - Paste your API key as the value
 - Click **Add secret**
 
@@ -66,7 +66,7 @@ The project is fully functional with:
 - HTML5, CSS3, JavaScript
 
 ## Environment Variables
-- `GEMINI_API_KEY` - Google Gemini API key for AI chatbot
+- `GOOGLE_API_KEY` - Google Gemini API key for AI chatbot
 - `SESSION_SECRET` - Flask session secret (optional, has default)
 
 ## Running the Application

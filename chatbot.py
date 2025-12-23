@@ -10,7 +10,7 @@ _client = None
 def get_client():
     """Lazily initialize the Gemini client."""
     global _client
-    api_key = config.GEMINI_API_KEY
+    api_key = config.GOOGLE_API_KEY
     if not api_key:
         return None
     if _client is None:
