@@ -3,13 +3,14 @@ import json
 from google import genai
 from google.genai import types
 from database import get_locations_summary, get_locations_by_category, search_locations
+from madinti_config import config
 
 _client = None
 
 def get_client():
     """Lazily initialize the Gemini client."""
     global _client
-    api_key = os.environ.get("GEMINI_API_KEY")
+    api_key = config.GEMINI_API_KEY
     if not api_key:
         return None
     if _client is None:

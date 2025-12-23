@@ -10,6 +10,7 @@ The project is fully functional with:
 - Gemini AI-powered chatbot for natural language queries
 - Interactive map using Leaflet (OpenStreetMap)
 - Modern, responsive frontend
+- Centralized configuration management
 
 ## Project Structure
 ```
@@ -17,6 +18,7 @@ The project is fully functional with:
 ├── app.py              # Main Flask application
 ├── database.py         # SQLite database setup and queries
 ├── chatbot.py          # Gemini AI chatbot integration
+├── madinti_config.py   # Configuration management (links API keys)
 ├── madinti.db          # SQLite database (auto-generated)
 ├── static/
 │   ├── index.html      # Main HTML page
@@ -26,6 +28,19 @@ The project is fully functional with:
 │       └── app.js      # Frontend JavaScript
 └── replit.md           # This file
 ```
+
+## How to Add Gemini API Key
+
+**Step 1:** Get your free API key from https://aistudio.google.com/app/apikey
+
+**Step 2:** Add it to Replit
+- Click **Secrets** tab on the left
+- Click **+ Add new secret**
+- Secret name: `GEMINI_API_KEY`
+- Paste your API key as the value
+- Click **Add secret**
+
+**Step 3:** Done! The app automatically connects to the Gemini service through `madinti_config.py`
 
 ## API Endpoints
 - `GET /` - Main page
@@ -51,8 +66,8 @@ The project is fully functional with:
 - HTML5, CSS3, JavaScript
 
 ## Environment Variables
-- `SESSION_SECRET` - Flask session secret
 - `GEMINI_API_KEY` - Google Gemini API key for AI chatbot
+- `SESSION_SECRET` - Flask session secret (optional, has default)
 
 ## Running the Application
 The application runs on port 5000. Start with:
@@ -61,4 +76,6 @@ python app.py
 ```
 
 ## Recent Changes
+- December 2024: Created `madinti_config.py` for centralized configuration management
+- December 2024: Updated chatbot and app to use config file for API key management
 - December 2024: Initial project setup with full MVP implementation

@@ -1,13 +1,13 @@
-import os
 from flask import Flask, jsonify, request, send_from_directory
 from flask_cors import CORS
 from database import init_db, get_all_locations, get_locations_by_category, search_locations, get_location_by_id
 from chatbot import chat_with_gemini, get_quick_recommendations
+from madinti_config import config
 
 app = Flask(__name__, static_folder='static', static_url_path='')
 CORS(app)
 
-app.config['SECRET_KEY'] = os.environ.get('SESSION_SECRET', 'madinti-secret-key')
+app.config['SECRET_KEY'] = config.SESSION_SECRET
 
 init_db()
 
@@ -132,4 +132,4 @@ def add_header(response):
     return response
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    app.run(host=config.HOST, port=config.PORT, debug=config.DEBUG)
