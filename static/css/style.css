@@ -85,7 +85,71 @@ body {
     text-align: center;
     font-size: 42px;
     color: var(--dark-color);
+    margin-bottom: 30px;
+}
+
+.streak-container {
+    display: flex;
+    justify-content: center;
     margin-bottom: 40px;
+}
+
+.streak-card {
+    background: var(--white);
+    border-radius: 12px;
+    padding: 20px 30px;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    transition: transform 0.3s;
+}
+
+.streak-card:hover {
+    transform: translateY(-2px);
+}
+
+.flame {
+    font-size: 48px;
+    transition: all 0.3s;
+    filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.1));
+}
+
+.flame i {
+    color: #f39c12;
+}
+
+.flame.active i {
+    color: #ff5722;
+    text-shadow: 0 0 20px rgba(255, 87, 34, 0.6);
+    animation: flame-flicker 0.5s ease-in-out;
+}
+
+.flame.inactive i {
+    color: #bdc3c7;
+    opacity: 0.5;
+}
+
+@keyframes flame-flicker {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+
+.streak-info {
+    text-align: center;
+}
+
+.streak-label {
+    font-size: 14px;
+    color: #7f8c8d;
+    margin: 0 0 5px 0;
+}
+
+.streak-count {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--primary-color);
+    margin: 0;
 }
 
 .blocks-container {

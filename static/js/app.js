@@ -33,8 +33,44 @@ const categoryColors = {
 
 document.addEventListener('DOMContentLoaded', function() {
     setupEventListeners();
+    initializeStreak();
     loadHomePageBlocks();
 });
+
+function initializeStreak() {
+    const today = new Date().toDateString();
+    const streakData = JSON.parse(localStorage.getItem('madinti_streak') || '{"count": 0, "lastDate": null}');
+    const flameElement = document.getElementById('flame');
+    const streakCountElement = document.getElementById('streak-count');
+    
+    if (streakData.lastDate === today) {
+        flameElement.classList.add('active');
+        flameElement.classList.remove('inactive');
+    } else if (streakData.lastDate) {
+        const lastDate = new Date(streakData.lastDate);
+        const daysDiff = Math.floor((new Date(today) - lastDate) / (1000 * 60 * 60 * 24));
+        
+        if (daysDiff === 1) {
+            streakData.count += 1;
+            streakData.lastDate = today;
+            flameElement.classList.add('active');
+            flameElement.classList.remove('inactive');
+        } else {
+            streakData.count = 1;
+            streakData.lastDate = today;
+            flameElement.classList.add('active');
+            flameElement.classList.remove('inactive');
+        }
+    } else {
+        streakData.count = 1;
+        streakData.lastDate = today;
+        flameElement.classList.add('active');
+        flameElement.classList.remove('inactive');
+    }
+    
+    streakCountElement.textContent = streakData.count;
+    localStorage.setItem('madinti_streak', JSON.stringify(streakData));
+}
 
 function initMap() {
     map = L.map('map').setView([31.9454, 35.9284], 10);
