@@ -42,7 +42,7 @@ body {
 
 .header .container {
     display: flex;
-    justify-content: space-between;
+    justify-content: center;
     align-items: center;
 }
 
@@ -59,24 +59,6 @@ body {
 .logo h1 {
     font-size: 24px;
     font-weight: 700;
-}
-
-.nav {
-    display: flex;
-    gap: 20px;
-}
-
-.nav-link {
-    color: var(--white);
-    text-decoration: none;
-    padding: 8px 16px;
-    border-radius: 20px;
-    transition: background-color 0.3s;
-}
-
-.nav-link:hover,
-.nav-link.active {
-    background-color: rgba(255, 255, 255, 0.2);
 }
 
 .main-content {
