@@ -16,7 +16,8 @@
                 <h1>Madinti</h1>
             </div>
             <nav class="nav">
-                <a href="#" class="nav-link active" data-section="map">Map</a>
+                <a href="#" class="nav-link active" data-section="home">Home</a>
+                <a href="#" class="nav-link" data-section="map">Map</a>
                 <a href="#" class="nav-link" data-section="locations">Locations</a>
                 <a href="#" class="nav-link" data-section="chat">AI Assistant</a>
             </nav>
@@ -24,7 +25,50 @@
     </header>
 
     <main class="main-content">
-        <section id="map-section" class="section active">
+        <section id="home-section" class="section active">
+            <div class="container">
+                <h2 class="home-title">Welcome to Madinti</h2>
+                <p class="home-subtitle">Find health & sports locations in Jordan</p>
+                
+                <div class="blocks-container">
+                    <!-- Sports Locations Block -->
+                    <div class="block">
+                        <div class="block-header">
+                            <i class="fas fa-futbol"></i>
+                            <h3>Sports Locations</h3>
+                        </div>
+                        <div class="block-content" id="sports-block">
+                        </div>
+                    </div>
+
+                    <!-- Health Locations Block -->
+                    <div class="block">
+                        <div class="block-header">
+                            <i class="fas fa-hospital"></i>
+                            <h3>Health Locations</h3>
+                        </div>
+                        <div class="block-content" id="health-block">
+                        </div>
+                    </div>
+
+                    <!-- AI Assistant Block -->
+                    <div class="block">
+                        <div class="block-header">
+                            <i class="fas fa-robot"></i>
+                            <h3>AI Assistant</h3>
+                        </div>
+                        <div class="block-content ai-block">
+                            <p>Ask me anything about health and sports locations in Jordan!</p>
+                            <input type="text" id="home-chat-input" placeholder="Ask a question..." class="home-chat-input">
+                            <button id="home-chat-btn" class="home-chat-btn">Send</button>
+                            <div id="home-chat-response" class="home-chat-response"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="map-section" class="section">
             <div class="map-container">
                 <div class="sidebar">
                     <div class="search-box">

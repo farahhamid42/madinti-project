@@ -28,10 +28,8 @@ const categoryColors = {
 };
 
 document.addEventListener('DOMContentLoaded', function() {
-    initMap();
-    loadCategories();
-    loadLocations();
     setupEventListeners();
+    loadHomePageBlocks();
 });
 
 function initMap() {
@@ -286,7 +284,12 @@ function setupEventListeners() {
             document.getElementById(`${section}-section`).classList.add('active');
             
             if (section === 'map') {
+                if (!map) initMap();
                 setTimeout(() => map.invalidateSize(), 100);
+            }
+            if (section === 'locations') {
+                loadCategories();
+                loadLocations();
             }
         });
     });
@@ -342,6 +345,81 @@ function setupEventListeners() {
         if (e.target === this) {
             this.classList.remove('active');
         }
+    });
+    
+    document.getElementById('home-chat-btn').addEventListener('click', sendHomeMessage);
+    document.getElementById('home-chat-input').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            sendHomeMessage();
+        }
+    });
+}
+
+function loadHomePageBlocks() {
+    loadSportsBlock();
+    loadHealthBlock();
+}
+
+function loadSportsBlock() {
+    fetch('/api/locations?category=sports_facility')
+        .then(res => res.json())
+        .then(data => {
+            const container = document.getElementById('sports-block');
+            if (data.locations && data.locations.length > 0) {
+                container.innerHTML = data.locations.slice(0, 3).map(loc => `
+                    <div class="location-item" onclick="showLocationDetails(${JSON.stringify(loc).replace(/"/g, '&quot;')})">
+                        <h4>${loc.name}</h4>
+                        <p class="address"><i class="fas fa-map-marker-alt"></i> ${loc.address}</p>
+                        <span class="rating">${getStarRating(loc.rating)} ${loc.rating}/5</span>
+                    </div>
+                `).join('');
+            }
+        });
+}
+
+function loadHealthBlock() {
+    fetch('/api/locations?category=health_center')
+        .then(res => res.json())
+        .then(data => {
+            const container = document.getElementById('health-block');
+            if (data.locations && data.locations.length > 0) {
+                container.innerHTML = data.locations.slice(0, 3).map(loc => `
+                    <div class="location-item" onclick="showLocationDetails(${JSON.stringify(loc).replace(/"/g, '&quot;')})">
+                        <h4>${loc.name}</h4>
+                        <p class="address"><i class="fas fa-map-marker-alt"></i> ${loc.address}</p>
+                        <span class="rating">${getStarRating(loc.rating)} ${loc.rating}/5</span>
+                    </div>
+                `).join('');
+            }
+        });
+}
+
+function sendHomeMessage() {
+    const input = document.getElementById('home-chat-input');
+    const message = input.value.trim();
+    
+    if (!message) return;
+    
+    const responseDiv = document.getElementById('home-chat-response');
+    responseDiv.innerHTML = '<p>Loading...</p>';
+    responseDiv.classList.add('active');
+    input.value = '';
+    
+    fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: message, history: [] })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            responseDiv.innerHTML = `<p>${data.response}</p>`;
+        } else {
+            responseDiv.innerHTML = '<p>Error: Could not get response</p>';
+        }
+    })
+    .catch(() => {
+        responseDiv.innerHTML = '<p>Error connecting to server</p>';
     });
 }
 
