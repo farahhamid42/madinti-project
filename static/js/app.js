@@ -1,7 +1,11 @@
 let map;
+let sportsMap;
+let healthMap;
 let markers = [];
 let locations = [];
 let conversationHistory = [];
+let sportLocationsList = [];
+let healthLocationsList = [];
 
 const categoryIcons = {
     gym: 'fa-dumbbell',
@@ -271,7 +275,149 @@ function showLocationDetails(loc) {
     modal.classList.add('active');
 }
 
+function navigateToHome() {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('home-section').classList.add('active');
+    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+    document.querySelector('[data-section="home"]').classList.add('active');
+}
+
+function navigateToSportsMap() {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('sports-map-section').classList.add('active');
+    setTimeout(() => initSportsMap(), 100);
+}
+
+function navigateToHealthMap() {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('health-map-section').classList.add('active');
+    setTimeout(() => initHealthMap(), 100);
+}
+
+function initSportsMap() {
+    if (!sportsMap) {
+        sportsMap = L.map('sports-map').setView([31.9454, 35.9284], 9);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(sportsMap);
+    } else {
+        sportsMap.invalidateSize();
+    }
+    loadSportsMapLocations();
+}
+
+function initHealthMap() {
+    if (!healthMap) {
+        healthMap = L.map('health-map').setView([31.9454, 35.9284], 9);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(healthMap);
+    } else {
+        healthMap.invalidateSize();
+    }
+    loadHealthMapLocations();
+}
+
+function loadSportsMapLocations() {
+    fetch('/api/locations?category=sports_facility')
+        .then(res => res.json())
+        .then(data => {
+            sportLocationsList = data.locations || [];
+            sportsMap.eachLayer(layer => {
+                if (layer instanceof L.Marker) sportsMap.removeLayer(layer);
+            });
+            sportLocationsList.forEach(loc => {
+                const marker = L.marker([loc.latitude, loc.longitude], {
+                    icon: L.divIcon({
+                        className: 'custom-marker',
+                        html: `<div style="background-color: #9b59b6; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white;"><i class="fas fa-futbol"></i></div>`,
+                        iconSize: [30, 30],
+                        iconAnchor: [15, 15]
+                    })
+                }).addTo(sportsMap).bindPopup(loc.name);
+            });
+            renderSportsInfoCards(sportLocationsList);
+        });
+}
+
+function loadHealthMapLocations() {
+    fetch('/api/locations?category=health_center')
+        .then(res => res.json())
+        .then(data => {
+            healthLocationsList = data.locations || [];
+            healthMap.eachLayer(layer => {
+                if (layer instanceof L.Marker) healthMap.removeLayer(layer);
+            });
+            healthLocationsList.forEach(loc => {
+                const marker = L.marker([loc.latitude, loc.longitude], {
+                    icon: L.divIcon({
+                        className: 'custom-marker',
+                        html: `<div style="background-color: #3498db; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white;"><i class="fas fa-hospital"></i></div>`,
+                        iconSize: [30, 30],
+                        iconAnchor: [15, 15]
+                    })
+                }).addTo(healthMap).bindPopup(loc.name);
+            });
+            renderHealthInfoCards(healthLocationsList);
+        });
+}
+
+function renderSportsInfoCards(locs) {
+    const container = document.getElementById('sports-info');
+    container.innerHTML = locs.map(loc => `
+        <div class="location-info-card" onclick="showLocationDetails(${JSON.stringify(loc).replace(/"/g, '&quot;')})">
+            <h4>${loc.name}</h4>
+            <div class="info-item">
+                <i class="fas fa-map-marker-alt"></i>
+                <span>${loc.address}</span>
+            </div>
+            <div class="info-item">
+                <i class="fas fa-star"></i>
+                <span>${getStarRating(loc.rating)} ${loc.rating}/5</span>
+            </div>
+            <div class="info-item">
+                <i class="fas fa-phone"></i>
+                <span>${loc.phone || 'N/A'}</span>
+            </div>
+            <div class="hours">${loc.hours}</div>
+        </div>
+    `).join('');
+}
+
+function renderHealthInfoCards(locs) {
+    const container = document.getElementById('health-info');
+    container.innerHTML = locs.map(loc => `
+        <div class="location-info-card" onclick="showLocationDetails(${JSON.stringify(loc).replace(/"/g, '&quot;')})">
+            <h4>${loc.name}</h4>
+            <div class="info-item">
+                <i class="fas fa-map-marker-alt"></i>
+                <span>${loc.address}</span>
+            </div>
+            <div class="info-item">
+                <i class="fas fa-star"></i>
+                <span>${getStarRating(loc.rating)} ${loc.rating}/5</span>
+            </div>
+            <div class="info-item">
+                <i class="fas fa-phone"></i>
+                <span>${loc.phone || 'N/A'}</span>
+            </div>
+            <div class="hours">${loc.hours}</div>
+        </div>
+    `).join('');
+}
+
 function setupEventListeners() {
+    document.querySelectorAll('.clickable-block').forEach(block => {
+        block.addEventListener('click', function() {
+            const navTo = this.dataset.navigate;
+            if (navTo === 'sports-map') {
+                navigateToSportsMap();
+            } else if (navTo === 'health-map') {
+                navigateToHealthMap();
+            }
+        });
+    });
+    
     document.querySelectorAll('.nav-link').forEach(link => {
         link.addEventListener('click', function(e) {
             e.preventDefault();
