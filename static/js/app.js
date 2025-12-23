@@ -507,7 +507,27 @@ function loadHomePageBlocks() {
 }
 
 function loadSportsBlock() {
-    fetch('/api/locations?category=sports_facility')
+    const sportsCategories = [
+        { id: 'gym', name: 'Gyms', icon: 'fa-dumbbell' },
+        { id: 'walking_path', name: 'Walking Paths', icon: 'fa-route' },
+        { id: 'sports_facility', name: 'Sports Facilities', icon: 'fa-futbol' }
+    ];
+    
+    const catContainer = document.getElementById('sports-categories');
+    catContainer.innerHTML = sportsCategories.map((cat, idx) => `
+        <button class="category-filter-btn ${idx === 0 ? 'active' : ''}" data-sports-cat="${cat.id}" onclick="filterSportsCategory(this, '${cat.id}')">
+            <i class="fas ${cat.icon}"></i> ${cat.name}
+        </button>
+    `).join('');
+    
+    filterSportsCategory(document.querySelector('[data-sports-cat="gym"]'), 'gym');
+}
+
+function filterSportsCategory(btn, category) {
+    document.querySelectorAll('[data-sports-cat]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    
+    fetch(`/api/locations?category=${category}`)
         .then(res => res.json())
         .then(data => {
             const container = document.getElementById('sports-block');
@@ -524,7 +544,26 @@ function loadSportsBlock() {
 }
 
 function loadHealthBlock() {
-    fetch('/api/locations?category=health_center')
+    const healthCategories = [
+        { id: 'health_center', name: 'Health Centers', icon: 'fa-hospital' },
+        { id: 'healthy_restaurant', name: 'Healthy Restaurants', icon: 'fa-utensils' }
+    ];
+    
+    const catContainer = document.getElementById('health-categories');
+    catContainer.innerHTML = healthCategories.map((cat, idx) => `
+        <button class="category-filter-btn ${idx === 0 ? 'active' : ''}" data-health-cat="${cat.id}" onclick="filterHealthCategory(this, '${cat.id}')">
+            <i class="fas ${cat.icon}"></i> ${cat.name}
+        </button>
+    `).join('');
+    
+    filterHealthCategory(document.querySelector('[data-health-cat="health_center"]'), 'health_center');
+}
+
+function filterHealthCategory(btn, category) {
+    document.querySelectorAll('[data-health-cat]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    
+    fetch(`/api/locations?category=${category}`)
         .then(res => res.json())
         .then(data => {
             const container = document.getElementById('health-block');

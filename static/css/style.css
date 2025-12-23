@@ -162,6 +162,38 @@ body {
     gap: 15px;
 }
 
+.block-categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.category-filter-btn {
+    padding: 6px 12px;
+    background: var(--light-color);
+    color: var(--dark-color);
+    border: 2px solid transparent;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.category-filter-btn:hover {
+    background: #d4f1d4;
+    border-color: var(--primary-color);
+}
+
+.category-filter-btn.active {
+    background: var(--primary-color);
+    color: var(--white);
+    border-color: var(--primary-color);
+}
+
 .location-item {
     padding: 15px;
     background: var(--light-color);
