@@ -612,10 +612,33 @@ async function loadCountries() {
                 option.textContent = country;
                 select.appendChild(option);
             });
+            
+            renderCountryButtons(data.countries);
         }
     } catch (error) {
         console.error('Error loading countries:', error);
     }
+}
+
+function renderCountryButtons(countries) {
+    const container = document.getElementById('country-buttons');
+    const savedCountry = localStorage.getItem('madinti_country') || '';
+    
+    let html = '<button class="country-btn ' + (!savedCountry ? 'active' : '') + '" data-country="" onclick="selectCountry(this, \'\')"><i class="fas fa-globe"></i> All</button>';
+    
+    countries.forEach(country => {
+        const isActive = country === savedCountry ? 'active' : '';
+        html += `<button class="country-btn ${isActive}" data-country="${country}" onclick="selectCountry(this, '${country}')">${country}</button>`;
+    });
+    
+    container.innerHTML = html;
+}
+
+function selectCountry(btn, country) {
+    document.querySelectorAll('.country-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    localStorage.setItem('madinti_country', country);
+    loadHomePageBlocks();
 }
 
 function loadHomePageBlocks() {

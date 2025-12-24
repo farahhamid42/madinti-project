@@ -162,6 +162,62 @@ body {
     margin-bottom: 30px;
 }
 
+.country-selector-section {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 30px;
+}
+
+.country-selector-card {
+    background: var(--white);
+    border-radius: 12px;
+    padding: 20px 30px;
+    box-shadow: var(--shadow-lg);
+    max-width: 600px;
+}
+
+.country-label {
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--dark-color);
+    margin: 0 0 15px 0;
+}
+
+.country-buttons {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    gap: 12px;
+}
+
+.country-btn {
+    padding: 12px 16px;
+    background: var(--light-color);
+    border: 2px solid transparent;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--dark-color);
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+
+.country-btn:hover {
+    border-color: var(--primary-color);
+    transform: translateY(-2px);
+}
+
+.country-btn.active {
+    background: var(--primary-color);
+    color: var(--white);
+    border-color: var(--primary-color);
+    font-weight: 700;
+}
+
 .streak-container {
     display: flex;
     justify-content: center;
