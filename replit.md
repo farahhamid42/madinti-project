@@ -76,6 +76,16 @@ python app.py
 ```
 
 ## Recent Changes
+- December 2024: Added daily streak feature with flame icon for user engagement tracking
+- December 2024: Applied electric blue and navy theme throughout the app
+- December 2024: Simplified header to show only Madinti title (centered)
 - December 2024: Created `madinti_config.py` for centralized configuration management
 - December 2024: Updated chatbot and app to use config file for API key management
 - December 2024: Initial project setup with full MVP implementation
+
+## Color Scheme
+- **Primary Color (Electric Blue):** #0080FF
+- **Primary Dark (Navy):** #001F4D
+- **Secondary Color (Bright Blue):** #00A8FF
+- **Dark Text:** #0A1F3F
+- **Light Background:** #F0F4FF
