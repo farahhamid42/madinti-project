@@ -20,6 +20,7 @@ def init_db():
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             name TEXT NOT NULL,
             category TEXT NOT NULL,
+            country TEXT DEFAULT 'Jordan',
             description TEXT,
             address TEXT,
             latitude REAL NOT NULL,
@@ -40,6 +41,7 @@ def init_db():
             {
                 "name": "Gold's Gym Amman",
                 "category": "gym",
+                "country": "Jordan",
                 "description": "Premier fitness center with state-of-the-art equipment, personal trainers, and group fitness classes.",
                 "address": "Downtown Amman, Jordan Valley Street",
                 "latitude": 31.9454,
@@ -53,6 +55,7 @@ def init_db():
             {
                 "name": "Dead Sea Walking Trail",
                 "category": "walking_path",
+                "country": "Jordan",
                 "description": "Scenic 8km trail along the Dead Sea with stunning views and rest areas, lowest point on Earth.",
                 "address": "Dead Sea, Jericho Road",
                 "latitude": 31.5000,
@@ -66,6 +69,7 @@ def init_db():
             {
                 "name": "Al-Amal Medical Center",
                 "category": "health_center",
+                "country": "Jordan",
                 "description": "Modern health center providing comprehensive medical checkups, sports medicine, and rehabilitation.",
                 "address": "Abdoun Circle, Amman",
                 "latitude": 31.9500,
@@ -79,6 +83,7 @@ def init_db():
             {
                 "name": "Zahra Restaurant Amman",
                 "category": "healthy_restaurant",
+                "country": "Jordan",
                 "description": "Traditional Jordanian cuisine with healthy options, fresh vegetables, and grilled specialties.",
                 "address": "Rainbow Street, Jabal Amman",
                 "latitude": 31.9380,
@@ -92,6 +97,7 @@ def init_db():
             {
                 "name": "Hussein Youth City Sports Complex",
                 "category": "sports_facility",
+                "country": "Jordan",
                 "description": "Olympic-standard sports facility with swimming pools, basketball courts, and athletic tracks.",
                 "address": "Zarka Street, Amman",
                 "latitude": 31.9600,
@@ -105,6 +111,7 @@ def init_db():
             {
                 "name": "Zen Yoga Studio Amman",
                 "category": "gym",
+                "country": "Jordan",
                 "description": "Tranquil yoga and wellness center offering yoga classes, pilates, and meditation sessions.",
                 "address": "Sweifieh, Amman",
                 "latitude": 31.9700,
@@ -118,6 +125,7 @@ def init_db():
             {
                 "name": "Petra Sports Club",
                 "category": "sports_facility",
+                "country": "Jordan",
                 "description": "Multi-sport facility featuring tennis courts, squash courts, and a modern gym facility.",
                 "address": "Airport Road, Amman",
                 "latitude": 31.9250,
@@ -131,6 +139,7 @@ def init_db():
             {
                 "name": "Ajloun Forest Reserve Trail",
                 "category": "walking_path",
+                "country": "Jordan",
                 "description": "Beautiful 12km nature trail through pine forests with panoramic views of the Jordan Valley.",
                 "address": "Ajloun, North Jordan",
                 "latitude": 32.3400,
@@ -144,6 +153,7 @@ def init_db():
             {
                 "name": "Royal Care Medical Center",
                 "category": "health_center",
+                "country": "Jordan",
                 "description": "State-of-the-art medical facility offering holistic health services and wellness programs.",
                 "address": "Shmeisani, Amman",
                 "latitude": 31.9450,
@@ -157,6 +167,7 @@ def init_db():
             {
                 "name": "Organic Kitchen Cafe",
                 "category": "healthy_restaurant",
+                "country": "Jordan",
                 "description": "Farm-to-table cafe serving organic salads, smoothies, and health-conscious Jordanian fusion cuisine.",
                 "address": "Jabal Lweibdeh, Amman",
                 "latitude": 31.9520,
@@ -166,37 +177,122 @@ def init_db():
                 "hours": "Mon-Sat: 8AM-8PM, Sun: 9AM-6PM",
                 "rating": 4.8,
                 "amenities": json.dumps(["organic produce", "vegan options", "fresh juices", "salads", "smoothie bar", "wifi"])
+            },
+            {
+                "name": "Fitness First Dubai",
+                "category": "gym",
+                "country": "UAE",
+                "description": "State-of-the-art fitness center with premium equipment and world-class trainers.",
+                "address": "Downtown Dubai",
+                "latitude": 25.1972,
+                "longitude": 55.2744,
+                "phone": "+971 4 308 4800",
+                "website": "https://fitnessfirst.ae",
+                "hours": "Mon-Sun: 5AM-11PM",
+                "rating": 4.6,
+                "amenities": json.dumps(["weights", "cardio", "pool", "sauna", "personal training", "nutrition"])
+            },
+            {
+                "name": "Al Maha Sports Club UAE",
+                "category": "sports_facility",
+                "country": "UAE",
+                "description": "Premium sports facility with tennis, squash, and olympic swimming pools.",
+                "address": "Jumeirah, Dubai",
+                "latitude": 25.2048,
+                "longitude": 55.2708,
+                "phone": "+971 4 349 3333",
+                "website": "https://almahasports.ae",
+                "hours": "Mon-Sun: 6AM-10PM",
+                "rating": 4.7,
+                "amenities": json.dumps(["tennis", "squash", "swimming", "gym", "restaurant", "sauna"])
+            },
+            {
+                "name": "Organic Life Cairo",
+                "category": "healthy_restaurant",
+                "country": "Egypt",
+                "description": "Farm-fresh Egyptian cuisine with modern healthy cooking techniques.",
+                "address": "Zamalek, Cairo",
+                "latitude": 30.0626,
+                "longitude": 31.2652,
+                "phone": "+20 2 2728 5500",
+                "website": "https://organiclife.eg",
+                "hours": "Mon-Sun: 12PM-11PM",
+                "rating": 4.5,
+                "amenities": json.dumps(["organic vegetables", "fresh juice", "vegan options", "dine-in", "delivery"])
+            },
+            {
+                "name": "Nile Wellness Center",
+                "category": "health_center",
+                "country": "Egypt",
+                "description": "Modern health and wellness center with sports medicine specialists.",
+                "address": "New Cairo",
+                "latitude": 30.0197,
+                "longitude": 31.5022,
+                "phone": "+20 2 2618 0000",
+                "website": "https://nilewellness.eg",
+                "hours": "Mon-Fri: 9AM-8PM, Sat: 10AM-4PM",
+                "rating": 4.4,
+                "amenities": json.dumps(["general medicine", "sports medicine", "physiotherapy", "nutrition"])
+            },
+            {
+                "name": "Riyadh Sports Complex",
+                "category": "sports_facility",
+                "country": "Saudi Arabia",
+                "description": "World-class sports facility with multiple courts and swimming pools.",
+                "address": "Al Olaya, Riyadh",
+                "latitude": 24.7725,
+                "longitude": 46.6754,
+                "phone": "+966 11 4920000",
+                "website": "https://riyadhsports.sa",
+                "hours": "Mon-Sun: 6AM-10PM",
+                "rating": 4.6,
+                "amenities": json.dumps(["tennis", "basketball", "swimming", "gym", "sauna", "cafe"])
             }
         ]
         
         for loc in sample_locations:
             cursor.execute('''
-                INSERT INTO locations (name, category, description, address, latitude, longitude, phone, website, hours, rating, amenities)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            ''', (loc["name"], loc["category"], loc["description"], loc["address"],
+                INSERT INTO locations (name, category, country, description, address, latitude, longitude, phone, website, hours, rating, amenities)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ''', (loc["name"], loc["category"], loc["country"], loc["description"], loc["address"],
                   loc["latitude"], loc["longitude"], loc["phone"], loc["website"],
                   loc["hours"], loc["rating"], loc["amenities"]))
     
     conn.commit()
     conn.close()
 
-def get_all_locations():
-    """Get all locations from the database."""
+def get_all_locations(country=None):
+    """Get all locations from the database, optionally filtered by country."""
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute('SELECT * FROM locations')
+    if country:
+        cursor.execute('SELECT * FROM locations WHERE country = ?', (country,))
+    else:
+        cursor.execute('SELECT * FROM locations')
     locations = cursor.fetchall()
     conn.close()
     return [dict(loc) for loc in locations]
 
-def get_locations_by_category(category):
-    """Get locations filtered by category."""
+def get_locations_by_category(category, country=None):
+    """Get locations filtered by category and optionally by country."""
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute('SELECT * FROM locations WHERE category = ?', (category,))
+    if country:
+        cursor.execute('SELECT * FROM locations WHERE category = ? AND country = ?', (category, country))
+    else:
+        cursor.execute('SELECT * FROM locations WHERE category = ?', (category,))
     locations = cursor.fetchall()
     conn.close()
     return [dict(loc) for loc in locations]
+
+def get_all_countries():
+    """Get all unique countries from locations."""
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute('SELECT DISTINCT country FROM locations ORDER BY country')
+    countries = cursor.fetchall()
+    conn.close()
+    return [row['country'] for row in countries]
 
 def search_locations(query):
     """Search locations by name or description."""

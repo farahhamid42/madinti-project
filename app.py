@@ -1,6 +1,6 @@
 from flask import Flask, jsonify, request, send_from_directory
 from flask_cors import CORS
-from database import init_db, get_all_locations, get_locations_by_category, search_locations, get_location_by_id
+from database import init_db, get_all_locations, get_locations_by_category, search_locations, get_location_by_id, get_all_countries
 from chatbot import chat_with_gemini, get_quick_recommendations
 from madinti_config import config
 
@@ -18,13 +18,14 @@ def index():
 
 @app.route('/api/locations', methods=['GET'])
 def api_get_locations():
-    """Get all locations or filter by category."""
+    """Get all locations or filter by category and/or country."""
     category = request.args.get('category')
+    country = request.args.get('country')
     
     if category:
-        locations = get_locations_by_category(category)
+        locations = get_locations_by_category(category, country)
     else:
-        locations = get_all_locations()
+        locations = get_all_locations(country)
     
     return jsonify({
         "success": True,
@@ -67,6 +68,15 @@ def api_get_location(location_id):
             "success": False,
             "error": "Location not found"
         }), 404
+
+@app.route('/api/countries', methods=['GET'])
+def api_get_countries():
+    """Get available countries."""
+    countries = get_all_countries()
+    return jsonify({
+        "success": True,
+        "countries": countries
+    })
 
 @app.route('/api/categories', methods=['GET'])
 def api_get_categories():

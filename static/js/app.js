@@ -484,6 +484,19 @@ function setupEventListeners() {
         });
     }
     
+    // Country selector
+    const countrySelect = document.getElementById('country-select');
+    if (countrySelect) {
+        loadCountries();
+        const savedCountry = localStorage.getItem('madinti_country') || '';
+        countrySelect.value = savedCountry;
+        countrySelect.addEventListener('change', (e) => {
+            const country = e.target.value;
+            localStorage.setItem('madinti_country', country);
+            loadHomePageBlocks();
+        });
+    }
+    
     // Theme buttons
     const themeBtns = document.querySelectorAll('.theme-btn');
     themeBtns.forEach(btn => {
@@ -587,6 +600,24 @@ function setupEventListeners() {
     });
 }
 
+async function loadCountries() {
+    try {
+        const response = await fetch('/api/countries');
+        const data = await response.json();
+        if (data.success) {
+            const select = document.getElementById('country-select');
+            data.countries.forEach(country => {
+                const option = document.createElement('option');
+                option.value = country;
+                option.textContent = country;
+                select.appendChild(option);
+            });
+        }
+    } catch (error) {
+        console.error('Error loading countries:', error);
+    }
+}
+
 function loadHomePageBlocks() {
     loadSportsBlock();
     loadHealthBlock();
@@ -613,7 +644,13 @@ function filterSportsCategory(btn, category) {
     document.querySelectorAll('[data-sports-cat]').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     
-    fetch(`/api/locations?category=${category}`)
+    const country = localStorage.getItem('madinti_country') || '';
+    let url = `/api/locations?category=${category}`;
+    if (country) {
+        url += `&country=${encodeURIComponent(country)}`;
+    }
+    
+    fetch(url)
         .then(res => res.json())
         .then(data => {
             const container = document.getElementById('sports-block');
@@ -649,7 +686,13 @@ function filterHealthCategory(btn, category) {
     document.querySelectorAll('[data-health-cat]').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     
-    fetch(`/api/locations?category=${category}`)
+    const country = localStorage.getItem('madinti_country') || '';
+    let url = `/api/locations?category=${category}`;
+    if (country) {
+        url += `&country=${encodeURIComponent(country)}`;
+    }
+    
+    fetch(url)
         .then(res => res.json())
         .then(data => {
             const container = document.getElementById('health-block');

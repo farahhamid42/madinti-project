@@ -44,10 +44,11 @@ The project is fully functional with:
 
 ## API Endpoints
 - `GET /` - Main page
-- `GET /api/locations` - Get all locations (optional: `?category=gym`)
+- `GET /api/locations` - Get all locations (optional: `?category=gym&country=Jordan`)
 - `GET /api/locations/search?q=query` - Search locations
 - `GET /api/locations/<id>` - Get specific location
 - `GET /api/categories` - Get available categories
+- `GET /api/countries` - Get available countries
 - `GET /api/recommendations` - Get top recommendations
 - `POST /api/chat` - Chat with AI assistant
 
@@ -76,6 +77,7 @@ python app.py
 ```
 
 ## Recent Changes
+- December 2024: Added country selector to settings panel - users can filter locations by country (Jordan, UAE, Egypt, Saudi Arabia)
 - December 2024: Added theme switcher in settings panel with 4 themes (Blue, Dark, Light, Ocean)
 - December 2024: Added daily streak feature with flame icon for user engagement tracking
 - December 2024: Applied electric blue and navy theme throughout the app
