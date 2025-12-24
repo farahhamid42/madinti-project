@@ -10,6 +10,9 @@
 </head>
 <body>
     <header class="header">
+        <button class="settings-btn" id="settings-toggle">
+            <i class="fas fa-cog"></i>
+        </button>
         <div class="container">
             <div class="logo">
                 <i class="fas fa-heartbeat"></i>
@@ -17,6 +20,38 @@
             </div>
         </div>
     </header>
+
+    <div class="settings-panel" id="settings-panel">
+        <div class="settings-header">
+            <h3>Settings</h3>
+            <button class="close-settings-btn" id="settings-close">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="settings-content">
+            <div class="settings-group">
+                <label>Display Theme</label>
+                <div class="theme-options">
+                    <button class="theme-btn" data-theme="blue" title="Electric Blue & Navy">
+                        <div class="theme-preview blue-theme"></div>
+                        <span>Blue</span>
+                    </button>
+                    <button class="theme-btn" data-theme="dark" title="Dark Mode">
+                        <div class="theme-preview dark-theme"></div>
+                        <span>Dark</span>
+                    </button>
+                    <button class="theme-btn" data-theme="light" title="Light Mode">
+                        <div class="theme-preview light-theme"></div>
+                        <span>Light</span>
+                    </button>
+                    <button class="theme-btn" data-theme="ocean" title="Ocean Theme">
+                        <div class="theme-preview ocean-theme"></div>
+                        <span>Ocean</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <main class="main-content">
         <section id="home-section" class="section active">

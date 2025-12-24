@@ -76,12 +76,22 @@ python app.py
 ```
 
 ## Recent Changes
+- December 2024: Added theme switcher in settings panel with 4 themes (Blue, Dark, Light, Ocean)
 - December 2024: Added daily streak feature with flame icon for user engagement tracking
 - December 2024: Applied electric blue and navy theme throughout the app
 - December 2024: Simplified header to show only Madinti title (centered)
 - December 2024: Created `madinti_config.py` for centralized configuration management
 - December 2024: Updated chatbot and app to use config file for API key management
 - December 2024: Initial project setup with full MVP implementation
+
+## Theme Features
+Users can customize the app appearance with 4 built-in themes:
+- **Blue Theme:** Electric blue and navy (default)
+- **Dark Theme:** Purple and dark colors for night mode
+- **Light Theme:** Red and white for bright light mode
+- **Ocean Theme:** Cyan and teal for ocean colors
+
+Theme preference is saved to browser localStorage and persists across sessions.
 
 ## Color Scheme
 - **Primary Color (Electric Blue):** #0080FF

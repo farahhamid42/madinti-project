@@ -32,10 +32,34 @@ const categoryColors = {
 };
 
 document.addEventListener('DOMContentLoaded', function() {
+    initializeTheme();
     setupEventListeners();
     initializeStreak();
     loadHomePageBlocks();
 });
+
+function initializeTheme() {
+    const savedTheme = localStorage.getItem('madinti_theme') || 'blue';
+    applyTheme(savedTheme);
+}
+
+function applyTheme(theme) {
+    document.body.className = '';
+    if (theme !== 'blue') {
+        document.body.classList.add(theme + '-theme');
+    }
+    
+    const themeBtns = document.querySelectorAll('.theme-btn');
+    themeBtns.forEach(btn => {
+        if (btn.dataset.theme === theme) {
+            btn.classList.add('active');
+        } else {
+            btn.classList.remove('active');
+        }
+    });
+    
+    localStorage.setItem('madinti_theme', theme);
+}
 
 function initializeStreak() {
     const today = new Date().toDateString();
@@ -443,6 +467,32 @@ function renderHealthInfoCards(locs) {
 }
 
 function setupEventListeners() {
+    // Settings panel
+    const settingsToggle = document.getElementById('settings-toggle');
+    const settingsClose = document.getElementById('settings-close');
+    const settingsPanel = document.getElementById('settings-panel');
+    
+    if (settingsToggle) {
+        settingsToggle.addEventListener('click', () => {
+            settingsPanel.classList.toggle('open');
+        });
+    }
+    
+    if (settingsClose) {
+        settingsClose.addEventListener('click', () => {
+            settingsPanel.classList.remove('open');
+        });
+    }
+    
+    // Theme buttons
+    const themeBtns = document.querySelectorAll('.theme-btn');
+    themeBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const theme = btn.dataset.theme;
+            applyTheme(theme);
+        });
+    });
+    
     document.querySelectorAll('.clickable-block').forEach(block => {
         block.addEventListener('click', function() {
             const navTo = this.dataset.navigate;

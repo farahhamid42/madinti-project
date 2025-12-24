@@ -15,6 +15,56 @@
     --shadow-lg: 0 4px 20px rgba(0, 128, 255, 0.2);
 }
 
+/* Dark Theme */
+body.dark-theme {
+    --primary-color: #BB86FC;
+    --primary-dark: #3700B3;
+    --secondary-color: #7F39FB;
+    --dark-color: #E1E1E6;
+    --light-color: #1E1E2E;
+    --white: #121212;
+    --shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+    --shadow-lg: 0 4px 20px rgba(0, 0, 0, 0.6);
+}
+
+body.dark-theme {
+    background-color: #1E1E2E;
+    color: #E1E1E6;
+}
+
+/* Light Theme */
+body.light-theme {
+    --primary-color: #FF6B6B;
+    --primary-dark: #C92A2A;
+    --secondary-color: #FF8787;
+    --dark-color: #2C2C2C;
+    --light-color: #F8F9FA;
+    --white: #FFFFFF;
+    --shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    --shadow-lg: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+body.light-theme {
+    background-color: #FFFFFF;
+    color: #2C2C2C;
+}
+
+/* Ocean Theme */
+body.ocean-theme {
+    --primary-color: #00BCD4;
+    --primary-dark: #00838F;
+    --secondary-color: #4DD0E1;
+    --dark-color: #01579B;
+    --light-color: #E0F2F1;
+    --white: #FFFFFF;
+    --shadow: 0 2px 10px rgba(0, 188, 212, 0.15);
+    --shadow-lg: 0 4px 20px rgba(0, 188, 212, 0.2);
+}
+
+body.ocean-theme {
+    background-color: #E0F7FA;
+}
+
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     background-color: var(--light-color);
@@ -38,12 +88,36 @@ body {
     left: 0;
     right: 0;
     z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-left: 20px;
+    padding-right: 20px;
+}
+
+.settings-btn {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: var(--white);
+    font-size: 20px;
+    cursor: pointer;
+    padding: 10px;
+    border-radius: 6px;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+}
+
+.settings-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: rotate(20deg);
 }
 
 .header .container {
     display: flex;
     justify-content: center;
     align-items: center;
+    flex: 1;
 }
 
 .logo {
@@ -150,6 +224,128 @@ body {
     font-weight: 700;
     color: var(--primary-color);
     margin: 0;
+}
+
+/* Settings Panel */
+.settings-panel {
+    position: fixed;
+    left: -350px;
+    top: 70px;
+    width: 350px;
+    height: calc(100vh - 70px);
+    background: var(--white);
+    box-shadow: 2px 0 20px rgba(0, 0, 0, 0.2);
+    transition: left 0.3s ease-in-out;
+    z-index: 999;
+    overflow-y: auto;
+}
+
+.settings-panel.open {
+    left: 0;
+}
+
+.settings-header {
+    padding: 20px;
+    border-bottom: 2px solid var(--light-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    color: var(--white);
+}
+
+.settings-header h3 {
+    margin: 0;
+    font-size: 18px;
+}
+
+.close-settings-btn {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: var(--white);
+    font-size: 20px;
+    cursor: pointer;
+    padding: 5px 10px;
+    border-radius: 4px;
+    transition: background 0.3s;
+}
+
+.close-settings-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.settings-content {
+    padding: 20px;
+}
+
+.settings-group {
+    margin-bottom: 25px;
+}
+
+.settings-group label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--dark-color);
+    margin-bottom: 12px;
+}
+
+.theme-options {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.theme-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 12px;
+    background: var(--light-color);
+    border: 2px solid transparent;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s;
+    color: var(--dark-color);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.theme-btn:hover {
+    border-color: var(--primary-color);
+    transform: translateY(-2px);
+}
+
+.theme-btn.active {
+    border-color: var(--primary-color);
+    background: rgba(0, 128, 255, 0.1);
+    font-weight: 700;
+}
+
+.theme-preview {
+    width: 50px;
+    height: 50px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.theme-preview.blue-theme {
+    background: linear-gradient(135deg, #0080FF, #00A8FF);
+}
+
+.theme-preview.dark-theme {
+    background: linear-gradient(135deg, #BB86FC, #3700B3);
+}
+
+.theme-preview.light-theme {
+    background: linear-gradient(135deg, #FF6B6B, #FF8787);
+}
+
+.theme-preview.ocean-theme {
+    background: linear-gradient(135deg, #00BCD4, #4DD0E1);
 }
 
 .blocks-container {
