@@ -9,6 +9,35 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 </head>
 <body>
+    <div id="onboarding-overlay" class="onboarding-overlay">
+        <div class="onboarding-card">
+            <h2>Welcome to Madinti</h2>
+            <p>Help us personalize your experience</p>
+            <form id="onboarding-form">
+                <div class="form-group">
+                    <label for="age">Age</label>
+                    <input type="number" id="age" name="age" required min="5" max="100">
+                </div>
+                <div class="form-group">
+                    <label for="weight">Weight (kg)</label>
+                    <input type="number" id="weight" name="weight" required min="20" max="250">
+                </div>
+                <div class="form-group">
+                    <label for="sex">Sex</label>
+                    <select id="sex" name="sex" required>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="allergies">Allergies / Health Conditions</label>
+                    <input type="text" id="allergies" name="allergies" placeholder="e.g. Asthma, Peanut allergy (optional)">
+                </div>
+                <button type="submit" class="onboarding-submit">Start Exploring</button>
+            </form>
+        </div>
+    </div>
+
     <header class="header">
         <div class="streak-container-top" id="streak-top">
             <div class="streak-card mini">

@@ -32,10 +32,19 @@ const categoryColors = {
 };
 
 document.addEventListener('DOMContentLoaded', function() {
+    checkOnboarding();
     setupEventListeners();
     initializeStreak();
     loadHomePageBlocks();
 });
+
+function checkOnboarding() {
+    const userData = localStorage.getItem('madinti_user_profile');
+    if (userData) {
+        const overlay = document.getElementById('onboarding-overlay');
+        if (overlay) overlay.style.display = 'none';
+    }
+}
 
 function initializeStreak() {
     const today = new Date().toDateString();
@@ -446,6 +455,25 @@ function renderHealthInfoCards(locs) {
 }
 
 function setupEventListeners() {
+    // Onboarding Form
+    const onboardingForm = document.getElementById('onboarding-form');
+    if (onboardingForm) {
+        onboardingForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            const userData = {
+                age: formData.get('age'),
+                weight: formData.get('weight'),
+                sex: formData.get('sex'),
+                allergies: formData.get('allergies')
+            };
+            localStorage.setItem('madinti_user_profile', JSON.stringify(userData));
+            const overlay = document.getElementById('onboarding-overlay');
+            if (overlay) overlay.style.display = 'none';
+            loadHomePageBlocks();
+        });
+    }
+
     // AI Panel
     const aiToggle = document.getElementById('ai-toggle');
     const aiClose = document.getElementById('ai-close');
