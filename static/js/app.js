@@ -590,7 +590,7 @@ function setupEventListeners() {
     const locModal = document.getElementById('location-modal');
     if (locModal) {
         locModal.addEventListener('click', function(e) {
-            if (target === this) this.classList.remove('active');
+            if (e.target === this) this.classList.remove('active');
         });
     }
     
@@ -663,7 +663,26 @@ function filterSportsCategory(btn, category) {
         .then(data => {
             const container = document.getElementById('sports-block');
             if (container && data.locations) {
-                container.innerHTML = data.locations.slice(0, 3).map(loc => `
+                const userProfile = JSON.parse(localStorage.getItem('madinti_user_profile') || '{}');
+                let filteredLocations = [...data.locations];
+
+                if (userProfile.age) {
+                    const age = parseInt(userProfile.age);
+                    filteredLocations = filteredLocations.sort((a, b) => {
+                        let scoreA = 0;
+                        let scoreB = 0;
+                        if (age > 60) {
+                            if (a.category === 'walking_path') scoreA += 2;
+                            if (b.category === 'walking_path') scoreB += 2;
+                        } else if (age < 18) {
+                            if (a.category === 'sports_facility') scoreA += 2;
+                            if (b.category === 'sports_facility') scoreB += 2;
+                        }
+                        return scoreB - scoreA;
+                    });
+                }
+
+                container.innerHTML = filteredLocations.slice(0, 3).map(loc => `
                     <div class="location-item" onclick="showLocationDetails(${JSON.stringify(loc).replace(/"/g, '&quot;')}); event.stopPropagation();">
                         <h4>${loc.name}</h4>
                         <p class="address"><i class="fas fa-map-marker-alt"></i> ${loc.address}</p>
@@ -701,7 +720,25 @@ function filterHealthCategory(btn, category) {
         .then(data => {
             const container = document.getElementById('health-block');
             if (container && data.locations) {
-                container.innerHTML = data.locations.slice(0, 3).map(loc => `
+                const userProfile = JSON.parse(localStorage.getItem('madinti_user_profile') || '{}');
+                let filteredLocations = [...data.locations];
+
+                if (userProfile.allergies) {
+                    const allergies = userProfile.allergies.toLowerCase();
+                    filteredLocations = filteredLocations.sort((a, b) => {
+                        let scoreA = 0;
+                        let scoreB = 0;
+                        const descA = a.description.toLowerCase();
+                        const descB = b.description.toLowerCase();
+                        if (descA.includes('healthy') || descA.includes('care')) scoreA += 1;
+                        if (descB.includes('healthy') || descB.includes('care')) scoreB += 1;
+                        if (allergies && !descA.includes(allergies)) scoreA += 2;
+                        if (allergies && !descB.includes(allergies)) scoreB += 2;
+                        return scoreB - scoreA;
+                    });
+                }
+
+                container.innerHTML = filteredLocations.slice(0, 3).map(loc => `
                     <div class="location-item" onclick="showLocationDetails(${JSON.stringify(loc).replace(/"/g, '&quot;')}); event.stopPropagation();">
                         <h4>${loc.name}</h4>
                         <p class="address"><i class="fas fa-map-marker-alt"></i> ${loc.address}</p>
