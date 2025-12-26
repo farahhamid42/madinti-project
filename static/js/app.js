@@ -32,44 +32,19 @@ const categoryColors = {
 };
 
 document.addEventListener('DOMContentLoaded', function() {
-    initializeTheme();
     setupEventListeners();
     initializeStreak();
     loadHomePageBlocks();
 });
 
-function initializeTheme() {
-    const savedTheme = localStorage.getItem('madinti_theme') || 'blue';
-    applyTheme(savedTheme);
-}
-
-function applyTheme(theme) {
-    document.body.className = '';
-    if (theme !== 'blue') {
-        document.body.classList.add(theme + '-theme');
-    }
-    
-    const themeBtns = document.querySelectorAll('.theme-btn');
-    themeBtns.forEach(btn => {
-        if (btn.dataset.theme === theme) {
-            btn.classList.add('active');
-        } else {
-            btn.classList.remove('active');
-        }
-    });
-    
-    localStorage.setItem('madinti_theme', theme);
-}
-
 function initializeStreak() {
     const today = new Date().toDateString();
     const streakData = JSON.parse(localStorage.getItem('madinti_streak') || '{"count": 0, "lastDate": null}');
-    const flameElement = document.getElementById('flame');
-    const streakCountElement = document.getElementById('streak-count');
+    const flameElement = document.getElementById('flame-top');
+    const streakCountElement = document.getElementById('streak-count-top');
     
     if (streakData.lastDate === today) {
-        flameElement.classList.add('active');
-        flameElement.classList.remove('inactive');
+        if (flameElement) flameElement.classList.add('active');
     } else if (streakData.lastDate) {
         const lastDate = new Date(streakData.lastDate);
         const daysDiff = Math.floor((new Date(today) - lastDate) / (1000 * 60 * 60 * 24));
@@ -77,22 +52,19 @@ function initializeStreak() {
         if (daysDiff === 1) {
             streakData.count += 1;
             streakData.lastDate = today;
-            flameElement.classList.add('active');
-            flameElement.classList.remove('inactive');
+            if (flameElement) flameElement.classList.add('active');
         } else {
             streakData.count = 1;
             streakData.lastDate = today;
-            flameElement.classList.add('active');
-            flameElement.classList.remove('inactive');
+            if (flameElement) flameElement.classList.add('active');
         }
     } else {
         streakData.count = 1;
         streakData.lastDate = today;
-        flameElement.classList.add('active');
-        flameElement.classList.remove('inactive');
+        if (flameElement) flameElement.classList.add('active');
     }
     
-    streakCountElement.textContent = streakData.count;
+    if (streakCountElement) streakCountElement.textContent = streakData.count;
     localStorage.setItem('madinti_streak', JSON.stringify(streakData));
 }
 
@@ -119,6 +91,7 @@ async function loadCategories() {
 
 function renderCategories(categories) {
     const container = document.getElementById('category-list');
+    if (!container) return;
     container.innerHTML = '';
     
     const allBtn = document.createElement('button');
@@ -138,9 +111,9 @@ function renderCategories(categories) {
 
 async function loadLocations(category = '') {
     try {
-        let url = '/api/locations';
+        let url = '/api/locations?country=Jordan';
         if (category) {
-            url += `?category=${category}`;
+            url += `&category=${category}`;
         }
         
         const response = await fetch(url);
@@ -159,6 +132,7 @@ async function loadLocations(category = '') {
 
 function renderLocationsList(locs) {
     const container = document.querySelector('#location-list .locations-container');
+    if (!container) return;
     container.innerHTML = '';
     
     locs.forEach(loc => {
@@ -179,6 +153,7 @@ function renderLocationsList(locs) {
 
 function renderLocationsGrid(locs) {
     const container = document.getElementById('locations-grid');
+    if (!container) return;
     container.innerHTML = '';
     
     locs.forEach(loc => {
@@ -204,6 +179,7 @@ function renderLocationsGrid(locs) {
 }
 
 function updateMapMarkers(locs) {
+    if (!map) return;
     markers.forEach(marker => map.removeLayer(marker));
     markers = [];
     
@@ -258,6 +234,7 @@ function getStarRating(rating) {
 function showLocationDetails(loc) {
     const modal = document.getElementById('location-modal');
     const modalBody = document.getElementById('modal-body');
+    if (!modal || !modalBody) return;
     
     let amenities = [];
     try {
@@ -379,7 +356,7 @@ function initHealthMap() {
 }
 
 function loadSportsMapLocations() {
-    fetch('/api/locations?category=sports_facility')
+    fetch('/api/locations?category=sports_facility&country=Jordan')
         .then(res => res.json())
         .then(data => {
             sportLocationsList = data.locations || [];
@@ -401,7 +378,7 @@ function loadSportsMapLocations() {
 }
 
 function loadHealthMapLocations() {
-    fetch('/api/locations?category=health_center')
+    fetch('/api/locations?category=health_center&country=Jordan')
         .then(res => res.json())
         .then(data => {
             healthLocationsList = data.locations || [];
@@ -424,6 +401,7 @@ function loadHealthMapLocations() {
 
 function renderSportsInfoCards(locs) {
     const container = document.getElementById('sports-info');
+    if (!container) return;
     container.innerHTML = locs.map(loc => `
         <div class="location-info-card" onclick="showLocationDetails(${JSON.stringify(loc).replace(/"/g, '&quot;')})">
             <h4>${loc.name}</h4>
@@ -446,6 +424,7 @@ function renderSportsInfoCards(locs) {
 
 function renderHealthInfoCards(locs) {
     const container = document.getElementById('health-info');
+    if (!container) return;
     container.innerHTML = locs.map(loc => `
         <div class="location-info-card" onclick="showLocationDetails(${JSON.stringify(loc).replace(/"/g, '&quot;')})">
             <h4>${loc.name}</h4>
@@ -467,45 +446,6 @@ function renderHealthInfoCards(locs) {
 }
 
 function setupEventListeners() {
-    // Settings panel
-    const settingsToggle = document.getElementById('settings-toggle');
-    const settingsClose = document.getElementById('settings-close');
-    const settingsPanel = document.getElementById('settings-panel');
-    
-    if (settingsToggle) {
-        settingsToggle.addEventListener('click', () => {
-            settingsPanel.classList.toggle('open');
-        });
-    }
-    
-    if (settingsClose) {
-        settingsClose.addEventListener('click', () => {
-            settingsPanel.classList.remove('open');
-        });
-    }
-    
-    // Country selector
-    const countrySelect = document.getElementById('country-select');
-    if (countrySelect) {
-        loadCountries();
-        const savedCountry = localStorage.getItem('madinti_country') || '';
-        countrySelect.value = savedCountry;
-        countrySelect.addEventListener('change', (e) => {
-            const country = e.target.value;
-            localStorage.setItem('madinti_country', country);
-            loadHomePageBlocks();
-        });
-    }
-    
-    // Theme buttons
-    const themeBtns = document.querySelectorAll('.theme-btn');
-    themeBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-            const theme = btn.dataset.theme;
-            applyTheme(theme);
-        });
-    });
-    
     document.querySelectorAll('.clickable-block').forEach(block => {
         block.addEventListener('click', function() {
             const navTo = this.dataset.navigate;
@@ -516,7 +456,7 @@ function setupEventListeners() {
             }
         });
     });
-    
+
     document.querySelectorAll('.nav-link').forEach(link => {
         link.addEventListener('click', function(e) {
             e.preventDefault();
@@ -526,7 +466,8 @@ function setupEventListeners() {
             this.classList.add('active');
             
             document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-            document.getElementById(`${section}-section`).classList.add('active');
+            const targetSec = document.getElementById(`${section}-section`);
+            if (targetSec) targetSec.classList.add('active');
             
             if (section === 'map') {
                 if (!map) initMap();
@@ -539,109 +480,87 @@ function setupEventListeners() {
         });
     });
     
-    document.getElementById('category-list').addEventListener('click', function(e) {
-        const btn = e.target.closest('.category-btn');
-        if (btn) {
-            document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            loadLocations(btn.dataset.category);
-        }
-    });
+    const catList = document.getElementById('category-list');
+    if (catList) {
+        catList.addEventListener('click', function(e) {
+            const btn = e.target.closest('.category-btn');
+            if (btn) {
+                document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                loadLocations(btn.dataset.category);
+            }
+        });
+    }
     
-    document.getElementById('category-filter').addEventListener('change', function() {
-        loadLocations(this.value);
-    });
+    const catFilter = document.getElementById('category-filter');
+    if (catFilter) {
+        catFilter.addEventListener('change', function() {
+            loadLocations(this.value);
+        });
+    }
     
     let searchTimeout;
-    document.getElementById('search-input').addEventListener('input', function() {
-        clearTimeout(searchTimeout);
-        const query = this.value.trim();
-        
-        searchTimeout = setTimeout(async () => {
-            if (query.length >= 2) {
-                try {
-                    const response = await fetch(`/api/locations/search?q=${encodeURIComponent(query)}`);
-                    const data = await response.json();
-                    if (data.success) {
-                        renderLocationsList(data.locations);
-                        updateMapMarkers(data.locations);
-                    }
-                } catch (error) {
-                    console.error('Search error:', error);
-                }
-            } else if (query.length === 0) {
-                loadLocations();
-            }
-        }, 300);
-    });
-    
-    document.getElementById('send-btn').addEventListener('click', sendMessage);
-    document.getElementById('chat-input').addEventListener('keypress', function(e) {
-        if (e.key === 'Enter') {
-            sendMessage();
-        }
-    });
-    
-    document.querySelector('.close-modal').addEventListener('click', function() {
-        document.getElementById('location-modal').classList.remove('active');
-    });
-    
-    document.getElementById('location-modal').addEventListener('click', function(e) {
-        if (e.target === this) {
-            this.classList.remove('active');
-        }
-    });
-    
-    document.getElementById('home-chat-btn').addEventListener('click', sendHomeMessage);
-    document.getElementById('home-chat-input').addEventListener('keypress', function(e) {
-        if (e.key === 'Enter') {
-            sendHomeMessage();
-        }
-    });
-}
-
-async function loadCountries() {
-    try {
-        const response = await fetch('/api/countries');
-        const data = await response.json();
-        if (data.success) {
-            const select = document.getElementById('country-select');
-            data.countries.forEach(country => {
-                const option = document.createElement('option');
-                option.value = country;
-                option.textContent = country;
-                select.appendChild(option);
-            });
+    const searchInput = document.getElementById('search-input');
+    if (searchInput) {
+        searchInput.addEventListener('input', function() {
+            clearTimeout(searchTimeout);
+            const query = this.value.trim();
             
-            renderCountryButtons(data.countries);
-        }
-    } catch (error) {
-        console.error('Error loading countries:', error);
+            searchTimeout = setTimeout(async () => {
+                if (query.length >= 2) {
+                    try {
+                        const response = await fetch(`/api/locations/search?q=${encodeURIComponent(query)}&country=Jordan`);
+                        const data = await response.json();
+                        if (data.success) {
+                            renderLocationsList(data.locations);
+                            updateMapMarkers(data.locations);
+                        }
+                    } catch (error) {
+                        console.error('Search error:', error);
+                    }
+                } else if (query.length === 0) {
+                    loadLocations();
+                }
+            }, 300);
+        });
+    }
+    
+    const sendBtn = document.getElementById('send-btn');
+    if (sendBtn) sendBtn.addEventListener('click', sendMessage);
+    
+    const chatIn = document.getElementById('chat-input');
+    if (chatIn) {
+        chatIn.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') sendMessage();
+        });
+    }
+    
+    const closeMod = document.querySelector('.close-modal');
+    if (closeMod) {
+        closeMod.addEventListener('click', function() {
+            document.getElementById('location-modal').classList.remove('active');
+        });
+    }
+    
+    const locModal = document.getElementById('location-modal');
+    if (locModal) {
+        locModal.addEventListener('click', function(e) {
+            if (e.target === this) this.classList.remove('active');
+        });
+    }
+    
+    const homeChatBtn = document.getElementById('home-chat-btn');
+    if (homeChatBtn) homeChatBtn.addEventListener('click', sendHomeMessage);
+    
+    const homeChatIn = document.getElementById('home-chat-input');
+    if (homeChatIn) {
+        homeChatIn.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') sendHomeMessage();
+        });
     }
 }
 
-function renderCountryButtons(countries) {
-    const container = document.getElementById('country-buttons');
-    const savedCountry = localStorage.getItem('madinti_country') || '';
-    
-    let html = '<button class="country-btn ' + (!savedCountry ? 'active' : '') + '" data-country="" onclick="selectCountry(this, \'\')"><i class="fas fa-globe"></i> All</button>';
-    
-    countries.forEach(country => {
-        const isActive = country === savedCountry ? 'active' : '';
-        html += `<button class="country-btn ${isActive}" data-country="${country}" onclick="selectCountry(this, '${country}')">${country}</button>`;
-    });
-    
-    container.innerHTML = html;
-}
-
-function selectCountry(btn, country) {
-    document.querySelectorAll('.country-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    localStorage.setItem('madinti_country', country);
-    loadHomePageBlocks();
-}
-
-function loadHomePageBlocks() {
+async function loadHomePageBlocks() {
     loadSportsBlock();
     loadHealthBlock();
 }
@@ -654,32 +573,28 @@ function loadSportsBlock() {
     ];
     
     const catContainer = document.getElementById('sports-categories');
-    catContainer.innerHTML = sportsCategories.map((cat, idx) => `
-        <button class="category-filter-btn ${idx === 0 ? 'active' : ''}" data-sports-cat="${cat.id}" onclick="filterSportsCategory(this, '${cat.id}')">
-            <i class="fas ${cat.icon}"></i> ${cat.name}
-        </button>
-    `).join('');
-    
-    filterSportsCategory(document.querySelector('[data-sports-cat="gym"]'), 'gym');
+    if (catContainer) {
+        catContainer.innerHTML = sportsCategories.map((cat, idx) => `
+            <button class="category-filter-btn ${idx === 0 ? 'active' : ''}" data-sports-cat="${cat.id}" onclick="filterSportsCategory(this, '${cat.id}')">
+                <i class="fas ${cat.icon}"></i> ${cat.name}
+            </button>
+        `).join('');
+        
+        filterSportsCategory(document.querySelector('[data-sports-cat="gym"]'), 'gym');
+    }
 }
 
 function filterSportsCategory(btn, category) {
     document.querySelectorAll('[data-sports-cat]').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
+    if (btn) btn.classList.add('active');
     
-    const country = localStorage.getItem('madinti_country') || '';
-    let url = `/api/locations?category=${category}`;
-    if (country) {
-        url += `&country=${encodeURIComponent(country)}`;
-    }
-    
-    fetch(url)
+    fetch(`/api/locations?category=${category}&country=Jordan`)
         .then(res => res.json())
         .then(data => {
             const container = document.getElementById('sports-block');
-            if (data.locations && data.locations.length > 0) {
+            if (container && data.locations) {
                 container.innerHTML = data.locations.slice(0, 3).map(loc => `
-                    <div class="location-item" onclick="showLocationDetails(${JSON.stringify(loc).replace(/"/g, '&quot;')})">
+                    <div class="location-item" onclick="showLocationDetails(${JSON.stringify(loc).replace(/"/g, '&quot;')}); event.stopPropagation();">
                         <h4>${loc.name}</h4>
                         <p class="address"><i class="fas fa-map-marker-alt"></i> ${loc.address}</p>
                         <span class="rating">${getStarRating(loc.rating)} ${loc.rating}/5</span>
@@ -696,32 +611,28 @@ function loadHealthBlock() {
     ];
     
     const catContainer = document.getElementById('health-categories');
-    catContainer.innerHTML = healthCategories.map((cat, idx) => `
-        <button class="category-filter-btn ${idx === 0 ? 'active' : ''}" data-health-cat="${cat.id}" onclick="filterHealthCategory(this, '${cat.id}')">
-            <i class="fas ${cat.icon}"></i> ${cat.name}
-        </button>
-    `).join('');
-    
-    filterHealthCategory(document.querySelector('[data-health-cat="health_center"]'), 'health_center');
+    if (catContainer) {
+        catContainer.innerHTML = healthCategories.map((cat, idx) => `
+            <button class="category-filter-btn ${idx === 0 ? 'active' : ''}" data-health-cat="${cat.id}" onclick="filterHealthCategory(this, '${cat.id}')">
+                <i class="fas ${cat.icon}"></i> ${cat.name}
+            </button>
+        `).join('');
+        
+        filterHealthCategory(document.querySelector('[data-health-cat="health_center"]'), 'health_center');
+    }
 }
 
 function filterHealthCategory(btn, category) {
     document.querySelectorAll('[data-health-cat]').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
+    if (btn) btn.classList.add('active');
     
-    const country = localStorage.getItem('madinti_country') || '';
-    let url = `/api/locations?category=${category}`;
-    if (country) {
-        url += `&country=${encodeURIComponent(country)}`;
-    }
-    
-    fetch(url)
+    fetch(`/api/locations?category=${category}&country=Jordan`)
         .then(res => res.json())
         .then(data => {
             const container = document.getElementById('health-block');
-            if (data.locations && data.locations.length > 0) {
+            if (container && data.locations) {
                 container.innerHTML = data.locations.slice(0, 3).map(loc => `
-                    <div class="location-item" onclick="showLocationDetails(${JSON.stringify(loc).replace(/"/g, '&quot;')})">
+                    <div class="location-item" onclick="showLocationDetails(${JSON.stringify(loc).replace(/"/g, '&quot;')}); event.stopPropagation();">
                         <h4>${loc.name}</h4>
                         <p class="address"><i class="fas fa-map-marker-alt"></i> ${loc.address}</p>
                         <span class="rating">${getStarRating(loc.rating)} ${loc.rating}/5</span>
@@ -731,14 +642,38 @@ function filterHealthCategory(btn, category) {
         });
 }
 
+async function sendMessage() {
+    const input = document.getElementById('chat-input');
+    const message = input.value.trim();
+    if (!message) return;
+    
+    appendMessage('user', message);
+    input.value = '';
+    
+    try {
+        const response = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: message, history: conversationHistory })
+        });
+        const data = await response.json();
+        if (data.success) {
+            appendMessage('bot', data.response);
+            conversationHistory.push({ role: 'user', parts: [message] });
+            conversationHistory.push({ role: 'model', parts: [data.response] });
+        }
+    } catch (error) {
+        appendMessage('bot', 'Sorry, I encountered an error. Please try again.');
+    }
+}
+
 function sendHomeMessage() {
     const input = document.getElementById('home-chat-input');
     const message = input.value.trim();
-    
     if (!message) return;
     
     const responseDiv = document.getElementById('home-chat-response');
-    responseDiv.innerHTML = '<p>Loading...</p>';
+    responseDiv.innerHTML = '<p>Thinking...</p>';
     responseDiv.classList.add('active');
     input.value = '';
     
@@ -754,88 +689,15 @@ function sendHomeMessage() {
         } else {
             responseDiv.innerHTML = '<p>Error: Could not get response</p>';
         }
-    })
-    .catch(() => {
-        responseDiv.innerHTML = '<p>Error connecting to server</p>';
     });
 }
 
-async function sendMessage() {
-    const input = document.getElementById('chat-input');
-    const message = input.value.trim();
-    
-    if (!message) return;
-    
-    addMessage(message, 'user');
-    input.value = '';
-    
-    const typingIndicator = addTypingIndicator();
-    
-    try {
-        const response = await fetch('/api/chat', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                message: message,
-                history: conversationHistory
-            })
-        });
-        
-        const data = await response.json();
-        
-        typingIndicator.remove();
-        
-        if (data.success) {
-            addMessage(data.response, 'bot');
-            conversationHistory.push({ role: 'user', content: message });
-            conversationHistory.push({ role: 'assistant', content: data.response });
-            
-            if (conversationHistory.length > 20) {
-                conversationHistory = conversationHistory.slice(-20);
-            }
-        } else {
-            addMessage('Sorry, I encountered an error. Please try again.', 'bot');
-        }
-    } catch (error) {
-        typingIndicator.remove();
-        addMessage('Sorry, I could not connect to the server. Please try again later.', 'bot');
-    }
-}
-
-function addMessage(content, sender) {
+function appendMessage(role, text) {
     const container = document.getElementById('chat-messages');
-    const messageDiv = document.createElement('div');
-    messageDiv.className = `message ${sender}`;
-    messageDiv.innerHTML = `
-        <div class="message-content">
-            <p>${formatMessage(content)}</p>
-        </div>
-    `;
-    container.appendChild(messageDiv);
+    if (!container) return;
+    const msgDiv = document.createElement('div');
+    msgDiv.className = `message ${role}`;
+    msgDiv.innerHTML = `<div class="message-content"><p>${text}</p></div>`;
+    container.appendChild(msgDiv);
     container.scrollTop = container.scrollHeight;
-}
-
-function formatMessage(text) {
-    return text
-        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-        .replace(/\*(.*?)\*/g, '<em>$1</em>')
-        .replace(/\n/g, '<br>');
-}
-
-function addTypingIndicator() {
-    const container = document.getElementById('chat-messages');
-    const typingDiv = document.createElement('div');
-    typingDiv.className = 'message bot';
-    typingDiv.innerHTML = `
-        <div class="message-content typing-indicator">
-            <span></span>
-            <span></span>
-            <span></span>
-        </div>
-    `;
-    container.appendChild(typingDiv);
-    container.scrollTop = container.scrollHeight;
-    return typingDiv;
 }
