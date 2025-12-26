@@ -446,6 +446,23 @@ function renderHealthInfoCards(locs) {
 }
 
 function setupEventListeners() {
+    // AI Panel
+    const aiToggle = document.getElementById('ai-toggle');
+    const aiClose = document.getElementById('ai-close');
+    const aiPanel = document.getElementById('ai-panel');
+    
+    if (aiToggle) {
+        aiToggle.addEventListener('click', () => {
+            aiPanel.classList.toggle('open');
+        });
+    }
+    
+    if (aiClose) {
+        aiClose.addEventListener('click', () => {
+            aiPanel.classList.remove('open');
+        });
+    }
+
     document.querySelectorAll('.clickable-block').forEach(block => {
         block.addEventListener('click', function() {
             const navTo = this.dataset.navigate;
@@ -545,19 +562,44 @@ function setupEventListeners() {
     const locModal = document.getElementById('location-modal');
     if (locModal) {
         locModal.addEventListener('click', function(e) {
-            if (e.target === this) this.classList.remove('active');
+            if (target === this) this.classList.remove('active');
         });
     }
     
-    const homeChatBtn = document.getElementById('home-chat-btn');
-    if (homeChatBtn) homeChatBtn.addEventListener('click', sendHomeMessage);
+    const aiPanelBtn = document.getElementById('ai-panel-btn');
+    if (aiPanelBtn) aiPanelBtn.addEventListener('click', sendPanelMessage);
     
-    const homeChatIn = document.getElementById('home-chat-input');
-    if (homeChatIn) {
-        homeChatIn.addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') sendHomeMessage();
+    const aiPanelInput = document.getElementById('ai-panel-input');
+    if (aiPanelInput) {
+        aiPanelInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') sendPanelMessage();
         });
     }
+}
+
+function sendPanelMessage() {
+    const input = document.getElementById('ai-panel-input');
+    const message = input.value.trim();
+    if (!message) return;
+    
+    const responseDiv = document.getElementById('ai-chat-response');
+    responseDiv.innerHTML = '<p>Thinking...</p>';
+    responseDiv.classList.add('active');
+    input.value = '';
+    
+    fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: message, history: [] })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            responseDiv.innerHTML = `<p>${data.response}</p>`;
+        } else {
+            responseDiv.innerHTML = '<p>Error: Could not get response</p>';
+        }
+    });
 }
 
 async function loadHomePageBlocks() {

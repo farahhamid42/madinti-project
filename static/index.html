@@ -26,7 +26,30 @@
                 <h1>Madinti</h1>
             </div>
         </div>
+        <div class="header-right">
+            <button class="ai-toggle-btn" id="ai-toggle">
+                <i class="fas fa-robot"></i>
+                <span>AI</span>
+            </button>
+        </div>
     </header>
+
+    <div class="ai-panel" id="ai-panel">
+        <div class="ai-panel-header">
+            <h3>AI Assistant</h3>
+            <button class="close-ai-btn" id="ai-close">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="ai-panel-content">
+            <p>Ask me anything about health and sports locations in Jordan!</p>
+            <div id="ai-chat-response" class="home-chat-response"></div>
+            <div class="ai-input-group">
+                <input type="text" id="ai-panel-input" placeholder="Ask a question..." class="home-chat-input">
+                <button id="ai-panel-btn" class="home-chat-btn">Send</button>
+            </div>
+        </div>
+    </div>
 
     <main class="main-content">
         <section id="home-section" class="section active">
@@ -55,19 +78,6 @@
                         <div class="block-content">
                             <div class="block-categories" id="health-categories"></div>
                             <div id="health-block"></div>
-                        </div>
-                    </div>
-
-                    <!-- AI Assistant Block -->
-                    <div class="block mini-block">
-                        <div class="block-header">
-                            <i class="fas fa-robot"></i>
-                            <h3>AI Assistant</h3>
-                        </div>
-                        <div class="block-content ai-block">
-                            <input type="text" id="home-chat-input" placeholder="Ask a question..." class="home-chat-input">
-                            <button id="home-chat-btn" class="home-chat-btn">Send</button>
-                            <div id="home-chat-response" class="home-chat-response"></div>
                         </div>
                     </div>
                 </div>
