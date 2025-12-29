@@ -663,6 +663,44 @@ function sendPanelMessage() {
 async function loadHomePageBlocks() {
     loadSportsBlock();
     loadHealthBlock();
+    loadAIAdvice();
+}
+
+async function loadAIAdvice() {
+    const container = document.getElementById('ai-advice-container');
+    if (!container) return;
+    
+    const userProfile = JSON.parse(localStorage.getItem('madinti_user_profile') || '{}');
+    if (!userProfile.age) {
+        container.innerHTML = '<p>Please complete the onboarding form to get personalized advice!</p>';
+        return;
+    }
+    
+    container.innerHTML = '<p><i class="fas fa-spinner fa-spin"></i> Consulting our AI expert for your personalized plan...</p>';
+    
+    const prompt = `Based on my profile (Age: ${userProfile.age}, Weight: ${userProfile.weight}kg, Sex: ${userProfile.sex}, Allergies: ${userProfile.allergies || 'none'}), give me 3 brief health or sports tips for someone living in Jordan. Keep it friendly and motivational. Format as bullet points.`;
+    
+    try {
+        const response = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: prompt, history: [] })
+        });
+        const data = await response.json();
+        if (data.success) {
+            const formattedAdvice = data.response.split('\n').filter(line => line.trim()).map(line => `
+                <div class="advice-tip">
+                    <i class="fas fa-check-circle"></i>
+                    <span>${line.replace(/^[*-]\s*/, '')}</span>
+                </div>
+            `).join('');
+            container.innerHTML = formattedAdvice;
+        } else {
+            container.innerHTML = '<p>Stay active and stay hydrated! Check back later for more specific tips.</p>';
+        }
+    } catch (error) {
+        container.innerHTML = '<p>Keep moving! A healthy lifestyle starts with small steps.</p>';
+    }
 }
 
 function loadSportsBlock() {
