@@ -544,7 +544,6 @@ function setupEventListeners() {
         });
     }
     
-    let searchTimeout;
     const searchInput = document.getElementById('search-input');
     if (searchInput) {
         searchInput.addEventListener('input', function() {
@@ -567,6 +566,24 @@ function setupEventListeners() {
                     loadLocations();
                 }
             }, 300);
+        });
+    }
+
+    // Google Maps Search Integration
+    const googleSearchBtn = document.getElementById('google-search-btn');
+    const googleSearchInput = document.getElementById('google-search-input');
+    if (googleSearchBtn && googleSearchInput) {
+        googleSearchBtn.addEventListener('click', function() {
+            const query = googleSearchInput.value.trim();
+            if (query) {
+                // Since we can't directly add external Google results to our DB without a backend sync,
+                // we redirect to Google Maps for the specific query in Jordan.
+                const searchUrl = `https://www.google.com/maps/search/${encodeURIComponent(query + " Jordan")}`;
+                window.open(searchUrl, '_blank');
+            }
+        });
+        googleSearchInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') googleSearchBtn.click();
         });
     }
     
