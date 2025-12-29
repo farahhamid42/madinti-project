@@ -46,6 +46,26 @@ function checkOnboarding() {
     }
 }
 
+function updateFlameSize(streak) {
+    const flameElement = document.getElementById('flame-top');
+    if (!flameElement) return;
+    
+    // Scale from 0.8 (day 1) to 2.0 (day 10)
+    // Formula: base_scale + (current_day - 1) * increment
+    // For 10 steps from 0.8 to 2.0, increment is (2.0 - 0.8) / 9 = 0.133
+    const baseScale = 0.8;
+    const maxDay = 10;
+    const currentStreak = Math.min(streak, maxDay);
+    const scale = baseScale + (currentStreak - 1) * 0.133;
+    
+    flameElement.style.transform = `scale(${scale})`;
+    flameElement.style.transition = 'transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+    
+    // Also adjust glow intensity based on streak
+    const glowOpacity = 0.2 + (currentStreak / 10) * 0.5;
+    flameElement.style.filter = `drop-shadow(0 0 ${currentStreak * 2}px rgba(255, 87, 34, ${glowOpacity}))`;
+}
+
 function initializeStreak() {
     const today = new Date().toDateString();
     const streakData = JSON.parse(localStorage.getItem('madinti_streak') || '{"count": 0, "lastDate": null}');
@@ -74,6 +94,7 @@ function initializeStreak() {
     }
     
     if (streakCountElement) streakCountElement.textContent = streakData.count;
+    updateFlameSize(streakData.count);
     localStorage.setItem('madinti_streak', JSON.stringify(streakData));
 }
 
@@ -468,6 +489,11 @@ function setupEventListeners() {
                 allergies: formData.get('allergies')
             };
             localStorage.setItem('madinti_user_profile', JSON.stringify(userData));
+            
+            // Increment streak for testing if needed or just update display
+            const streakData = JSON.parse(localStorage.getItem('madinti_streak') || '{"count": 0, "lastDate": null}');
+            updateFlameSize(streakData.count);
+            
             const overlay = document.getElementById('onboarding-overlay');
             if (overlay) overlay.style.display = 'none';
             loadHomePageBlocks();
