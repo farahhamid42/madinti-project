@@ -48,6 +48,9 @@ body {
     right: 20px;
     top: 50%;
     transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    gap: 15px;
 }
 
 .ai-toggle-btn {
