@@ -959,11 +959,36 @@ body {
     outline: none;
 }
 
-.categories h3,
 .location-list h3 {
     font-size: 16px;
     margin-bottom: 15px;
     color: var(--dark-color);
+}
+
+.locations-container {
+    max-height: calc(100vh - 350px);
+    overflow-y: auto;
+    padding-right: 10px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--primary-color) var(--light-color);
+}
+
+.locations-container::-webkit-scrollbar {
+    width: 6px;
+}
+
+.locations-container::-webkit-scrollbar-track {
+    background: var(--light-color);
+    border-radius: 10px;
+}
+
+.locations-container::-webkit-scrollbar-thumb {
+    background: var(--primary-color);
+    border-radius: 10px;
+}
+
+.locations-container::-webkit-scrollbar-thumb:hover {
+    background: var(--primary-dark);
 }
 
 .category-list {
