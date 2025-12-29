@@ -185,7 +185,29 @@ body {
     left: 20px;
     top: 50%;
     transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.settings-btn-mini {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: var(--white);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
+    transition: all 0.3s;
+    font-size: 16px;
+}
+
+.settings-btn-mini:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: rotate(30deg);
 }
 
 .streak-card.mini {

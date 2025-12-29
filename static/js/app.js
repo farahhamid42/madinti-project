@@ -616,6 +616,23 @@ function setupEventListeners() {
     document.addEventListener('click', function() {
         if (streakCard) streakCard.classList.remove('show-tooltip');
     });
+
+    // Re-open Onboarding
+    const reopenBtn = document.getElementById('reopen-onboarding');
+    if (reopenBtn) {
+        reopenBtn.addEventListener('click', function() {
+            const overlay = document.getElementById('onboarding-overlay');
+            if (overlay) {
+                overlay.style.display = 'flex';
+                // Pre-fill form
+                const userData = JSON.parse(localStorage.getItem('madinti_user_profile') || '{}');
+                if (userData.age) document.getElementById('age').value = userData.age;
+                if (userData.weight) document.getElementById('weight').value = userData.weight;
+                if (userData.sex) document.getElementById('sex').value = userData.sex;
+                if (userData.allergies) document.getElementById('allergies').value = userData.allergies;
+            }
+        });
+    }
 }
 
 function sendPanelMessage() {
