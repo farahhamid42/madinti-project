@@ -88,7 +88,14 @@ const translations = {
         askAi: "اسألني أي شيء عن المواقع الصحية والرياضية في الأردن!",
         streakTitle: "النشاط اليومي",
         streakText: "قم بزيارة مدينتي يومياً للحفاظ على شعلتك! كل يوم تسجل فيه الدخول، يزداد نشاطك. لا تفوت يوماً!",
-        langText: "EN"
+        langText: "EN",
+        categoryNames: {
+            gym: 'جمنازيوم ولياقة',
+            walking_path: 'مسارات المشي',
+            health_center: 'مراكز صحية',
+            healthy_restaurant: 'مطاعم صحية',
+            sports_facility: 'مرافق رياضية'
+        }
     }
 };
 
@@ -222,6 +229,90 @@ function updateFlameSize(streak) {
     flameElement.style.filter = `drop-shadow(0 0 ${currentStreak * 2}px rgba(255, 87, 34, ${glowOpacity}))`;
 }
 
+async function loadHomePageBlocks() {
+    const t = translations[currentLang];
+    const sportsBlock = document.getElementById('sports-block');
+    const healthBlock = document.getElementById('health-block');
+    
+    // Add translation keys for gender
+    const sexSelect = document.getElementById('sex');
+    if (sexSelect) {
+        sexSelect.options[0].text = t.male;
+        sexSelect.options[1].text = t.female;
+    }
+
+    try {
+        const response = await fetch('/api/locations?country=Jordan');
+        const data = await response.json();
+        
+        if (data.success) {
+            const locs = data.locations;
+            
+            // Filter and sort for sports
+            const sportsLocs = locs.filter(l => l.category === 'gym' || l.category === 'sports_facility');
+            if (sportsBlock) {
+                sportsBlock.innerHTML = sportsLocs.slice(0, 3).map(loc => `
+                    <div class="location-item" onclick="showLocationDetails(${JSON.stringify(loc).replace(/"/g, '&quot;')})">
+                        <h4>${loc.name}</h4>
+                        <div class="address">${loc.address}</div>
+                        <div class="rating">${getStarRating(loc.rating)} ${loc.rating}/5</div>
+                    </div>
+                `).join('');
+            }
+            
+            // Filter and sort for health
+            const healthLocs = locs.filter(l => l.category === 'health_center' || l.category === 'healthy_restaurant' || l.category === 'walking_path');
+            if (healthBlock) {
+                healthBlock.innerHTML = healthLocs.slice(0, 3).map(loc => `
+                    <div class="location-item" onclick="showLocationDetails(${JSON.stringify(loc).replace(/"/g, '&quot;')})">
+                        <h4>${loc.name}</h4>
+                        <div class="address">${loc.address}</div>
+                        <div class="rating">${getStarRating(loc.rating)} ${loc.rating}/5</div>
+                    </div>
+                `).join('');
+            }
+            
+            // Generate AI Advice
+            generateAIAdvice();
+        }
+    } catch (error) {
+        console.error('Error loading home blocks:', error);
+    }
+}
+
+async function generateAIAdvice() {
+    const container = document.getElementById('ai-advice-container');
+    if (!container) return;
+    
+    const userProfile = JSON.parse(localStorage.getItem('madinti_user_profile') || '{}');
+    const prompt = `Based on a ${userProfile.age} year old ${userProfile.sex} weighing ${userProfile.weight}kg with health conditions: ${userProfile.allergies || 'none'}. 
+    Provide 3 short, practical health/sports tips for someone living in Jordan. 
+    Return ONLY the 3 tips as a plain text list separated by newlines. No numbering.
+    IMPORTANT: Respond in ${currentLang === 'ar' ? 'Arabic' : 'English'}.`;
+
+    try {
+        const response = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: prompt })
+        });
+        const data = await response.json();
+        
+        if (data.success) {
+            const tips = data.response.split('\n').filter(t => t.trim().length > 0).slice(0, 3);
+            container.innerHTML = tips.map(tip => `
+                <div class="advice-tip">
+                    <i class="fas fa-check-circle"></i>
+                    <span>${tip}</span>
+                </div>
+            `).join('');
+        }
+    } catch (error) {
+        console.error('Error generating advice:', error);
+        container.innerHTML = '<p>Could not load personalized advice at this time.</p>';
+    }
+}
+
 function initializeStreak() {
     const today = new Date().toDateString();
     const streakData = JSON.parse(localStorage.getItem('madinti_streak') || '{"count": 0, "lastDate": null}');
@@ -280,16 +371,18 @@ function renderCategories(categories) {
     if (!container) return;
     container.innerHTML = '';
     
+    const t = translations[currentLang];
     const allBtn = document.createElement('button');
     allBtn.className = 'category-btn active';
-    allBtn.innerHTML = '<i class="fas fa-list"></i> All';
+    allBtn.innerHTML = `<i class="fas fa-list"></i> ${currentLang === 'ar' ? 'الكل' : 'All'}`;
     allBtn.dataset.category = '';
     container.appendChild(allBtn);
     
     categories.forEach(cat => {
         const btn = document.createElement('button');
         btn.className = 'category-btn';
-        btn.innerHTML = `<i class="fas ${categoryIcons[cat.id]}"></i> ${cat.name}`;
+        const catName = currentLang === 'ar' ? (translations.ar.categoryNames[cat.id] || cat.name) : cat.name;
+        btn.innerHTML = `<i class="fas ${categoryIcons[cat.id]}"></i> ${catName}`;
         btn.dataset.category = cat.id;
         container.appendChild(btn);
     });
