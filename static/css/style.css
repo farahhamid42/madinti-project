@@ -231,16 +231,32 @@ body {
     position: absolute;
     top: 45px;
     left: 0;
-    background: white;
-    color: #2c3e50;
-    padding: 12px;
-    border-radius: 8px;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-    width: 200px;
+    background: linear-gradient(135deg, #ff5722, #f39c12);
+    color: white;
+    padding: 15px;
+    border-radius: 12px;
+    box-shadow: 0 8px 25px rgba(255, 87, 34, 0.3);
+    width: 240px;
     z-index: 1001;
-    font-size: 0.85rem;
-    line-height: 1.4;
+    font-size: 0.95rem;
+    line-height: 1.5;
     text-align: left;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    animation: tooltip-pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes tooltip-pop {
+    from { opacity: 0; transform: translateY(-10px) scale(0.9); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.streak-tooltip strong {
+    font-size: 1.1rem;
+    display: block;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.2);
 }
 
 .streak-card.mini.show-tooltip .streak-tooltip {
@@ -250,11 +266,20 @@ body {
 .streak-tooltip::after {
     content: '';
     position: absolute;
-    top: -8px;
-    left: 20px;
-    border-left: 8px solid transparent;
-    border-right: 8px solid transparent;
-    border-bottom: 8px solid white;
+    top: -10px;
+    left: 25px;
+    border-left: 10px solid transparent;
+    border-right: 10px solid transparent;
+    border-bottom: 10px solid #ff5722;
+}
+
+.flame.mini i {
+    animation: flame-pulse 1.5s infinite alternate;
+}
+
+@keyframes flame-pulse {
+    from { transform: scale(1); filter: drop-shadow(0 0 2px #ff5722); }
+    to { transform: scale(1.2); filter: drop-shadow(0 0 8px #ffeb3b); }
 }
 
 .flame.mini {
