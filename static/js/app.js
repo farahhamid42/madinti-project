@@ -31,11 +31,167 @@ const categoryColors = {
     sports_facility: '#9b59b6'
 };
 
+const translations = {
+    en: {
+        title: "Madinti",
+        welcome: "Welcome to Madinti",
+        onboardingTitle: "Welcome to Madinti",
+        onboardingSub: "Help us personalize your experience",
+        age: "Age",
+        weight: "Weight (kg)",
+        sex: "Sex",
+        male: "Male",
+        female: "Female",
+        allergies: "Allergies / Health Conditions",
+        startBtn: "Start Exploring",
+        sports: "Sports",
+        healthFood: "Health & Food",
+        aiAdvice: "Personalized AI Advice",
+        backHome: "Back to Home",
+        sportsTitle: "Sports Locations in Jordan",
+        healthTitle: "Health Locations in Jordan",
+        searchPlaceholder: "Search locations...",
+        googleSearchPlaceholder: "Search on Google Maps...",
+        categories: "Categories",
+        nearby: "Nearby Places",
+        allLocations: "All Locations",
+        aiAssistant: "AI Assistant",
+        askAi: "Ask me anything about health and sports locations in Jordan!",
+        streakTitle: "Daily Streak",
+        streakText: "Visit Madinti daily to keep your flame alive! Each day you check in, your streak increases. Don't miss a day!",
+        langText: "AR"
+    },
+    ar: {
+        title: "مدينتي",
+        welcome: "مرحباً بك في مدينتي",
+        onboardingTitle: "مرحباً بك في مدينتي",
+        onboardingSub: "ساعدنا في تخصيص تجربتك",
+        age: "العمر",
+        weight: "الوزن (كجم)",
+        sex: "الجنس",
+        male: "ذكر",
+        female: "أنثى",
+        allergies: "الحساسية / الظروف الصحية",
+        startBtn: "ابدأ الاستكشاف",
+        sports: "رياضة",
+        healthFood: "الصحة والغذاء",
+        aiAdvice: "نصيحة الذكاء الاصطناعي المخصصة",
+        backHome: "العودة للرئيسية",
+        sportsTitle: "المواقع الرياضية في الأردن",
+        healthTitle: "المواقع الصحية في الأردن",
+        searchPlaceholder: "البحث عن المواقع...",
+        googleSearchPlaceholder: "البحث في خرائط جوجل...",
+        categories: "الفئات",
+        nearby: "الأماكن القريبة",
+        allLocations: "جميع المواقع",
+        aiAssistant: "مساعد الذكاء الاصطناعي",
+        askAi: "اسألني أي شيء عن المواقع الصحية والرياضية في الأردن!",
+        streakTitle: "النشاط اليومي",
+        streakText: "قم بزيارة مدينتي يومياً للحفاظ على شعلتك! كل يوم تسجل فيه الدخول، يزداد نشاطك. لا تفوت يوماً!",
+        langText: "EN"
+    }
+};
+
+let currentLang = localStorage.getItem('madinti_lang') || 'en';
+
+function toggleLanguage() {
+    currentLang = currentLang === 'en' ? 'ar' : 'en';
+    localStorage.setItem('madinti_lang', currentLang);
+    applyTranslations();
+}
+
+function applyTranslations() {
+    const t = translations[currentLang];
+    const isRtl = currentLang === 'ar';
+    document.body.classList.toggle('rtl', isRtl);
+    
+    // Update text content
+    document.title = `${t.title} - Smart Health & Sports Finder`;
+    const logoTitle = document.querySelector('.logo h1');
+    if (logoTitle) logoTitle.textContent = t.title;
+    
+    const homeTitle = document.querySelector('.home-title');
+    if (homeTitle) homeTitle.textContent = t.welcome;
+    
+    const onboardingH2 = document.querySelector('.onboarding-card h2');
+    if (onboardingH2) onboardingH2.textContent = t.onboardingTitle;
+    
+    const onboardingP = document.querySelector('.onboarding-card p');
+    if (onboardingP) onboardingP.textContent = t.onboardingSub;
+    
+    // Labels
+    const labels = document.querySelectorAll('.form-group label');
+    if (labels.length >= 4) {
+        labels[0].textContent = t.age;
+        labels[1].textContent = t.weight;
+        labels[2].textContent = t.sex;
+        labels[3].textContent = t.allergies;
+    }
+    
+    const onboardingSubmit = document.querySelector('.onboarding-submit');
+    if (onboardingSubmit) onboardingSubmit.textContent = t.startBtn;
+    
+    const sportsH3 = document.querySelector('[data-navigate="sports-map"] h3');
+    if (sportsH3) sportsH3.textContent = t.sports;
+    
+    const healthH3 = document.querySelector('[data-navigate="health-map"] h3');
+    if (healthH3) healthH3.textContent = t.healthFood;
+    
+    const adviceH3 = document.querySelector('#ai-advice-section h3');
+    if (adviceH3) adviceH3.textContent = t.aiAdvice;
+    
+    const backBtns = document.querySelectorAll('.back-btn');
+    backBtns.forEach(btn => {
+        const icon = btn.querySelector('i').outerHTML;
+        btn.innerHTML = `${icon} ${t.backHome}`;
+    });
+    
+    const sportsMapH2 = document.querySelector('#sports-map-section h2');
+    if (sportsMapH2) sportsMapH2.textContent = t.sportsTitle;
+    
+    const healthMapH2 = document.querySelector('#health-map-section h2');
+    if (healthMapH2) healthMapH2.textContent = t.healthTitle;
+    
+    const searchIn = document.getElementById('search-input');
+    if (searchIn) searchIn.placeholder = t.searchPlaceholder;
+    
+    const gSearchIn = document.getElementById('google-search-input');
+    if (gSearchIn) gSearchIn.placeholder = t.googleSearchPlaceholder;
+    
+    const categoriesH3 = document.querySelector('.categories h3');
+    if (categoriesH3) categoriesH3.textContent = t.categories;
+    
+    const nearbyH3 = document.querySelector('.location-list h3');
+    if (nearbyH3) nearbyH3.textContent = t.nearby;
+    
+    const allLocsH2 = document.querySelector('#locations-section h2');
+    if (allLocsH2) allLocsH2.textContent = t.allLocations;
+    
+    const aiH3 = document.querySelector('.ai-panel-header h3');
+    if (aiH3) aiH3.textContent = t.aiAssistant;
+    
+    const askAiP = document.querySelector('.ai-panel-content p');
+    if (askAiP) askAiP.textContent = t.askAi;
+    
+    const streakStrong = document.querySelector('.streak-tooltip strong');
+    if (streakStrong) streakStrong.textContent = t.streakTitle;
+    
+    const streakTip = document.querySelector('.streak-tooltip');
+    if (streakTip) {
+        const strong = streakTip.querySelector('strong').outerHTML;
+        streakTip.innerHTML = `${strong}<br>${t.streakText}`;
+    }
+    
+    const langSpan = document.getElementById('lang-text');
+    if (langSpan) langSpan.textContent = t.langText;
+}
+
 document.addEventListener('DOMContentLoaded', function() {
     checkOnboarding();
     setupEventListeners();
     initializeStreak();
     loadHomePageBlocks();
+    applyTranslations();
 });
 
 function checkOnboarding() {
@@ -645,6 +801,11 @@ function setupEventListeners() {
         aiPanelInput.addEventListener('keypress', function(e) {
             if (e.key === 'Enter') sendPanelMessage();
         });
+    }
+
+    const langToggle = document.getElementById('lang-toggle');
+    if (langToggle) {
+        langToggle.addEventListener('click', toggleLanguage);
     }
 
     // Streak Tooltip Toggle

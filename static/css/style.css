@@ -205,9 +205,43 @@ body {
     font-size: 16px;
 }
 
-.settings-btn-mini:hover {
+.lang-toggle-btn {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: var(--white);
+    padding: 5px 12px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.3s;
+    font-size: 14px;
+}
+
+.lang-toggle-btn:hover {
     background: rgba(255, 255, 255, 0.3);
-    transform: rotate(30deg);
+}
+
+body.rtl {
+    direction: rtl;
+    font-family: 'Cairo', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body.rtl .streak-container-top {
+    left: auto;
+    right: 20px;
+}
+
+body.rtl .header-right {
+    right: auto;
+    left: 20px;
+}
+
+body.rtl .sidebar {
+    border-left: none;
+    border-right: 1px solid #ddd;
 }
 
 .streak-card.mini {
