@@ -603,6 +603,19 @@ function setupEventListeners() {
             if (e.key === 'Enter') sendPanelMessage();
         });
     }
+
+    // Streak Tooltip Toggle
+    const streakCard = document.getElementById('streak-card-mini');
+    if (streakCard) {
+        streakCard.addEventListener('click', function(e) {
+            e.stopPropagation();
+            this.classList.toggle('show-tooltip');
+        });
+    }
+
+    document.addEventListener('click', function() {
+        if (streakCard) streakCard.classList.remove('show-tooltip');
+    });
 }
 
 function sendPanelMessage() {

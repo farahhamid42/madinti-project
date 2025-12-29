@@ -185,6 +185,7 @@ body {
     left: 20px;
     top: 50%;
     transform: translateY(-50%);
+    cursor: pointer;
 }
 
 .streak-card.mini {
@@ -195,6 +196,43 @@ body {
     align-items: center;
     gap: 8px;
     box-shadow: none;
+    transition: background 0.3s;
+    position: relative;
+}
+
+.streak-card.mini:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.streak-tooltip {
+    display: none;
+    position: absolute;
+    top: 45px;
+    left: 0;
+    background: white;
+    color: #2c3e50;
+    padding: 12px;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    width: 200px;
+    z-index: 1001;
+    font-size: 0.85rem;
+    line-height: 1.4;
+    text-align: left;
+}
+
+.streak-card.mini.show-tooltip .streak-tooltip {
+    display: block;
+}
+
+.streak-tooltip::after {
+    content: '';
+    position: absolute;
+    top: -8px;
+    left: 20px;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-bottom: 8px solid white;
 }
 
 .flame.mini {
