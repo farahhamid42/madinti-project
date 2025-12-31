@@ -750,23 +750,40 @@ function setupEventListeners() {
     if (onboardingForm) {
         onboardingForm.addEventListener('submit', function(e) {
             e.preventDefault();
+            
+            if (!validateHealthForm()) {
+                return;
+            }
+            
             const formData = new FormData(this);
             const userData = {
+                fullname: formData.get('fullname'),
                 age: formData.get('age'),
-                weight: formData.get('weight'),
+                gender: formData.get('gender'),
                 height: formData.get('height'),
-                sex: formData.get('sex'),
+                weight: formData.get('weight'),
+                activity: formData.get('activity'),
+                goal: formData.get('goal'),
                 allergies: formData.get('allergies')
             };
             localStorage.setItem('madinti_user_profile', JSON.stringify(userData));
             
-            const streakData = JSON.parse(localStorage.getItem('madinti_streak') || '{"count": 0, "lastDate": null}');
-            updateFlameSize(streakData.count);
+            const successMsg = document.getElementById('form-success');
+            const isAr = currentLang === 'ar';
+            if (successMsg) {
+                successMsg.textContent = isAr ? 'تم حفظ ملفك الصحي بنجاح!' : 'Your health profile has been saved successfully.';
+                successMsg.style.display = 'block';
+            }
             
-            const overlay = document.getElementById('onboarding-overlay');
-            if (overlay) overlay.style.display = 'none';
-            loadHomePageBlocks();
-            loadPersonalizedHealthAdvice();
+            setTimeout(() => {
+                const streakData = JSON.parse(localStorage.getItem('madinti_streak') || '{"count": 0, "lastDate": null}');
+                updateFlameSize(streakData.count);
+                
+                const overlay = document.getElementById('onboarding-overlay');
+                if (overlay) overlay.style.display = 'none';
+                loadHomePageBlocks();
+                loadPersonalizedHealthAdvice();
+            }, 1500);
         });
     }
 
@@ -1271,17 +1288,17 @@ function applyFormTranslations() {
     const formSubtitle = document.getElementById('form-subtitle');
     if (formSubtitle) formSubtitle.textContent = isAr ? 'ساعدنا في تخصيص تجربتك' : 'Help us personalize your experience';
     
+    const labelFullname = document.getElementById('label-fullname');
+    if (labelFullname) labelFullname.textContent = isAr ? 'الاسم الكامل' : 'Full Name';
+    
     const labelAge = document.getElementById('label-age');
     if (labelAge) labelAge.textContent = isAr ? 'العمر' : 'Age';
     
-    const labelWeight = document.getElementById('label-weight');
-    if (labelWeight) labelWeight.textContent = isAr ? 'الوزن (كجم)' : 'Weight (kg)';
+    const labelGender = document.getElementById('label-gender');
+    if (labelGender) labelGender.textContent = isAr ? 'الجنس' : 'Gender';
     
-    const labelHeight = document.getElementById('label-height');
-    if (labelHeight) labelHeight.textContent = isAr ? 'الطول (سم)' : 'Height (cm)';
-    
-    const labelSex = document.getElementById('label-sex');
-    if (labelSex) labelSex.textContent = isAr ? 'الجنس' : 'Sex';
+    const optionSelectGender = document.getElementById('option-select-gender');
+    if (optionSelectGender) optionSelectGender.textContent = isAr ? 'اختر الجنس' : 'Select gender';
     
     const optionMale = document.getElementById('option-male');
     if (optionMale) optionMale.textContent = isAr ? 'ذكر' : 'Male';
@@ -1289,11 +1306,109 @@ function applyFormTranslations() {
     const optionFemale = document.getElementById('option-female');
     if (optionFemale) optionFemale.textContent = isAr ? 'أنثى' : 'Female';
     
+    const optionPreferNot = document.getElementById('option-prefer-not');
+    if (optionPreferNot) optionPreferNot.textContent = isAr ? 'أفضل عدم القول' : 'Prefer not to say';
+    
+    const labelHeight = document.getElementById('label-height');
+    if (labelHeight) labelHeight.textContent = isAr ? 'الطول (سم)' : 'Height (cm)';
+    
+    const labelWeight = document.getElementById('label-weight');
+    if (labelWeight) labelWeight.textContent = isAr ? 'الوزن (كجم)' : 'Weight (kg)';
+    
+    const labelActivity = document.getElementById('label-activity');
+    if (labelActivity) labelActivity.textContent = isAr ? 'مستوى النشاط' : 'Activity Level';
+    
+    const optionSelectActivity = document.getElementById('option-select-activity');
+    if (optionSelectActivity) optionSelectActivity.textContent = isAr ? 'اختر مستوى النشاط' : 'Select activity level';
+    
+    const optionLow = document.getElementById('option-low');
+    if (optionLow) optionLow.textContent = isAr ? 'منخفض (قليل أو بدون تمارين)' : 'Low (little or no exercise)';
+    
+    const optionModerate = document.getElementById('option-moderate');
+    if (optionModerate) optionModerate.textContent = isAr ? 'متوسط (تمارين 3-4 مرات أسبوعياً)' : 'Moderate (exercise 3-4 times per week)';
+    
+    const optionHigh = document.getElementById('option-high');
+    if (optionHigh) optionHigh.textContent = isAr ? 'عالي (تمارين يومية أو مكثفة)' : 'High (daily or intense exercise)';
+    
+    const labelGoal = document.getElementById('label-goal');
+    if (labelGoal) labelGoal.textContent = isAr ? 'الهدف الصحي' : 'Health Goal';
+    
+    const optionSelectGoal = document.getElementById('option-select-goal');
+    if (optionSelectGoal) optionSelectGoal.textContent = isAr ? 'اختر هدفك' : 'Select your goal';
+    
+    const optionLose = document.getElementById('option-lose');
+    if (optionLose) optionLose.textContent = isAr ? 'فقدان الوزن' : 'Lose weight';
+    
+    const optionMaintain = document.getElementById('option-maintain');
+    if (optionMaintain) optionMaintain.textContent = isAr ? 'الحفاظ على الوزن' : 'Maintain weight';
+    
+    const optionGain = document.getElementById('option-gain');
+    if (optionGain) optionGain.textContent = isAr ? 'بناء العضلات' : 'Gain muscle';
+    
+    const optionImprove = document.getElementById('option-improve');
+    if (optionImprove) optionImprove.textContent = isAr ? 'تحسين الصحة العامة' : 'Improve overall health';
+    
     const labelAllergies = document.getElementById('label-allergies');
-    if (labelAllergies) labelAllergies.textContent = isAr ? 'الحساسية / الحالات الصحية' : 'Allergies / Health Conditions';
+    if (labelAllergies) labelAllergies.textContent = isAr ? 'الحساسية أو الحالات الطبية' : 'Allergies or Medical Conditions';
+    
+    const allergiesInput = document.getElementById('allergies');
+    if (allergiesInput) allergiesInput.placeholder = isAr ? 'اذكر أي حساسية أو حالات طبية (اختياري)' : 'List any allergies or medical conditions (optional)';
+    
+    const fullnameInput = document.getElementById('fullname');
+    if (fullnameInput) fullnameInput.placeholder = isAr ? 'أدخل اسمك الكامل' : 'Enter your full name';
+    
+    const ageInput = document.getElementById('age');
+    if (ageInput) ageInput.placeholder = isAr ? 'أدخل عمرك' : 'Enter your age';
+    
+    const heightInput = document.getElementById('height');
+    if (heightInput) heightInput.placeholder = isAr ? 'الطول بالسنتيمتر' : 'Height in cm';
+    
+    const weightInput = document.getElementById('weight');
+    if (weightInput) weightInput.placeholder = isAr ? 'الوزن بالكيلوجرام' : 'Weight in kg';
     
     const formSubmit = document.getElementById('form-submit');
-    if (formSubmit) formSubmit.textContent = isAr ? 'ابدأ الاستكشاف' : 'Start Exploring';
+    if (formSubmit) formSubmit.textContent = isAr ? 'حفظ ملفي الصحي' : 'Save My Health Profile';
+}
+
+function validateHealthForm() {
+    let isValid = true;
+    const isAr = currentLang === 'ar';
+    
+    document.querySelectorAll('.error-message').forEach(el => el.textContent = '');
+    document.querySelectorAll('.form-group input, .form-group select').forEach(el => el.classList.remove('error'));
+    
+    const fields = [
+        { id: 'fullname', errorId: 'error-fullname', msgEn: 'Please enter your full name', msgAr: 'يرجى إدخال اسمك الكامل' },
+        { id: 'age', errorId: 'error-age', msgEn: 'Please enter a valid age (10-100)', msgAr: 'يرجى إدخال عمر صحيح (10-100)' },
+        { id: 'gender', errorId: 'error-gender', msgEn: 'Please select your gender', msgAr: 'يرجى اختيار الجنس' },
+        { id: 'height', errorId: 'error-height', msgEn: 'Please enter your height', msgAr: 'يرجى إدخال طولك' },
+        { id: 'weight', errorId: 'error-weight', msgEn: 'Please enter your weight', msgAr: 'يرجى إدخال وزنك' },
+        { id: 'activity', errorId: 'error-activity', msgEn: 'Please select your activity level', msgAr: 'يرجى اختيار مستوى نشاطك' },
+        { id: 'goal', errorId: 'error-goal', msgEn: 'Please select your health goal', msgAr: 'يرجى اختيار هدفك الصحي' }
+    ];
+    
+    fields.forEach(field => {
+        const input = document.getElementById(field.id);
+        const error = document.getElementById(field.errorId);
+        
+        if (!input || !input.value || input.value.trim() === '') {
+            if (error) error.textContent = isAr ? field.msgAr : field.msgEn;
+            if (input) input.classList.add('error');
+            isValid = false;
+        }
+    });
+    
+    const age = document.getElementById('age');
+    if (age && age.value) {
+        const ageVal = parseInt(age.value);
+        if (ageVal < 10 || ageVal > 100) {
+            document.getElementById('error-age').textContent = isAr ? 'العمر يجب أن يكون بين 10 و 100' : 'Age must be between 10 and 100';
+            age.classList.add('error');
+            isValid = false;
+        }
+    }
+    
+    return isValid;
 }
 
 function navigateToFoodCamera() {
