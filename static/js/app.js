@@ -532,6 +532,10 @@ function showLocationDetails(loc) {
         amenities = [];
     }
     
+    const isAr = currentLang === 'ar';
+    const googleMapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${loc.latitude},${loc.longitude}&destination_place_id=${encodeURIComponent(loc.name)}`;
+    const googleMapsSearchUrl = `https://www.google.com/maps/search/?api=1&query=${loc.latitude},${loc.longitude}`;
+    
     modalBody.innerHTML = `
         <div class="modal-header">
             <h2>${loc.name}</h2>
@@ -541,28 +545,28 @@ function showLocationDetails(loc) {
             <div class="detail-item">
                 <i class="fas fa-star"></i>
                 <div>
-                    <div class="label">Rating</div>
+                    <div class="label">${isAr ? 'التقييم' : 'Rating'}</div>
                     <div class="value">${getStarRating(loc.rating)} ${loc.rating}/5</div>
                 </div>
             </div>
             <div class="detail-item">
                 <i class="fas fa-info-circle"></i>
                 <div>
-                    <div class="label">Description</div>
+                    <div class="label">${isAr ? 'الوصف' : 'Description'}</div>
                     <div class="value">${loc.description}</div>
                 </div>
             </div>
             <div class="detail-item">
                 <i class="fas fa-map-marker-alt"></i>
                 <div>
-                    <div class="label">Address</div>
+                    <div class="label">${isAr ? 'العنوان' : 'Address'}</div>
                     <div class="value">${loc.address}</div>
                 </div>
             </div>
             <div class="detail-item">
                 <i class="fas fa-clock"></i>
                 <div>
-                    <div class="label">Hours</div>
+                    <div class="label">${isAr ? 'ساعات العمل' : 'Hours'}</div>
                     <div class="value">${loc.hours}</div>
                 </div>
             </div>
@@ -570,8 +574,8 @@ function showLocationDetails(loc) {
             <div class="detail-item">
                 <i class="fas fa-phone"></i>
                 <div>
-                    <div class="label">Phone</div>
-                    <div class="value">${loc.phone}</div>
+                    <div class="label">${isAr ? 'الهاتف' : 'Phone'}</div>
+                    <div class="value"><a href="tel:${loc.phone}">${loc.phone}</a></div>
                 </div>
             </div>
             ` : ''}
@@ -579,8 +583,8 @@ function showLocationDetails(loc) {
             <div class="detail-item">
                 <i class="fas fa-globe"></i>
                 <div>
-                    <div class="label">Website</div>
-                    <div class="value"><a href="${loc.website}" target="_blank">${loc.website}</a></div>
+                    <div class="label">${isAr ? 'الموقع' : 'Website'}</div>
+                    <div class="value"><a href="${loc.website}" target="_blank">${isAr ? 'زيارة الموقع' : 'Visit Website'}</a></div>
                 </div>
             </div>
             ` : ''}
@@ -588,13 +592,23 @@ function showLocationDetails(loc) {
             <div class="detail-item">
                 <i class="fas fa-check-circle"></i>
                 <div>
-                    <div class="label">Amenities</div>
+                    <div class="label">${isAr ? 'المرافق' : 'Amenities'}</div>
                     <div class="amenities-list">
                         ${amenities.map(a => `<span class="amenity-tag">${a}</span>`).join('')}
                     </div>
                 </div>
             </div>
             ` : ''}
+        </div>
+        <div class="modal-actions">
+            <a href="${googleMapsUrl}" target="_blank" class="google-maps-btn">
+                <i class="fas fa-directions"></i>
+                ${isAr ? 'الاتجاهات' : 'Get Directions'}
+            </a>
+            <a href="${googleMapsSearchUrl}" target="_blank" class="google-maps-btn secondary">
+                <i class="fas fa-map"></i>
+                ${isAr ? 'عرض في خرائط جوجل' : 'View in Google Maps'}
+            </a>
         </div>
     `;
     
