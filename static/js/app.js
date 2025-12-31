@@ -686,6 +686,10 @@ function navigateToMain() {
     const mainBtn = document.querySelector('[data-page="main"]');
     if (mainBtn) mainBtn.classList.add('active');
     
+    // Hide bottom nav on main page
+    const bottomNav = document.getElementById('bottom-nav');
+    if (bottomNav) bottomNav.style.display = 'none';
+    
     if (cameraStream) {
         cameraStream.getTracks().forEach(track => track.stop());
         cameraStream = null;
@@ -702,6 +706,10 @@ function navigateToHome() {
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
     const homeBtn = document.querySelector('[data-page="home"]');
     if (homeBtn) homeBtn.classList.add('active');
+    
+    // Show bottom nav on maps page
+    const bottomNav = document.getElementById('bottom-nav');
+    if (bottomNav) bottomNav.style.display = 'flex';
     
     if (cameraStream) {
         cameraStream.getTracks().forEach(track => track.stop());
@@ -1447,6 +1455,10 @@ function navigateToFoodCamera() {
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
     document.querySelector('[data-page="food-camera"]').classList.add('active');
     
+    // Show bottom nav
+    const bottomNav = document.getElementById('bottom-nav');
+    if (bottomNav) bottomNav.style.display = 'flex';
+    
     startCamera();
     applyFoodCameraTranslations();
 }
@@ -1636,6 +1648,10 @@ function navigateToSteps() {
     document.getElementById('steps-section').classList.add('active');
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
     document.querySelector('[data-page="steps"]').classList.add('active');
+    
+    // Show bottom nav
+    const bottomNav = document.getElementById('bottom-nav');
+    if (bottomNav) bottomNav.style.display = 'flex';
     
     if (cameraStream) {
         cameraStream.getTracks().forEach(track => track.stop());
