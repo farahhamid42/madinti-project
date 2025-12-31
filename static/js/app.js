@@ -775,10 +775,7 @@ function setupEventListeners() {
                 age: formData.get('age'),
                 gender: formData.get('gender'),
                 height: formData.get('height'),
-                weight: formData.get('weight'),
-                activity: formData.get('activity'),
-                goal: formData.get('goal'),
-                allergies: formData.get('allergies')
+                weight: formData.get('weight')
             };
             localStorage.setItem('madinti_user_profile', JSON.stringify(userData));
             
@@ -1297,13 +1294,13 @@ function applyFormTranslations() {
     const isAr = currentLang === 'ar';
     
     const formTitle = document.getElementById('form-title');
-    if (formTitle) formTitle.textContent = isAr ? 'مرحباً بك في مدينتي' : 'Welcome to Madinti';
+    if (formTitle) formTitle.textContent = isAr ? 'الملف الصحي' : 'Health Profile';
     
     const formSubtitle = document.getElementById('form-subtitle');
-    if (formSubtitle) formSubtitle.textContent = isAr ? 'ساعدنا في تخصيص تجربتك' : 'Help us personalize your experience';
+    if (formSubtitle) formSubtitle.textContent = isAr ? 'أدخل معلوماتك الصحية الأساسية' : 'Enter your basic health information';
     
     const labelFullname = document.getElementById('label-fullname');
-    if (labelFullname) labelFullname.textContent = isAr ? 'الاسم الكامل' : 'Full Name';
+    if (labelFullname) labelFullname.textContent = isAr ? 'الاسم' : 'Name';
     
     const labelAge = document.getElementById('label-age');
     if (labelAge) labelAge.textContent = isAr ? 'العمر' : 'Age';
@@ -1311,17 +1308,11 @@ function applyFormTranslations() {
     const labelGender = document.getElementById('label-gender');
     if (labelGender) labelGender.textContent = isAr ? 'الجنس' : 'Gender';
     
-    const optionSelectGender = document.getElementById('option-select-gender');
-    if (optionSelectGender) optionSelectGender.textContent = isAr ? 'اختر الجنس' : 'Select gender';
-    
     const optionMale = document.getElementById('option-male');
     if (optionMale) optionMale.textContent = isAr ? 'ذكر' : 'Male';
     
     const optionFemale = document.getElementById('option-female');
     if (optionFemale) optionFemale.textContent = isAr ? 'أنثى' : 'Female';
-    
-    const optionPreferNot = document.getElementById('option-prefer-not');
-    if (optionPreferNot) optionPreferNot.textContent = isAr ? 'أفضل عدم القول' : 'Prefer not to say';
     
     const labelHeight = document.getElementById('label-height');
     if (labelHeight) labelHeight.textContent = isAr ? 'الطول (سم)' : 'Height (cm)';
@@ -1329,47 +1320,8 @@ function applyFormTranslations() {
     const labelWeight = document.getElementById('label-weight');
     if (labelWeight) labelWeight.textContent = isAr ? 'الوزن (كجم)' : 'Weight (kg)';
     
-    const labelActivity = document.getElementById('label-activity');
-    if (labelActivity) labelActivity.textContent = isAr ? 'مستوى النشاط' : 'Activity Level';
-    
-    const optionSelectActivity = document.getElementById('option-select-activity');
-    if (optionSelectActivity) optionSelectActivity.textContent = isAr ? 'اختر مستوى النشاط' : 'Select activity level';
-    
-    const optionLow = document.getElementById('option-low');
-    if (optionLow) optionLow.textContent = isAr ? 'منخفض (قليل أو بدون تمارين)' : 'Low (little or no exercise)';
-    
-    const optionModerate = document.getElementById('option-moderate');
-    if (optionModerate) optionModerate.textContent = isAr ? 'متوسط (تمارين 3-4 مرات أسبوعياً)' : 'Moderate (exercise 3-4 times per week)';
-    
-    const optionHigh = document.getElementById('option-high');
-    if (optionHigh) optionHigh.textContent = isAr ? 'عالي (تمارين يومية أو مكثفة)' : 'High (daily or intense exercise)';
-    
-    const labelGoal = document.getElementById('label-goal');
-    if (labelGoal) labelGoal.textContent = isAr ? 'الهدف الصحي' : 'Health Goal';
-    
-    const optionSelectGoal = document.getElementById('option-select-goal');
-    if (optionSelectGoal) optionSelectGoal.textContent = isAr ? 'اختر هدفك' : 'Select your goal';
-    
-    const optionLose = document.getElementById('option-lose');
-    if (optionLose) optionLose.textContent = isAr ? 'فقدان الوزن' : 'Lose weight';
-    
-    const optionMaintain = document.getElementById('option-maintain');
-    if (optionMaintain) optionMaintain.textContent = isAr ? 'الحفاظ على الوزن' : 'Maintain weight';
-    
-    const optionGain = document.getElementById('option-gain');
-    if (optionGain) optionGain.textContent = isAr ? 'بناء العضلات' : 'Gain muscle';
-    
-    const optionImprove = document.getElementById('option-improve');
-    if (optionImprove) optionImprove.textContent = isAr ? 'تحسين الصحة العامة' : 'Improve overall health';
-    
-    const labelAllergies = document.getElementById('label-allergies');
-    if (labelAllergies) labelAllergies.textContent = isAr ? 'الحساسية أو الحالات الطبية' : 'Allergies or Medical Conditions';
-    
-    const allergiesInput = document.getElementById('allergies');
-    if (allergiesInput) allergiesInput.placeholder = isAr ? 'اذكر أي حساسية أو حالات طبية (اختياري)' : 'List any allergies or medical conditions (optional)';
-    
     const fullnameInput = document.getElementById('fullname');
-    if (fullnameInput) fullnameInput.placeholder = isAr ? 'أدخل اسمك الكامل' : 'Enter your full name';
+    if (fullnameInput) fullnameInput.placeholder = isAr ? 'أدخل اسمك' : 'Enter your name';
     
     const ageInput = document.getElementById('age');
     if (ageInput) ageInput.placeholder = isAr ? 'أدخل عمرك' : 'Enter your age';
@@ -1381,7 +1333,7 @@ function applyFormTranslations() {
     if (weightInput) weightInput.placeholder = isAr ? 'الوزن بالكيلوجرام' : 'Weight in kg';
     
     const formSubmit = document.getElementById('form-submit');
-    if (formSubmit) formSubmit.textContent = isAr ? 'حفظ ملفي الصحي' : 'Save My Health Profile';
+    if (formSubmit) formSubmit.textContent = isAr ? 'حفظ' : 'Save Profile';
 }
 
 function validateHealthForm() {
@@ -1392,13 +1344,11 @@ function validateHealthForm() {
     document.querySelectorAll('.form-group input, .form-group select').forEach(el => el.classList.remove('error'));
     
     const fields = [
-        { id: 'fullname', errorId: 'error-fullname', msgEn: 'Please enter your full name', msgAr: 'يرجى إدخال اسمك الكامل' },
-        { id: 'age', errorId: 'error-age', msgEn: 'Please enter a valid age (10-100)', msgAr: 'يرجى إدخال عمر صحيح (10-100)' },
-        { id: 'gender', errorId: 'error-gender', msgEn: 'Please select your gender', msgAr: 'يرجى اختيار الجنس' },
+        { id: 'fullname', errorId: 'error-fullname', msgEn: 'Please enter your name', msgAr: 'يرجى إدخال اسمك' },
+        { id: 'age', errorId: 'error-age', msgEn: 'Please enter your age', msgAr: 'يرجى إدخال عمرك' },
+        { id: 'gender', errorId: 'error-gender', msgEn: 'Please select gender', msgAr: 'يرجى اختيار الجنس' },
         { id: 'height', errorId: 'error-height', msgEn: 'Please enter your height', msgAr: 'يرجى إدخال طولك' },
-        { id: 'weight', errorId: 'error-weight', msgEn: 'Please enter your weight', msgAr: 'يرجى إدخال وزنك' },
-        { id: 'activity', errorId: 'error-activity', msgEn: 'Please select your activity level', msgAr: 'يرجى اختيار مستوى نشاطك' },
-        { id: 'goal', errorId: 'error-goal', msgEn: 'Please select your health goal', msgAr: 'يرجى اختيار هدفك الصحي' }
+        { id: 'weight', errorId: 'error-weight', msgEn: 'Please enter your weight', msgAr: 'يرجى إدخال وزنك' }
     ];
     
     fields.forEach(field => {
@@ -1411,16 +1361,6 @@ function validateHealthForm() {
             isValid = false;
         }
     });
-    
-    const age = document.getElementById('age');
-    if (age && age.value) {
-        const ageVal = parseInt(age.value);
-        if (ageVal < 10 || ageVal > 100) {
-            document.getElementById('error-age').textContent = isAr ? 'العمر يجب أن يكون بين 10 و 100' : 'Age must be between 10 and 100';
-            age.classList.add('error');
-            isValid = false;
-        }
-    }
     
     return isValid;
 }
