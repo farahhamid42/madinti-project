@@ -41,4 +41,3 @@ run = ["gunicorn", "--bind=0.0.0.0:5000", "--reuse-port", "app:app"]
 [userenv]
 
 [userenv.shared]
-GOOGLE_API_KEY = "AIzaSyBlP9C_hClZqU12A6-z_AazjXhx0LrB8bU"
