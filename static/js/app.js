@@ -882,6 +882,23 @@ function renderHealthInfoCards(locs) {
 }
 
 function setupEventListeners() {
+    // Reset Profile Button
+    const resetProfileBtn = document.getElementById('reset-profile');
+    if (resetProfileBtn) {
+        resetProfileBtn.addEventListener('click', () => {
+            const isAr = currentLang === 'ar';
+            const confirmMsg = isAr ? 'هل تريد إعادة تعيين ملفك الشخصي؟' : 'Do you want to reset your profile?';
+            if (confirm(confirmMsg)) {
+                localStorage.removeItem('madinti_user');
+                localStorage.removeItem('madinti_user_profile');
+                const onboardingScreen = document.getElementById('onboarding-screen');
+                if (onboardingScreen) {
+                    onboardingScreen.classList.remove('hidden');
+                }
+            }
+        });
+    }
+    
     // Onboarding Form
     const onboardingForm = document.getElementById('onboarding-form');
     if (onboardingForm) {

@@ -3003,3 +3003,19 @@ body.rtl .intro-card p {
         font-size: 26px;
     }
 }
+
+/* Reset Profile Button */
+.reset-profile-btn {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: white;
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.3s;
+}
+
+.reset-profile-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
