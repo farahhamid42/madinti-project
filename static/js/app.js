@@ -792,7 +792,8 @@ function initHealthMap() {
 }
 
 function loadSportsMapLocations() {
-    fetch('/api/locations?category=sports_facility&country=Jordan')
+    const selectedCategory = localStorage.getItem('selectedSportsCategory') || 'sports_facility';
+    fetch(`/api/locations?category=${selectedCategory}&country=Jordan`)
         .then(res => res.json())
         .then(data => {
             sportLocationsList = data.locations || [];
@@ -1224,7 +1225,7 @@ function loadSportsBlock() {
     const catContainer = document.getElementById('sports-categories');
     if (catContainer) {
         catContainer.innerHTML = sportsCategories.map((cat, idx) => `
-            <button class="category-filter-btn ${idx === 0 ? 'active' : ''}" data-sports-cat="${cat.id}" onclick="filterSportsCategory(this, '${cat.id}')">
+            <button class="category-filter-btn" data-sports-cat="${cat.id}" onclick="filterSportsCategory(this, '${cat.id}', true)">
                 <i class="fas ${cat.icon}"></i> ${cat.name}
             </button>
         `).join('');
@@ -1233,9 +1234,16 @@ function loadSportsBlock() {
     }
 }
 
-function filterSportsCategory(btn, category) {
+function filterSportsCategory(btn, category, navigateToMap = false) {
     document.querySelectorAll('[data-sports-cat]').forEach(b => b.classList.remove('active'));
     if (btn) btn.classList.add('active');
+    
+    // If navigating to map, go to sports map section with category filter
+    if (navigateToMap) {
+        localStorage.setItem('selectedSportsCategory', category);
+        navigateToSportsMap();
+        return;
+    }
     
     fetch(`/api/locations?category=${category}&country=Jordan`)
         .then(res => res.json())
