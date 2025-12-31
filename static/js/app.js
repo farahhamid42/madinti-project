@@ -49,7 +49,7 @@ const translations = {
         aiAdvice: "Personalized AI Advice",
         backHome: "Back to Home",
         sportsTitle: "Sports Locations in Jordan",
-        healthTitle: "Health Locations in Jordan",
+        healthTitle: "Healthy Restaurants in Jordan",
         searchPlaceholder: "Search locations...",
         googleSearchPlaceholder: "Search on Google Maps...",
         categories: "Categories",
@@ -686,7 +686,7 @@ function loadSportsMapLocations() {
 }
 
 function loadHealthMapLocations() {
-    fetch('/api/locations?category=health_center&country=Jordan')
+    fetch('/api/locations?category=healthy_restaurant&country=Jordan')
         .then(res => res.json())
         .then(data => {
             healthLocationsList = data.locations || [];
@@ -697,7 +697,7 @@ function loadHealthMapLocations() {
                 const marker = L.marker([loc.latitude, loc.longitude], {
                     icon: L.divIcon({
                         className: 'custom-marker',
-                        html: `<div style="background-color: #3498db; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white;"><i class="fas fa-hospital"></i></div>`,
+                        html: `<div style="background-color: #f39c12; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white;"><i class="fas fa-utensils"></i></div>`,
                         iconSize: [30, 30],
                         iconAnchor: [15, 15]
                     })
@@ -1104,7 +1104,6 @@ function filterSportsCategory(btn, category) {
 
 function loadHealthBlock() {
     const healthCategories = [
-        { id: 'health_center', name: 'Health Centers', icon: 'fa-hospital' },
         { id: 'healthy_restaurant', name: 'Healthy Restaurants', icon: 'fa-utensils' }
     ];
     
@@ -1116,7 +1115,7 @@ function loadHealthBlock() {
             </button>
         `).join('');
         
-        filterHealthCategory(document.querySelector('[data-health-cat="health_center"]'), 'health_center');
+        filterHealthCategory(document.querySelector('[data-health-cat="healthy_restaurant"]'), 'healthy_restaurant');
     }
 }
 
