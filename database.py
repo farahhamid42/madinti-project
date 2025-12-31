@@ -61,7 +61,7 @@ def init_db():
                 "latitude": 31.9559,
                 "longitude": 35.8569,
                 "phone": "+962 6 585 5588",
-                "website": "https://oxygengym.jo",
+                "website": "",
                 "hours": "Mon-Sun: 6AM-12AM",
                 "rating": 4.5,
                 "amenities": json.dumps(["weights", "cardio", "swimming pool", "sauna"])
@@ -75,7 +75,7 @@ def init_db():
                 "latitude": 31.9715,
                 "longitude": 35.8445,
                 "phone": "+962 6 552 8888",
-                "website": "https://goldsgym.jo",
+                "website": "",
                 "hours": "Mon-Fri: 6AM-11PM, Sat-Sun: 8AM-10PM",
                 "rating": 4.7,
                 "amenities": json.dumps(["weights", "cardio", "spinning", "crossfit", "personal training"])
