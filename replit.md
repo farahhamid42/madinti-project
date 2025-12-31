@@ -77,6 +77,10 @@ python app.py
 ```
 
 ## Recent Changes
+- December 2024: Added intro/welcome screen with app features preview and language selection
+- December 2024: Added food calorie scanner using AI vision analysis (Gemini)
+- December 2024: Added bottom navigation bar for switching between Home and Scan Food pages
+- December 2024: Fixed language toggle to stay on right side in RTL mode
 - December 2024: Added country selector to settings panel - users can filter locations by country (Jordan, UAE, Egypt, Saudi Arabia)
 - December 2024: Added theme switcher in settings panel with 4 themes (Blue, Dark, Light, Ocean)
 - December 2024: Added daily streak feature with flame icon for user engagement tracking
