@@ -101,7 +101,41 @@
     </div>
 
     <main class="main-content">
-        <section id="home-section" class="section active">
+        <section id="main-section" class="section active">
+            <div class="container">
+                <div class="main-intro">
+                    <div class="intro-header">
+                        <i class="fas fa-heartbeat intro-icon"></i>
+                        <h1 id="main-title">Welcome to Madinti</h1>
+                        <p id="main-subtitle">Your smart health & fitness companion in Jordan</p>
+                    </div>
+                    <div class="intro-features-grid">
+                        <div class="intro-card" onclick="navigateToHome()">
+                            <i class="fas fa-map-marked-alt"></i>
+                            <h3 id="intro-card-1">Find Locations</h3>
+                            <p>Discover gyms, restaurants & sports facilities</p>
+                        </div>
+                        <div class="intro-card" onclick="navigateToSteps()">
+                            <i class="fas fa-walking"></i>
+                            <h3 id="intro-card-2">Track Steps</h3>
+                            <p>Monitor your daily activity</p>
+                        </div>
+                        <div class="intro-card" onclick="navigateToFoodCamera()">
+                            <i class="fas fa-camera"></i>
+                            <h3 id="intro-card-3">Scan Food</h3>
+                            <p>Analyze calories with AI</p>
+                        </div>
+                        <div class="intro-card" onclick="document.getElementById('ai-toggle').click()">
+                            <i class="fas fa-robot"></i>
+                            <h3 id="intro-card-4">AI Assistant</h3>
+                            <p>Get personalized health advice</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="home-section" class="section">
             <div class="container">
                 <h2 class="home-title">Welcome to Madinti</h2>
                 
@@ -338,7 +372,11 @@
     </main>
 
     <nav class="bottom-nav" id="bottom-nav">
-        <button class="nav-btn active" data-page="home" onclick="navigateToHome()">
+        <button class="nav-btn active" data-page="main" onclick="navigateToMain()">
+            <i class="fas fa-home"></i>
+            <span>Home</span>
+        </button>
+        <button class="nav-btn" data-page="home" onclick="navigateToHome()">
             <i class="fas fa-map-marked-alt"></i>
             <span>Maps</span>
         </button>

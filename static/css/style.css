@@ -1708,6 +1708,76 @@ body.rtl .sidebar {
     z-index: 900;
 }
 
+.main-intro {
+    padding: 20px 0;
+    text-align: center;
+}
+
+.intro-header {
+    margin-bottom: 30px;
+}
+
+.intro-header .intro-icon {
+    font-size: 60px;
+    color: var(--primary-color);
+    margin-bottom: 15px;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+
+.intro-header h1 {
+    font-size: 28px;
+    color: var(--dark-color);
+    margin-bottom: 10px;
+}
+
+.intro-header p {
+    font-size: 16px;
+    color: #7f8c8d;
+}
+
+.intro-features-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    padding: 10px;
+}
+
+.intro-card {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    border-radius: 20px;
+    padding: 25px 15px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: var(--shadow);
+}
+
+.intro-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-lg);
+}
+
+.intro-card i {
+    font-size: 40px;
+    color: white;
+    margin-bottom: 15px;
+}
+
+.intro-card h3 {
+    color: white;
+    font-size: 18px;
+    margin-bottom: 8px;
+}
+
+.intro-card p {
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 13px;
+}
+
 .nav-btn {
     display: flex;
     flex-direction: column;

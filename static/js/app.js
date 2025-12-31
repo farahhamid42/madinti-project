@@ -59,7 +59,21 @@ const translations = {
         askAi: "Ask me anything about health and sports locations in Jordan!",
         streakTitle: "Daily Streak",
         streakText: "Visit Madinti daily to keep your flame alive! Each day you check in, your streak increases. Don't miss a day!",
-        langText: "AR"
+        langText: "AR",
+        mainTitle: "Welcome to Madinti",
+        mainSubtitle: "Your smart health & fitness companion in Jordan",
+        introCard1: "Find Locations",
+        introCard2: "Track Steps",
+        introCard3: "Scan Food",
+        introCard4: "AI Assistant",
+        introCardDesc1: "Discover gyms, restaurants & sports facilities",
+        introCardDesc2: "Monitor your daily activity",
+        introCardDesc3: "Analyze calories with AI",
+        introCardDesc4: "Get personalized health advice",
+        navHome: "Home",
+        navMaps: "Maps",
+        navSteps: "Steps",
+        navScanFood: "Scan Food"
     },
     ar: {
         title: "مدينتي",
@@ -89,6 +103,20 @@ const translations = {
         streakTitle: "النشاط اليومي",
         streakText: "قم بزيارة مدينتي يومياً للحفاظ على شعلتك! كل يوم تسجل فيه الدخول، يزداد نشاطك. لا تفوت يوماً!",
         langText: "EN",
+        mainTitle: "مرحباً بك في مدينتي",
+        mainSubtitle: "رفيقك الذكي للصحة واللياقة في الأردن",
+        introCard1: "اكتشف المواقع",
+        introCard2: "تتبع الخطوات",
+        introCard3: "مسح الطعام",
+        introCard4: "مساعد الذكاء الاصطناعي",
+        introCardDesc1: "اكتشف الجيم والمطاعم والمرافق الرياضية",
+        introCardDesc2: "راقب نشاطك اليومي",
+        introCardDesc3: "حلل السعرات بالذكاء الاصطناعي",
+        introCardDesc4: "احصل على نصائح صحية مخصصة",
+        navHome: "الرئيسية",
+        navMaps: "الخريطة",
+        navSteps: "الخطوات",
+        navScanFood: "مسح الطعام",
         categoryNames: {
             gym: 'جمنازيوم ولياقة',
             walking_path: 'مسارات المشي',
@@ -194,6 +222,46 @@ function applyTranslations() {
     
     const langSpan = document.getElementById('lang-text');
     if (langSpan) langSpan.textContent = t.langText;
+    
+    // Main intro page translations
+    const mainTitle = document.getElementById('main-title');
+    if (mainTitle) mainTitle.textContent = t.mainTitle;
+    
+    const mainSubtitle = document.getElementById('main-subtitle');
+    if (mainSubtitle) mainSubtitle.textContent = t.mainSubtitle;
+    
+    const introCard1 = document.getElementById('intro-card-1');
+    if (introCard1) {
+        introCard1.textContent = t.introCard1;
+        introCard1.nextElementSibling.textContent = t.introCardDesc1;
+    }
+    
+    const introCard2 = document.getElementById('intro-card-2');
+    if (introCard2) {
+        introCard2.textContent = t.introCard2;
+        introCard2.nextElementSibling.textContent = t.introCardDesc2;
+    }
+    
+    const introCard3 = document.getElementById('intro-card-3');
+    if (introCard3) {
+        introCard3.textContent = t.introCard3;
+        introCard3.nextElementSibling.textContent = t.introCardDesc3;
+    }
+    
+    const introCard4 = document.getElementById('intro-card-4');
+    if (introCard4) {
+        introCard4.textContent = t.introCard4;
+        introCard4.nextElementSibling.textContent = t.introCardDesc4;
+    }
+    
+    // Bottom nav translations
+    const navBtns = document.querySelectorAll('.bottom-nav .nav-btn span');
+    if (navBtns.length >= 4) {
+        navBtns[0].textContent = t.navHome;
+        navBtns[1].textContent = t.navMaps;
+        navBtns[2].textContent = t.navSteps;
+        navBtns[3].textContent = t.navScanFood;
+    }
 }
 
 document.addEventListener('DOMContentLoaded', function() {
@@ -608,6 +676,20 @@ function showLocationDetails(loc) {
     `;
     
     modal.classList.add('active');
+}
+
+function navigateToMain() {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('main-section').classList.add('active');
+    
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    const mainBtn = document.querySelector('[data-page="main"]');
+    if (mainBtn) mainBtn.classList.add('active');
+    
+    if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+    }
 }
 
 function navigateToHome() {
