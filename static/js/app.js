@@ -212,11 +212,7 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 function checkOnboarding() {
-    const userData = localStorage.getItem('madinti_user_profile');
-    if (userData) {
-        const overlay = document.getElementById('onboarding-overlay');
-        if (overlay) overlay.style.display = 'none';
-    }
+    // Form removed
 }
 
 function updateFlameSize(streak) {
