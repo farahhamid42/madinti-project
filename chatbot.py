@@ -87,7 +87,7 @@ def chat_with_gemini(user_message, conversation_history=None):
         contents.append(types.Content(role="user", parts=[types.Part(text=user_message)]))
         
         response = client.models.generate_content(
-            model="gemini-2.5-flash",
+            model="gemini-2.0-flash",
             contents=contents,
             config=types.GenerateContentConfig(
                 system_instruction=system_context,
@@ -152,7 +152,7 @@ Also provide a brief health tip about this food.
 {lang_instruction}"""
         
         response = client.models.generate_content(
-            model="gemini-2.5-flash",
+            model="gemini-2.0-flash",
             contents=[
                 types.Content(
                     role="user",
