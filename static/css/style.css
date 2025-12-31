@@ -1802,31 +1802,6 @@ body.rtl .sidebar {
     border-radius: 10px;
 }
 
-.home-map-section {
-    background: white;
-    border-radius: 15px;
-    padding: 20px;
-    margin-top: 20px;
-    box-shadow: var(--shadow);
-}
-
-.home-map-section h3 {
-    color: var(--dark-color);
-    margin-bottom: 15px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.home-map-section h3 i {
-    color: var(--primary-color);
-}
-
-.home-map {
-    height: 350px;
-    border-radius: 12px;
-    overflow: hidden;
-}
 
 .intro-features-grid {
     display: flex;
