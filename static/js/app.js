@@ -62,6 +62,11 @@ const translations = {
         langText: "AR",
         mainTitle: "Welcome to Madinti",
         mainSubtitle: "Your smart health & fitness companion in Jordan",
+        aboutText: "Madinti helps you discover the best health and fitness locations across Jordan. Find gyms, walking paths, sports facilities, and healthy restaurants near you. Track your daily steps, scan food to check calories, and get personalized health recommendations.",
+        feature1: "Explore health & sports locations on interactive maps",
+        feature2: "Track your daily steps and activity",
+        feature3: "Scan food to analyze calories with AI",
+        feature4: "Get directions to any location via Google Maps",
         homeInstruction: "Choose a feature from below to get started",
         navHome: "Home",
         navMaps: "Maps",
@@ -98,6 +103,11 @@ const translations = {
         langText: "EN",
         mainTitle: "مرحباً بك في مدينتي",
         mainSubtitle: "رفيقك الذكي للصحة واللياقة في الأردن",
+        aboutText: "مدينتي يساعدك على اكتشاف أفضل مواقع الصحة واللياقة في الأردن. اعثر على الجيم ومسارات المشي والمرافق الرياضية والمطاعم الصحية بالقرب منك. تتبع خطواتك اليومية، امسح الطعام لمعرفة السعرات، واحصل على توصيات صحية مخصصة.",
+        feature1: "استكشف مواقع الصحة والرياضة على خرائط تفاعلية",
+        feature2: "تتبع خطواتك ونشاطك اليومي",
+        feature3: "امسح الطعام لتحليل السعرات بالذكاء الاصطناعي",
+        feature4: "احصل على الاتجاهات لأي موقع عبر خرائط جوجل",
         homeInstruction: "اختر ميزة من الأسفل للبدء",
         navHome: "الرئيسية",
         navMaps: "الخريطة",
@@ -215,6 +225,18 @@ function applyTranslations() {
     
     const mainSubtitle = document.getElementById('main-subtitle');
     if (mainSubtitle) mainSubtitle.textContent = t.mainSubtitle;
+    
+    const aboutText = document.getElementById('about-text');
+    if (aboutText) aboutText.textContent = t.aboutText;
+    
+    const feature1 = document.getElementById('feature-1');
+    if (feature1) feature1.textContent = t.feature1;
+    const feature2 = document.getElementById('feature-2');
+    if (feature2) feature2.textContent = t.feature2;
+    const feature3 = document.getElementById('feature-3');
+    if (feature3) feature3.textContent = t.feature3;
+    const feature4 = document.getElementById('feature-4');
+    if (feature4) feature4.textContent = t.feature4;
     
     const homeInstruction = document.getElementById('home-instruction');
     if (homeInstruction) homeInstruction.textContent = t.homeInstruction;
