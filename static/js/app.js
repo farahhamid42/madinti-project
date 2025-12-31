@@ -1107,20 +1107,62 @@ async function loadHomePageBlocks() {
 }
 
 let homeMap = null;
+let googleMapsLoaded = false;
+
+async function loadGoogleMapsAPI() {
+    if (googleMapsLoaded) return true;
+    
+    try {
+        const response = await fetch('/api/maps-key');
+        const data = await response.json();
+        
+        if (!data.success || !data.key) {
+            console.error('Could not get Google Maps API key');
+            return false;
+        }
+        
+        return new Promise((resolve) => {
+            const script = document.createElement('script');
+            script.src = `https://maps.googleapis.com/maps/api/js?key=${data.key}&callback=googleMapsReady`;
+            script.async = true;
+            script.defer = true;
+            
+            window.googleMapsReady = () => {
+                googleMapsLoaded = true;
+                resolve(true);
+            };
+            
+            script.onerror = () => {
+                console.error('Failed to load Google Maps API');
+                resolve(false);
+            };
+            
+            document.head.appendChild(script);
+        });
+    } catch (error) {
+        console.error('Error loading Google Maps API:', error);
+        return false;
+    }
+}
 
 async function initializeHomeMap() {
     const mapContainer = document.getElementById('home-map');
     if (!mapContainer) return;
     
-    if (homeMap) {
-        homeMap.remove();
+    const loaded = await loadGoogleMapsAPI();
+    
+    if (!loaded) {
+        mapContainer.innerHTML = '<p style="text-align: center; padding: 50px; color: #666;">Map could not be loaded</p>';
+        return;
     }
     
-    homeMap = L.map('home-map').setView([31.5, 36.5], 7);
-    
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap contributors'
-    }).addTo(homeMap);
+    homeMap = new google.maps.Map(mapContainer, {
+        center: { lat: 31.5, lng: 36.5 },
+        zoom: 8,
+        mapTypeControl: false,
+        streetViewControl: false,
+        fullscreenControl: true
+    });
     
     try {
         const response = await fetch('/api/locations?country=Jordan');
@@ -1134,40 +1176,57 @@ async function initializeHomeMap() {
                 healthy_restaurant: '#f39c12'
             };
             
-            const categoryIcons = {
-                gym: 'dumbbell',
-                walking_path: 'walking',
-                sports_facility: 'futbol',
-                healthy_restaurant: 'utensils'
+            const categoryLabels = {
+                gym: 'G',
+                walking_path: 'W',
+                sports_facility: 'S',
+                healthy_restaurant: 'R'
             };
             
             data.locations.forEach(loc => {
                 const color = categoryColors[loc.category] || '#2ecc71';
-                const icon = categoryIcons[loc.category] || 'map-marker-alt';
+                const label = categoryLabels[loc.category] || 'L';
                 
-                const customIcon = L.divIcon({
-                    className: 'custom-marker',
-                    html: `<div style="background: ${color}; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 14px; box-shadow: 0 2px 5px rgba(0,0,0,0.3);"><i class="fas fa-${icon}"></i></div>`,
-                    iconSize: [30, 30],
-                    iconAnchor: [15, 15]
+                const marker = new google.maps.Marker({
+                    position: { lat: loc.latitude, lng: loc.longitude },
+                    map: homeMap,
+                    title: loc.name,
+                    icon: {
+                        path: google.maps.SymbolPath.CIRCLE,
+                        scale: 12,
+                        fillColor: color,
+                        fillOpacity: 1,
+                        strokeColor: '#fff',
+                        strokeWeight: 2
+                    },
+                    label: {
+                        text: label,
+                        color: '#fff',
+                        fontSize: '10px',
+                        fontWeight: 'bold'
+                    }
                 });
                 
-                const marker = L.marker([loc.latitude, loc.longitude], { icon: customIcon }).addTo(homeMap);
-                
-                const popupContent = `
-                    <div style="min-width: 200px;">
-                        <h4 style="margin: 0 0 8px 0; color: #2c3e50;">${loc.name}</h4>
+                const infoContent = `
+                    <div style="min-width: 200px; font-family: 'Cairo', sans-serif;">
+                        <h4 style="margin: 0 0 8px 0; color: #2c3e50; font-size: 14px;">${loc.name}</h4>
                         <p style="margin: 0 0 5px 0; font-size: 12px; color: #7f8c8d;">${loc.address}</p>
                         <p style="margin: 0 0 10px 0; font-size: 12px;">⭐ ${loc.rating}/5</p>
                         <a href="https://www.google.com/maps/dir/?api=1&destination=${loc.latitude},${loc.longitude}" 
                            target="_blank" 
                            style="display: inline-block; background: linear-gradient(135deg, #2ecc71, #3498db); color: white; padding: 8px 15px; border-radius: 20px; text-decoration: none; font-size: 12px;">
-                            <i class="fas fa-directions"></i> Open in Google Maps
+                            Get Directions
                         </a>
                     </div>
                 `;
                 
-                marker.bindPopup(popupContent);
+                const infoWindow = new google.maps.InfoWindow({
+                    content: infoContent
+                });
+                
+                marker.addListener('click', () => {
+                    infoWindow.open(homeMap, marker);
+                });
             });
         }
     } catch (error) {
