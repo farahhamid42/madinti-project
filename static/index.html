@@ -51,33 +51,33 @@
 
     <div id="onboarding-overlay" class="onboarding-overlay" style="display: none;">
         <div class="onboarding-card">
-            <h2>Welcome to Madinti</h2>
-            <p>Help us personalize your experience</p>
+            <h2 id="form-title">Welcome to Madinti</h2>
+            <p id="form-subtitle">Help us personalize your experience</p>
             <form id="onboarding-form">
                 <div class="form-group">
-                    <label for="age">Age</label>
-                    <input type="number" id="age" name="age" required min="5" max="100">
+                    <label for="age" id="label-age">Age</label>
+                    <input type="number" id="age" name="age" required min="5" max="100" placeholder="25">
                 </div>
                 <div class="form-group">
-                    <label for="weight">Weight (kg)</label>
-                    <input type="number" id="weight" name="weight" required min="20" max="250">
+                    <label for="weight" id="label-weight">Weight (kg)</label>
+                    <input type="number" id="weight" name="weight" required min="20" max="250" placeholder="70">
                 </div>
                 <div class="form-group">
-                    <label for="height">Height (cm)</label>
-                    <input type="number" id="height" name="height" required min="100" max="250">
+                    <label for="height" id="label-height">Height (cm)</label>
+                    <input type="number" id="height" name="height" required min="100" max="250" placeholder="170">
                 </div>
                 <div class="form-group">
-                    <label for="sex">Sex</label>
+                    <label for="sex" id="label-sex">Sex</label>
                     <select id="sex" name="sex" required>
-                        <option value="male">Male</option>
-                        <option value="female">Female</option>
+                        <option value="male" id="option-male">Male</option>
+                        <option value="female" id="option-female">Female</option>
                     </select>
                 </div>
                 <div class="form-group">
-                    <label for="allergies">Allergies / Health Conditions</label>
-                    <input type="text" id="allergies" name="allergies" placeholder="e.g. Asthma, Peanut allergy (optional)">
+                    <label for="allergies" id="label-allergies">Allergies / Health Conditions</label>
+                    <input type="text" id="allergies" name="allergies" id="input-allergies" placeholder="e.g. Asthma, Peanut allergy (optional)">
                 </div>
-                <button type="submit" class="onboarding-submit">Start Exploring</button>
+                <button type="submit" class="onboarding-submit" id="form-submit">Start Exploring</button>
             </form>
         </div>
     </div>

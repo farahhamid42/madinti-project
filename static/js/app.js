@@ -1256,6 +1256,42 @@ function applyIntroTranslations() {
     if (subtitle) subtitle.textContent = isAr ? 'Madinti' : 'مدينتي';
     
     document.body.classList.toggle('rtl', isAr);
+    
+    applyFormTranslations();
+}
+
+function applyFormTranslations() {
+    const isAr = currentLang === 'ar';
+    
+    const formTitle = document.getElementById('form-title');
+    if (formTitle) formTitle.textContent = isAr ? 'مرحباً بك في مدينتي' : 'Welcome to Madinti';
+    
+    const formSubtitle = document.getElementById('form-subtitle');
+    if (formSubtitle) formSubtitle.textContent = isAr ? 'ساعدنا في تخصيص تجربتك' : 'Help us personalize your experience';
+    
+    const labelAge = document.getElementById('label-age');
+    if (labelAge) labelAge.textContent = isAr ? 'العمر' : 'Age';
+    
+    const labelWeight = document.getElementById('label-weight');
+    if (labelWeight) labelWeight.textContent = isAr ? 'الوزن (كجم)' : 'Weight (kg)';
+    
+    const labelHeight = document.getElementById('label-height');
+    if (labelHeight) labelHeight.textContent = isAr ? 'الطول (سم)' : 'Height (cm)';
+    
+    const labelSex = document.getElementById('label-sex');
+    if (labelSex) labelSex.textContent = isAr ? 'الجنس' : 'Sex';
+    
+    const optionMale = document.getElementById('option-male');
+    if (optionMale) optionMale.textContent = isAr ? 'ذكر' : 'Male';
+    
+    const optionFemale = document.getElementById('option-female');
+    if (optionFemale) optionFemale.textContent = isAr ? 'أنثى' : 'Female';
+    
+    const labelAllergies = document.getElementById('label-allergies');
+    if (labelAllergies) labelAllergies.textContent = isAr ? 'الحساسية / الحالات الصحية' : 'Allergies / Health Conditions';
+    
+    const formSubmit = document.getElementById('form-submit');
+    if (formSubmit) formSubmit.textContent = isAr ? 'ابدأ الاستكشاف' : 'Start Exploring';
 }
 
 function navigateToFoodCamera() {
