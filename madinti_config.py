@@ -3,7 +3,7 @@ import os
 class MadintConfig:
     """Configuration for Madinti application"""
     
-    GOOGLE_API_KEY = os.environ.get("GOOGLE_API_KEYY")
+    GOOGLE_API_KEY = os.environ.get("GEMINI_API_KEY")
     SESSION_SECRET = os.environ.get("SESSION_SECRET", "madinti-secret-key")
     DATABASE_PATH = "madinti.db"
     DEBUG = True
