@@ -265,6 +265,68 @@
                 </div>
             </div>
         </section>
+        <section id="steps-section" class="section">
+            <div class="container">
+                <h2 id="steps-title">Step Counter</h2>
+                <p class="steps-desc" id="steps-desc">Track your daily steps and stay active!</p>
+                
+                <div class="steps-circle">
+                    <div class="steps-progress" id="steps-progress">
+                        <svg viewBox="0 0 200 200">
+                            <circle class="progress-bg" cx="100" cy="100" r="90"></circle>
+                            <circle class="progress-bar" id="progress-circle" cx="100" cy="100" r="90"></circle>
+                        </svg>
+                        <div class="steps-count">
+                            <i class="fas fa-shoe-prints"></i>
+                            <span class="count-number" id="step-count">0</span>
+                            <span class="count-label" id="steps-label">steps</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="steps-goal">
+                    <span id="goal-text">Daily Goal:</span>
+                    <span class="goal-value" id="goal-value">10,000</span>
+                </div>
+                
+                <div class="steps-stats">
+                    <div class="stat-item">
+                        <i class="fas fa-fire"></i>
+                        <span class="stat-value" id="calories-burned">0</span>
+                        <span class="stat-label" id="cal-label">Calories</span>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-route"></i>
+                        <span class="stat-value" id="distance-walked">0</span>
+                        <span class="stat-label" id="dist-label">km</span>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-clock"></i>
+                        <span class="stat-value" id="active-time">0</span>
+                        <span class="stat-label" id="time-label">min</span>
+                    </div>
+                </div>
+                
+                <div class="steps-controls">
+                    <button class="steps-btn start" id="start-tracking-btn" onclick="toggleStepTracking()">
+                        <i class="fas fa-play"></i>
+                        <span id="tracking-text">Start Tracking</span>
+                    </button>
+                    <button class="steps-btn reset" onclick="resetSteps()">
+                        <i class="fas fa-redo"></i>
+                        <span id="reset-text">Reset</span>
+                    </button>
+                </div>
+                
+                <div class="manual-add">
+                    <input type="number" id="manual-steps" placeholder="Add steps manually" min="0">
+                    <button onclick="addManualSteps()">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
         <section id="food-camera-section" class="section">
             <div class="container">
                 <button class="back-btn" onclick="navigateToHome()"><i class="fas fa-arrow-left"></i> <span class="back-text">Back to Home</span></button>
@@ -305,6 +367,10 @@
         <button class="nav-btn active" data-page="home" onclick="navigateToHome()">
             <i class="fas fa-home"></i>
             <span>Home</span>
+        </button>
+        <button class="nav-btn" data-page="steps" onclick="navigateToSteps()">
+            <i class="fas fa-walking"></i>
+            <span>Steps</span>
         </button>
         <button class="nav-btn" data-page="food-camera" onclick="navigateToFoodCamera()">
             <i class="fas fa-camera"></i>

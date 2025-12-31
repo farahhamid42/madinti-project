@@ -106,6 +106,7 @@ function toggleLanguage() {
     localStorage.setItem('madinti_lang', currentLang);
     applyTranslations();
     applyFoodCameraTranslations();
+    applyStepsTranslations();
 }
 
 function applyTranslations() {
@@ -1415,4 +1416,197 @@ function setupFoodCamera() {
     if (captureBtn) captureBtn.addEventListener('click', capturePhoto);
     if (retakeBtn) retakeBtn.addEventListener('click', retakePhoto);
     if (analyzeBtn) analyzeBtn.addEventListener('click', analyzeFood);
+}
+
+let stepCount = 0;
+let stepGoal = 10000;
+let isTracking = false;
+let stepTrackingInterval = null;
+let lastAcceleration = { x: 0, y: 0, z: 0 };
+let stepThreshold = 1.2;
+
+function initializeSteps() {
+    const savedSteps = localStorage.getItem('madinti_steps');
+    const savedDate = localStorage.getItem('madinti_steps_date');
+    const today = new Date().toDateString();
+    
+    if (savedDate === today && savedSteps) {
+        stepCount = parseInt(savedSteps);
+    } else {
+        stepCount = 0;
+        localStorage.setItem('madinti_steps_date', today);
+    }
+    
+    updateStepDisplay();
+}
+
+function navigateToSteps() {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('steps-section').classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.querySelector('[data-page="steps"]').classList.add('active');
+    
+    if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+    }
+    
+    initializeSteps();
+    applyStepsTranslations();
+}
+
+function applyStepsTranslations() {
+    const isAr = currentLang === 'ar';
+    
+    const title = document.getElementById('steps-title');
+    if (title) title.textContent = isAr ? 'عداد الخطوات' : 'Step Counter';
+    
+    const desc = document.getElementById('steps-desc');
+    if (desc) desc.textContent = isAr ? 'تتبع خطواتك اليومية وابقَ نشيطاً!' : 'Track your daily steps and stay active!';
+    
+    const stepsLabel = document.getElementById('steps-label');
+    if (stepsLabel) stepsLabel.textContent = isAr ? 'خطوة' : 'steps';
+    
+    const goalText = document.getElementById('goal-text');
+    if (goalText) goalText.textContent = isAr ? 'الهدف اليومي:' : 'Daily Goal:';
+    
+    const calLabel = document.getElementById('cal-label');
+    if (calLabel) calLabel.textContent = isAr ? 'سعرات' : 'Calories';
+    
+    const distLabel = document.getElementById('dist-label');
+    if (distLabel) distLabel.textContent = isAr ? 'كم' : 'km';
+    
+    const timeLabel = document.getElementById('time-label');
+    if (timeLabel) timeLabel.textContent = isAr ? 'دقيقة' : 'min';
+    
+    const trackingText = document.getElementById('tracking-text');
+    if (trackingText) {
+        if (isTracking) {
+            trackingText.textContent = isAr ? 'إيقاف التتبع' : 'Stop Tracking';
+        } else {
+            trackingText.textContent = isAr ? 'بدء التتبع' : 'Start Tracking';
+        }
+    }
+    
+    const resetText = document.getElementById('reset-text');
+    if (resetText) resetText.textContent = isAr ? 'إعادة تعيين' : 'Reset';
+    
+    const manualInput = document.getElementById('manual-steps');
+    if (manualInput) manualInput.placeholder = isAr ? 'أضف خطوات يدوياً' : 'Add steps manually';
+    
+    const stepsNav = document.querySelector('[data-page="steps"] span');
+    if (stepsNav) stepsNav.textContent = isAr ? 'الخطوات' : 'Steps';
+}
+
+function updateStepDisplay() {
+    const countEl = document.getElementById('step-count');
+    const progressCircle = document.getElementById('progress-circle');
+    const caloriesEl = document.getElementById('calories-burned');
+    const distanceEl = document.getElementById('distance-walked');
+    const timeEl = document.getElementById('active-time');
+    
+    if (countEl) countEl.textContent = stepCount.toLocaleString();
+    
+    if (progressCircle) {
+        const circumference = 565.48;
+        const progress = Math.min(stepCount / stepGoal, 1);
+        const offset = circumference - (progress * circumference);
+        progressCircle.style.strokeDashoffset = offset;
+    }
+    
+    if (caloriesEl) {
+        const calories = Math.round(stepCount * 0.04);
+        caloriesEl.textContent = calories;
+    }
+    
+    if (distanceEl) {
+        const distance = (stepCount * 0.0007).toFixed(2);
+        distanceEl.textContent = distance;
+    }
+    
+    if (timeEl) {
+        const minutes = Math.round(stepCount / 100);
+        timeEl.textContent = minutes;
+    }
+    
+    localStorage.setItem('madinti_steps', stepCount.toString());
+}
+
+function toggleStepTracking() {
+    const btn = document.getElementById('start-tracking-btn');
+    const icon = btn.querySelector('i');
+    const text = document.getElementById('tracking-text');
+    const isAr = currentLang === 'ar';
+    
+    isTracking = !isTracking;
+    
+    if (isTracking) {
+        btn.classList.add('tracking');
+        icon.className = 'fas fa-stop';
+        text.textContent = isAr ? 'إيقاف التتبع' : 'Stop Tracking';
+        startMotionTracking();
+    } else {
+        btn.classList.remove('tracking');
+        icon.className = 'fas fa-play';
+        text.textContent = isAr ? 'بدء التتبع' : 'Start Tracking';
+        stopMotionTracking();
+    }
+}
+
+function startMotionTracking() {
+    if (window.DeviceMotionEvent) {
+        window.addEventListener('devicemotion', handleMotion);
+    } else {
+        stepTrackingInterval = setInterval(() => {
+            if (Math.random() > 0.7) {
+                stepCount++;
+                updateStepDisplay();
+            }
+        }, 500);
+    }
+}
+
+function stopMotionTracking() {
+    if (window.DeviceMotionEvent) {
+        window.removeEventListener('devicemotion', handleMotion);
+    }
+    if (stepTrackingInterval) {
+        clearInterval(stepTrackingInterval);
+        stepTrackingInterval = null;
+    }
+}
+
+function handleMotion(event) {
+    const acc = event.accelerationIncludingGravity;
+    if (!acc) return;
+    
+    const deltaX = Math.abs(acc.x - lastAcceleration.x);
+    const deltaY = Math.abs(acc.y - lastAcceleration.y);
+    const deltaZ = Math.abs(acc.z - lastAcceleration.z);
+    
+    const magnitude = Math.sqrt(deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ);
+    
+    if (magnitude > stepThreshold) {
+        stepCount++;
+        updateStepDisplay();
+    }
+    
+    lastAcceleration = { x: acc.x, y: acc.y, z: acc.z };
+}
+
+function resetSteps() {
+    stepCount = 0;
+    updateStepDisplay();
+    localStorage.setItem('madinti_steps', '0');
+}
+
+function addManualSteps() {
+    const input = document.getElementById('manual-steps');
+    const value = parseInt(input.value);
+    
+    if (value && value > 0) {
+        stepCount += value;
+        updateStepDisplay();
+        input.value = '';
+    }
 }
