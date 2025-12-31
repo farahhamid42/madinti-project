@@ -62,18 +62,11 @@ const translations = {
         langText: "AR",
         mainTitle: "Welcome to Madinti",
         mainSubtitle: "Your smart health & fitness companion in Jordan",
-        introCard1: "Find Locations",
-        introCard2: "Track Steps",
-        introCard3: "Scan Food",
-        introCard4: "AI Assistant",
-        introCardDesc1: "Discover gyms, restaurants & sports facilities",
-        introCardDesc2: "Monitor your daily activity",
-        introCardDesc3: "Analyze calories with AI",
-        introCardDesc4: "Get personalized health advice",
+        homeInstruction: "Choose a feature from below to get started",
         navHome: "Home",
         navMaps: "Maps",
         navSteps: "Steps",
-        navScanFood: "Scan Food"
+        navScan: "Scan"
     },
     ar: {
         title: "مدينتي",
@@ -105,18 +98,11 @@ const translations = {
         langText: "EN",
         mainTitle: "مرحباً بك في مدينتي",
         mainSubtitle: "رفيقك الذكي للصحة واللياقة في الأردن",
-        introCard1: "اكتشف المواقع",
-        introCard2: "تتبع الخطوات",
-        introCard3: "مسح الطعام",
-        introCard4: "مساعد الذكاء الاصطناعي",
-        introCardDesc1: "اكتشف الجيم والمطاعم والمرافق الرياضية",
-        introCardDesc2: "راقب نشاطك اليومي",
-        introCardDesc3: "حلل السعرات بالذكاء الاصطناعي",
-        introCardDesc4: "احصل على نصائح صحية مخصصة",
+        homeInstruction: "اختر ميزة من الأسفل للبدء",
         navHome: "الرئيسية",
         navMaps: "الخريطة",
         navSteps: "الخطوات",
-        navScanFood: "مسح الطعام",
+        navScan: "مسح",
         categoryNames: {
             gym: 'جمنازيوم ولياقة',
             walking_path: 'مسارات المشي',
@@ -230,20 +216,8 @@ function applyTranslations() {
     const mainSubtitle = document.getElementById('main-subtitle');
     if (mainSubtitle) mainSubtitle.textContent = t.mainSubtitle;
     
-    const introCard1 = document.getElementById('intro-card-1');
-    if (introCard1) introCard1.textContent = t.introCard1;
-    const introCardDesc1 = document.getElementById('intro-card-desc-1');
-    if (introCardDesc1) introCardDesc1.textContent = t.introCardDesc1;
-    
-    const introCard2 = document.getElementById('intro-card-2');
-    if (introCard2) introCard2.textContent = t.introCard2;
-    const introCardDesc2 = document.getElementById('intro-card-desc-2');
-    if (introCardDesc2) introCardDesc2.textContent = t.introCardDesc2;
-    
-    const introCard3 = document.getElementById('intro-card-3');
-    if (introCard3) introCard3.textContent = t.introCard3;
-    const introCardDesc3 = document.getElementById('intro-card-desc-3');
-    if (introCardDesc3) introCardDesc3.textContent = t.introCardDesc3;
+    const homeInstruction = document.getElementById('home-instruction');
+    if (homeInstruction) homeInstruction.textContent = t.homeInstruction;
     
     // Bottom nav translations
     const navBtns = document.querySelectorAll('.bottom-nav .nav-btn span');
@@ -251,7 +225,7 @@ function applyTranslations() {
         navBtns[0].textContent = t.navHome;
         navBtns[1].textContent = t.navMaps;
         navBtns[2].textContent = t.navSteps;
-        navBtns[3].textContent = t.navScanFood;
+        navBtns[3].textContent = t.navScan;
     }
 }
 
@@ -700,9 +674,9 @@ function navigateToMain() {
     const mainBtn = document.querySelector('[data-page="main"]');
     if (mainBtn) mainBtn.classList.add('active');
     
-    // Hide bottom nav on main page
+    // Show bottom nav on main page
     const bottomNav = document.getElementById('bottom-nav');
-    if (bottomNav) bottomNav.style.display = 'none';
+    if (bottomNav) bottomNav.style.display = 'flex';
     
     if (cameraStream) {
         cameraStream.getTracks().forEach(track => track.stop());

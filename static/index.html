@@ -101,29 +101,7 @@
                         <h1 id="main-title">Welcome to Madinti</h1>
                         <p id="main-subtitle">Your smart health & fitness companion in Jordan</p>
                     </div>
-                    <div class="intro-features-grid">
-                        <div class="intro-card" onclick="navigateToHome()">
-                            <i class="fas fa-map-marked-alt"></i>
-                            <div class="intro-card-text">
-                                <h3 id="intro-card-1">Find Locations</h3>
-                                <p id="intro-card-desc-1">Discover gyms, restaurants & sports facilities</p>
-                            </div>
-                        </div>
-                        <div class="intro-card" onclick="navigateToSteps()">
-                            <i class="fas fa-walking"></i>
-                            <div class="intro-card-text">
-                                <h3 id="intro-card-2">Track Steps</h3>
-                                <p id="intro-card-desc-2">Monitor your daily activity</p>
-                            </div>
-                        </div>
-                        <div class="intro-card" onclick="navigateToFoodCamera()">
-                            <i class="fas fa-camera"></i>
-                            <div class="intro-card-text">
-                                <h3 id="intro-card-3">Scan Food</h3>
-                                <p id="intro-card-desc-3">Analyze calories with AI</p>
-                            </div>
-                        </div>
-                    </div>
+                    <p class="home-instruction" id="home-instruction">Choose a feature from below to get started</p>
                 </div>
             </div>
         </section>
@@ -388,7 +366,7 @@
         </section>
     </main>
 
-    <nav class="bottom-nav" id="bottom-nav" style="display: none;">
+    <nav class="bottom-nav" id="bottom-nav">
         <button class="nav-btn active" data-page="main" onclick="navigateToMain()">
             <i class="fas fa-home"></i>
             <span>Home</span>
@@ -403,7 +381,7 @@
         </button>
         <button class="nav-btn" data-page="food-camera" onclick="navigateToFoodCamera()">
             <i class="fas fa-camera"></i>
-            <span>Scan Food</span>
+            <span>Scan</span>
         </button>
     </nav>
 

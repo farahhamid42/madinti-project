@@ -1740,6 +1740,16 @@ body.rtl .sidebar {
     color: #7f8c8d;
 }
 
+.home-instruction {
+    text-align: center;
+    color: #7f8c8d;
+    font-size: 15px;
+    margin-top: 40px;
+    padding: 15px;
+    background: rgba(0, 0, 0, 0.03);
+    border-radius: 10px;
+}
+
 .intro-features-grid {
     display: flex;
     flex-direction: column;
