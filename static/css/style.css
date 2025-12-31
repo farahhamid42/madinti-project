@@ -233,13 +233,35 @@ body.rtl {
 }
 
 body.rtl .streak-container-top {
-    left: auto;
-    right: 20px;
+    left: 20px;
+    right: auto;
 }
 
 body.rtl .header-right {
     right: 20px;
     left: auto;
+}
+
+body.rtl .intro-feature {
+    text-align: right;
+}
+
+body.rtl .intro-feature i {
+    order: 2;
+}
+
+body.rtl .nav-btn,
+body.rtl .bottom-nav {
+    direction: ltr;
+}
+
+body.rtl .bmi-display {
+    direction: ltr;
+}
+
+body.rtl .health-advice ul {
+    margin-right: 20px;
+    margin-left: 0;
 }
 
 body.rtl .sidebar {
