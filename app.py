@@ -69,14 +69,6 @@ def api_get_location(location_id):
             "error": "Location not found"
         }), 404
 
-@app.route('/api/maps-key', methods=['GET'])
-def api_get_maps_key():
-    """Get Google Maps API key."""
-    return jsonify({
-        "success": True,
-        "key": config.GOOGLE_API_KEY
-    })
-
 @app.route('/api/countries', methods=['GET'])
 def api_get_countries():
     """Get available countries."""
