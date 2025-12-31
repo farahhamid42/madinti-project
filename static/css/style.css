@@ -2819,3 +2819,187 @@ body.rtl .intro-card p {
         font-size: 11px;
     }
 }
+
+/* Health Status Section */
+.health-status-section {
+    margin-top: 30px;
+    background: white;
+    border-radius: 20px;
+    padding: 25px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+}
+
+.health-status-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #f0f0f0;
+}
+
+.health-status-header i {
+    font-size: 28px;
+    color: var(--primary-color);
+}
+
+.health-status-header h3 {
+    font-size: 20px;
+    color: var(--dark-color);
+    margin: 0;
+}
+
+.health-status-content {
+    min-height: 150px;
+}
+
+.health-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    color: #7f8c8d;
+}
+
+.health-loading i {
+    font-size: 40px;
+    color: var(--primary-color);
+    margin-bottom: 15px;
+}
+
+.health-result {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.bmi-display {
+    display: flex;
+    justify-content: center;
+}
+
+.bmi-circle {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+    border: 4px solid var(--primary-color);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.bmi-circle .bmi-value {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--dark-color);
+}
+
+.bmi-circle .bmi-label {
+    font-size: 14px;
+    color: #7f8c8d;
+    font-weight: 600;
+}
+
+.bmi-circle.normal {
+    border-color: #27ae60;
+}
+
+.bmi-circle.warning {
+    border-color: #f39c12;
+}
+
+.bmi-circle.danger {
+    border-color: #e74c3c;
+}
+
+.health-indicator {
+    display: flex;
+    justify-content: center;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 25px;
+    border-radius: 30px;
+    font-weight: 600;
+    font-size: 16px;
+}
+
+.status-badge.normal {
+    background: rgba(39, 174, 96, 0.15);
+    color: #27ae60;
+}
+
+.status-badge.warning {
+    background: rgba(243, 156, 18, 0.15);
+    color: #f39c12;
+}
+
+.status-badge.danger {
+    background: rgba(231, 76, 60, 0.15);
+    color: #e74c3c;
+}
+
+.status-badge i {
+    font-size: 18px;
+}
+
+.health-description {
+    background: var(--light-color);
+    padding: 20px;
+    border-radius: 15px;
+    line-height: 1.7;
+}
+
+.health-description p {
+    margin: 0;
+    color: var(--dark-color);
+    font-size: 15px;
+}
+
+.health-no-data {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    color: #7f8c8d;
+    text-align: center;
+}
+
+.health-no-data i {
+    font-size: 50px;
+    margin-bottom: 15px;
+    opacity: 0.5;
+}
+
+/* RTL Support */
+[dir="rtl"] .health-status-header,
+[dir="rtl"] .status-badge {
+    flex-direction: row-reverse;
+}
+
+[dir="rtl"] .health-description {
+    text-align: right;
+}
+
+@media (max-width: 480px) {
+    .health-status-section {
+        padding: 20px 15px;
+    }
+    
+    .bmi-circle {
+        width: 100px;
+        height: 100px;
+    }
+    
+    .bmi-circle .bmi-value {
+        font-size: 26px;
+    }
+}

@@ -1392,6 +1392,7 @@ function setupIntroScreen() {
             localStorage.setItem('madinti_user', JSON.stringify(userData));
             onboardingScreen.classList.add('hidden');
             updatePersonalizedGreeting();
+            loadPersonalizedHealthAdvice();
         });
     }
     
@@ -2056,150 +2057,155 @@ function getBMICategory(bmi) {
     return 'obese';
 }
 
-function loadPersonalizedHealthAdvice() {
-    const container = document.getElementById('ai-advice-container');
-    if (!container) return;
+async function loadPersonalizedHealthAdvice() {
+    const loadingEl = document.getElementById('health-loading');
+    const resultEl = document.getElementById('health-result');
+    const noDataEl = document.getElementById('health-no-data');
+    const statusSection = document.getElementById('health-status-section');
     
-    const userData = JSON.parse(localStorage.getItem('madinti_user_profile') || '{}');
+    if (!statusSection) return;
+    
+    const userData = JSON.parse(localStorage.getItem('madinti_user') || '{}');
     const isAr = currentLang === 'ar';
     
+    // Check if user has completed onboarding
     if (!userData.weight || !userData.height) {
-        container.innerHTML = `<p>${isAr ? 'أكمل ملفك الشخصي للحصول على نصائح مخصصة' : 'Complete your profile to get personalized advice'}</p>`;
+        if (loadingEl) loadingEl.style.display = 'none';
+        if (resultEl) resultEl.style.display = 'none';
+        if (noDataEl) {
+            noDataEl.style.display = 'flex';
+            const noDataText = document.getElementById('no-data-text');
+            if (noDataText) noDataText.textContent = isAr ? 
+                'أكمل نموذج التسجيل لرؤية تحليل صحتك' : 
+                'Complete the onboarding form to see your health analysis';
+        }
         return;
     }
     
+    // Show loading
+    if (loadingEl) loadingEl.style.display = 'flex';
+    if (resultEl) resultEl.style.display = 'none';
+    if (noDataEl) noDataEl.style.display = 'none';
+    
     const weight = parseFloat(userData.weight);
     const height = parseFloat(userData.height);
-    const age = parseInt(userData.age);
-    const sex = userData.sex;
-    const bmi = calculateBMI(weight, height);
-    const category = getBMICategory(bmi);
+    const bmi = (weight / Math.pow(height / 100, 2)).toFixed(1);
+    const activity = userData.activity || 'moderate';
+    const allergies = userData.allergies || '';
+    const name = userData.name || '';
     
-    let statusIcon, statusColor, statusText, adviceText;
+    // Determine health status based on BMI
+    let statusClass, statusIcon, statusText;
     
-    if (isAr) {
-        switch(category) {
-            case 'underweight':
-                statusIcon = 'fa-arrow-down';
-                statusColor = '#3498db';
-                statusText = 'نقص في الوزن';
-                adviceText = `مؤشر كتلة جسمك ${bmi.toFixed(1)} يشير إلى نقص في الوزن. ننصحك بـ:
-                    <ul>
-                        <li>تناول وجبات غنية بالبروتين والسعرات الحرارية الصحية</li>
-                        <li>ممارسة تمارين بناء العضلات</li>
-                        <li>تناول 5-6 وجبات صغيرة يومياً</li>
-                        <li>استشارة أخصائي تغذية</li>
-                    </ul>`;
-                break;
-            case 'normal':
-                statusIcon = 'fa-check-circle';
-                statusColor = '#2ecc71';
-                statusText = 'وزن طبيعي';
-                adviceText = `مؤشر كتلة جسمك ${bmi.toFixed(1)} في المعدل الطبيعي! للحفاظ على صحتك:
-                    <ul>
-                        <li>استمر في نمط حياتك الصحي</li>
-                        <li>مارس الرياضة 30 دقيقة يومياً</li>
-                        <li>تناول الخضروات والفواكه بانتظام</li>
-                        <li>اشرب 8 أكواب ماء يومياً</li>
-                    </ul>`;
-                break;
-            case 'overweight':
-                statusIcon = 'fa-exclamation-triangle';
-                statusColor = '#f39c12';
-                statusText = 'زيادة في الوزن';
-                adviceText = `مؤشر كتلة جسمك ${bmi.toFixed(1)} يشير إلى زيادة في الوزن. ننصحك بـ:
-                    <ul>
-                        <li>المشي 10,000 خطوة يومياً (استخدم عداد الخطوات!)</li>
-                        <li>تقليل السكريات والأطعمة المصنعة</li>
-                        <li>تناول المزيد من الخضروات والبروتين</li>
-                        <li>شرب الماء قبل كل وجبة</li>
-                        <li>النوم 7-8 ساعات يومياً</li>
-                    </ul>`;
-                break;
-            case 'obese':
-                statusIcon = 'fa-exclamation-circle';
-                statusColor = '#e74c3c';
-                statusText = 'سمنة';
-                adviceText = `مؤشر كتلة جسمك ${bmi.toFixed(1)} يشير إلى سمنة. من المهم:
-                    <ul>
-                        <li>استشارة طبيب أو أخصائي تغذية</li>
-                        <li>البدء بالمشي يومياً وزيادة النشاط تدريجياً</li>
-                        <li>تقليل حجم الوجبات</li>
-                        <li>تجنب المشروبات الغازية والوجبات السريعة</li>
-                        <li>متابعة الوزن أسبوعياً</li>
-                    </ul>`;
-                break;
-        }
+    if (bmi < 18.5) {
+        statusClass = 'warning';
+        statusIcon = 'fa-exclamation-triangle';
+        statusText = isAr ? 'نقص الوزن' : 'Underweight';
+    } else if (bmi >= 18.5 && bmi < 25) {
+        statusClass = 'normal';
+        statusIcon = 'fa-check-circle';
+        statusText = isAr ? 'طبيعي' : 'Normal';
+    } else if (bmi >= 25 && bmi < 30) {
+        statusClass = 'warning';
+        statusIcon = 'fa-exclamation-triangle';
+        statusText = isAr ? 'زيادة الوزن' : 'Overweight';
     } else {
-        switch(category) {
-            case 'underweight':
-                statusIcon = 'fa-arrow-down';
-                statusColor = '#3498db';
-                statusText = 'Underweight';
-                adviceText = `Your BMI of ${bmi.toFixed(1)} indicates you're underweight. We recommend:
-                    <ul>
-                        <li>Eat protein-rich meals with healthy calories</li>
-                        <li>Focus on muscle-building exercises</li>
-                        <li>Eat 5-6 smaller meals throughout the day</li>
-                        <li>Consult a nutritionist for a personalized plan</li>
-                    </ul>`;
-                break;
-            case 'normal':
-                statusIcon = 'fa-check-circle';
-                statusColor = '#2ecc71';
-                statusText = 'Normal Weight';
-                adviceText = `Your BMI of ${bmi.toFixed(1)} is in the healthy range! To maintain your health:
-                    <ul>
-                        <li>Continue your healthy lifestyle</li>
-                        <li>Exercise for 30 minutes daily</li>
-                        <li>Eat vegetables and fruits regularly</li>
-                        <li>Drink 8 glasses of water daily</li>
-                    </ul>`;
-                break;
-            case 'overweight':
-                statusIcon = 'fa-exclamation-triangle';
-                statusColor = '#f39c12';
-                statusText = 'Overweight';
-                adviceText = `Your BMI of ${bmi.toFixed(1)} indicates you're overweight. We recommend:
-                    <ul>
-                        <li>Walk 10,000 steps daily (use the Step Counter!)</li>
-                        <li>Reduce sugars and processed foods</li>
-                        <li>Eat more vegetables and protein</li>
-                        <li>Drink water before each meal</li>
-                        <li>Sleep 7-8 hours per night</li>
-                    </ul>`;
-                break;
-            case 'obese':
-                statusIcon = 'fa-exclamation-circle';
-                statusColor = '#e74c3c';
-                statusText = 'Obese';
-                adviceText = `Your BMI of ${bmi.toFixed(1)} indicates obesity. It's important to:
-                    <ul>
-                        <li>Consult a doctor or nutritionist</li>
-                        <li>Start walking daily and gradually increase activity</li>
-                        <li>Reduce portion sizes</li>
-                        <li>Avoid soft drinks and fast food</li>
-                        <li>Track your weight weekly</li>
-                    </ul>`;
-                break;
+        statusClass = 'danger';
+        statusIcon = 'fa-times-circle';
+        statusText = isAr ? 'سمنة - خطر صحي' : 'Obese - Health Risk';
+    }
+    
+    // Update BMI display
+    const bmiCircle = document.getElementById('bmi-circle');
+    const bmiValue = document.getElementById('bmi-value');
+    const statusBadge = document.getElementById('status-badge');
+    const statusTextEl = document.getElementById('status-text');
+    
+    if (bmiCircle) {
+        bmiCircle.className = 'bmi-circle ' + statusClass;
+    }
+    if (bmiValue) bmiValue.textContent = bmi;
+    if (statusBadge) {
+        statusBadge.className = 'status-badge ' + statusClass;
+        statusBadge.innerHTML = `<i class="fas ${statusIcon}"></i><span id="status-text">${statusText}</span>`;
+    }
+    
+    // Call AI for personalized health analysis
+    try {
+        const prompt = isAr ? 
+            `أنت مستشار صحي. قم بتحليل الحالة الصحية لهذا الشخص بناءً على البيانات التالية:
+            - الاسم: ${name}
+            - الطول: ${height} سم
+            - الوزن: ${weight} كجم
+            - مؤشر كتلة الجسم: ${bmi}
+            - مستوى النشاط: ${activity}
+            - الحساسية/الحالات الصحية: ${allergies || 'لا يوجد'}
+            
+            قدم تحليلاً مختصراً (3-4 جمل) يتضمن:
+            1. وصف الحالة الصحية الحالية
+            2. هل الوضع طبيعي أم يحتاج انتباه
+            3. نصيحة واحدة مهمة للتحسين` :
+            `You are a health advisor. Analyze this person's health state based on the following data:
+            - Name: ${name}
+            - Height: ${height} cm
+            - Weight: ${weight} kg
+            - BMI: ${bmi}
+            - Activity level: ${activity}
+            - Allergies/Health conditions: ${allergies || 'None'}
+            
+            Provide a brief analysis (3-4 sentences) that includes:
+            1. Description of current health state
+            2. Whether the situation is normal or needs attention
+            3. One important tip for improvement`;
+        
+        const response = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: prompt, history: [] })
+        });
+        
+        const data = await response.json();
+        const adviceTextEl = document.getElementById('health-advice-text');
+        
+        if (data.response && !data.response.includes('error') && !data.response.includes('Error')) {
+            if (adviceTextEl) adviceTextEl.textContent = data.response;
+        } else {
+            // Fallback to static advice if AI fails
+            if (adviceTextEl) {
+                adviceTextEl.textContent = getStaticHealthAdvice(bmi, isAr, activity);
+            }
+        }
+    } catch (error) {
+        console.error('Health analysis error:', error);
+        const adviceTextEl = document.getElementById('health-advice-text');
+        if (adviceTextEl) {
+            adviceTextEl.textContent = getStaticHealthAdvice(bmi, isAr, activity);
         }
     }
     
-    container.innerHTML = `
-        <div class="health-status">
-            <div class="bmi-display">
-                <div class="bmi-circle" style="border-color: ${statusColor}">
-                    <span class="bmi-value">${bmi.toFixed(1)}</span>
-                    <span class="bmi-label">BMI</span>
-                </div>
-                <div class="status-badge" style="background: ${statusColor}">
-                    <i class="fas ${statusIcon}"></i>
-                    <span>${statusText}</span>
-                </div>
-            </div>
-            <div class="health-advice">
-                ${adviceText}
-            </div>
-        </div>
-    `;
+    // Show result, hide loading
+    if (loadingEl) loadingEl.style.display = 'none';
+    if (resultEl) resultEl.style.display = 'flex';
+}
+
+function getStaticHealthAdvice(bmi, isAr, activity) {
+    const bmiNum = parseFloat(bmi);
+    
+    if (bmiNum < 18.5) {
+        return isAr ? 
+            `مؤشر كتلة جسمك ${bmi} يشير إلى نقص في الوزن. يُنصح بزيادة السعرات الحرارية الصحية وتناول البروتين. استشر أخصائي تغذية للحصول على خطة غذائية مناسبة.` :
+            `Your BMI of ${bmi} indicates you are underweight. Consider increasing healthy calorie intake and protein consumption. Consult a nutritionist for a personalized meal plan.`;
+    } else if (bmiNum < 25) {
+        return isAr ?
+            `مؤشر كتلة جسمك ${bmi} في النطاق الطبيعي. حالتك الصحية جيدة! حافظ على نشاطك البدني وتناول غذاء متوازن للبقاء بصحة جيدة.` :
+            `Your BMI of ${bmi} is in the normal range. Your health state is good! Maintain your physical activity and balanced diet to stay healthy.`;
+    } else if (bmiNum < 30) {
+        return isAr ?
+            `مؤشر كتلة جسمك ${bmi} يشير إلى زيادة في الوزن. يُنصح بزيادة النشاط البدني وتقليل السعرات الحرارية. المشي 30 دقيقة يومياً يمكن أن يساعد كثيراً.` :
+            `Your BMI of ${bmi} indicates you are overweight. Consider increasing physical activity and reducing calorie intake. Walking 30 minutes daily can help significantly.`;
+    } else {
+        return isAr ?
+            `مؤشر كتلة جسمك ${bmi} يشير إلى سمنة، وهي حالة تتطلب اهتماماً. يُنصح بشدة باستشارة طبيب أو أخصائي تغذية لوضع خطة صحية آمنة.` :
+            `Your BMI of ${bmi} indicates obesity, which requires attention. It is strongly recommended to consult a doctor or nutritionist for a safe health plan.`;
+    }
 }
