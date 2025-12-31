@@ -49,46 +49,7 @@
         </div>
     </div>
 
-    <div id="onboarding-overlay" class="onboarding-overlay" style="display: none;">
-        <div class="onboarding-card">
-            <h2 id="form-title">Health Profile</h2>
-            <p id="form-subtitle">Enter your basic health information</p>
-            <form id="onboarding-form">
-                <div class="form-group">
-                    <label for="fullname" id="label-fullname">Name</label>
-                    <input type="text" id="fullname" name="fullname" required placeholder="Enter your name">
-                    <span class="error-message" id="error-fullname"></span>
-                </div>
-                <div class="form-group">
-                    <label for="age" id="label-age">Age</label>
-                    <input type="number" id="age" name="age" required min="1" max="120" placeholder="Enter your age">
-                    <span class="error-message" id="error-age"></span>
-                </div>
-                <div class="form-group">
-                    <label for="gender" id="label-gender">Gender</label>
-                    <select id="gender" name="gender" required>
-                        <option value="" disabled selected>Select</option>
-                        <option value="male" id="option-male">Male</option>
-                        <option value="female" id="option-female">Female</option>
-                    </select>
-                    <span class="error-message" id="error-gender"></span>
-                </div>
-                <div class="form-group">
-                    <label for="height" id="label-height">Height (cm)</label>
-                    <input type="number" id="height" name="height" required min="50" max="250" placeholder="Height in cm">
-                    <span class="error-message" id="error-height"></span>
-                </div>
-                <div class="form-group">
-                    <label for="weight" id="label-weight">Weight (kg)</label>
-                    <input type="number" id="weight" name="weight" required min="10" max="300" placeholder="Weight in kg">
-                    <span class="error-message" id="error-weight"></span>
-                </div>
-                <button type="submit" class="onboarding-submit" id="form-submit">Save Profile</button>
-                <div id="form-success" class="success-message" style="display: none;">Profile saved successfully!</div>
-            </form>
-        </div>
-    </div>
-
+    
     <header class="header">
         <div class="streak-container-top" id="streak-top">
             <div class="streak-card mini" id="streak-card-mini">
