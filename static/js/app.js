@@ -275,6 +275,8 @@ document.addEventListener('DOMContentLoaded', function() {
     applyTranslations();
     setupFoodCamera();
     applyFoodCameraTranslations();
+    setupAIPage();
+    applyAIPageTranslations();
     initializeSteps();
     autoStartStepTracking();
 });
@@ -681,6 +683,22 @@ function showLocationDetails(loc) {
 function toggleAIPanel() {
     const aiPanel = document.getElementById('ai-panel');
     if (aiPanel) aiPanel.classList.toggle('open');
+}
+
+function navigateToAI() {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('ai-assistant-section').classList.add('active');
+    
+    // Hide bottom nav on AI page
+    const bottomNav = document.getElementById('bottom-nav');
+    if (bottomNav) bottomNav.style.display = 'none';
+    
+    if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+    }
+    
+    applyAIPageTranslations();
 }
 
 function navigateToMain() {
@@ -1490,6 +1508,86 @@ function applyFoodCameraTranslations() {
     
     const scanNav = document.querySelector('[data-page="food-camera"] span');
     if (scanNav) scanNav.textContent = isAr ? 'مسح الطعام' : 'Scan Food';
+}
+
+function applyAIPageTranslations() {
+    const isAr = currentLang === 'ar';
+    
+    const title = document.getElementById('ai-page-title');
+    if (title) title.textContent = isAr ? 'مساعد الصحة الذكي' : 'AI Health Assistant';
+    
+    const desc = document.getElementById('ai-page-desc');
+    if (desc) desc.textContent = isAr ? 'اسألني أي شيء عن الصحة واللياقة والمواقع الرياضية في الأردن!' : 'Ask me anything about health, fitness, and sports locations in Jordan!';
+    
+    const input = document.getElementById('ai-page-input');
+    if (input) input.placeholder = isAr ? 'اسأل عن الصحة واللياقة...' : 'Ask about health & fitness...';
+    
+    const welcomeMsg = document.getElementById('ai-welcome-msg');
+    if (welcomeMsg) welcomeMsg.textContent = isAr ? 'مرحباً! أنا مساعدك الصحي الذكي. اسألني عن الجيم والمطاعم الصحية ومسارات المشي أو احصل على نصائح صحية مخصصة!' : 'Hello! I\'m your AI health assistant. Ask me about gyms, healthy restaurants, walking paths, or get personalized health advice!';
+}
+
+function setupAIPage() {
+    const sendBtn = document.getElementById('ai-page-send');
+    const input = document.getElementById('ai-page-input');
+    
+    if (sendBtn) {
+        sendBtn.addEventListener('click', sendAIMessage);
+    }
+    
+    if (input) {
+        input.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendAIMessage();
+            }
+        });
+    }
+}
+
+async function sendAIMessage() {
+    const input = document.getElementById('ai-page-input');
+    const messagesContainer = document.getElementById('ai-messages');
+    const message = input.value.trim();
+    
+    if (!message) return;
+    
+    // Add user message
+    const userDiv = document.createElement('div');
+    userDiv.className = 'ai-message user';
+    userDiv.innerHTML = `<i class="fas fa-user"></i><div class="message-content">${message}</div>`;
+    messagesContainer.appendChild(userDiv);
+    
+    input.value = '';
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    
+    // Add loading message
+    const loadingDiv = document.createElement('div');
+    loadingDiv.className = 'ai-message bot';
+    loadingDiv.innerHTML = `<i class="fas fa-robot"></i><div class="message-content"><i class="fas fa-spinner fa-spin"></i> ${currentLang === 'ar' ? 'جاري التفكير...' : 'Thinking...'}</div>`;
+    messagesContainer.appendChild(loadingDiv);
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    
+    try {
+        const response = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message, lang: currentLang })
+        });
+        
+        const data = await response.json();
+        loadingDiv.remove();
+        
+        const botDiv = document.createElement('div');
+        botDiv.className = 'ai-message bot';
+        botDiv.innerHTML = `<i class="fas fa-robot"></i><div class="message-content">${data.response || data.error}</div>`;
+        messagesContainer.appendChild(botDiv);
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    } catch (error) {
+        loadingDiv.remove();
+        const errorDiv = document.createElement('div');
+        errorDiv.className = 'ai-message bot';
+        errorDiv.innerHTML = `<i class="fas fa-robot"></i><div class="message-content">${currentLang === 'ar' ? 'عذراً، حدث خطأ. حاول مرة أخرى.' : 'Sorry, an error occurred. Please try again.'}</div>`;
+        messagesContainer.appendChild(errorDiv);
+    }
 }
 
 async function startCamera() {

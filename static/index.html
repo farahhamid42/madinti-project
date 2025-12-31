@@ -121,7 +121,7 @@
                             <h3 id="intro-card-3">Scan Food</h3>
                             <p>Analyze calories with AI</p>
                         </div>
-                        <div class="intro-card" onclick="toggleAIPanel()">
+                        <div class="intro-card" onclick="navigateToAI()">
                             <i class="fas fa-robot"></i>
                             <h3 id="intro-card-4">AI Assistant</h3>
                             <p>Get personalized health advice</p>
@@ -361,6 +361,30 @@
                 <div class="food-results" id="food-results" style="display: none;">
                     <h3 id="results-title">Nutritional Analysis</h3>
                     <div class="results-content" id="results-content">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="ai-assistant-section" class="section">
+            <div class="container">
+                <button class="back-btn" onclick="navigateToMain()"><i class="fas fa-arrow-left"></i> <span class="back-text">Back to Home</span></button>
+                <h2 id="ai-page-title">AI Health Assistant</h2>
+                <p class="ai-page-desc" id="ai-page-desc">Ask me anything about health, fitness, and sports locations in Jordan!</p>
+                
+                <div class="ai-chat-container">
+                    <div class="ai-messages" id="ai-messages">
+                        <div class="ai-message bot">
+                            <i class="fas fa-robot"></i>
+                            <div class="message-content" id="ai-welcome-msg">Hello! I'm your AI health assistant. Ask me about gyms, healthy restaurants, walking paths, or get personalized health advice!</div>
+                        </div>
+                    </div>
+                    
+                    <div class="ai-input-container">
+                        <input type="text" id="ai-page-input" placeholder="Ask about health & fitness..." class="ai-input" />
+                        <button class="ai-send-btn" id="ai-page-send">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
                     </div>
                 </div>
             </div>
