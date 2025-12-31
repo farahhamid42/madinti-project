@@ -1503,6 +1503,13 @@ body.rtl .sidebar {
     margin: 0;
 }
 
+.intro-subtitle {
+    font-size: 24px;
+    opacity: 0.8;
+    margin-top: 5px;
+    font-family: 'Cairo', sans-serif;
+}
+
 @keyframes pulse {
     0%, 100% { transform: scale(1); }
     50% { transform: scale(1.1); }

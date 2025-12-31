@@ -1194,10 +1194,9 @@ let cameraStream = null;
 let capturedImageData = null;
 
 function checkIntroScreen() {
-    const hasSeenIntro = localStorage.getItem('madinti_intro_seen');
     const introScreen = document.getElementById('intro-screen');
-    if (hasSeenIntro && introScreen) {
-        introScreen.style.display = 'none';
+    if (introScreen) {
+        introScreen.style.display = 'flex';
     }
 }
 
@@ -1238,16 +1237,22 @@ function applyIntroTranslations() {
     if (feature1) feature1.textContent = isAr ? 'ابحث عن صالات رياضية ومرافق رياضية ومطاعم صحية' : 'Find gyms, sports facilities & healthy restaurants';
     
     const feature2 = document.getElementById('intro-feature-2');
-    if (feature2) feature2.textContent = isAr ? 'احصل على نصائح صحية مخصصة بالذكاء الاصطناعي' : 'Get personalized AI health advice';
+    if (feature2) feature2.textContent = isAr ? 'تتبع خطواتك اليومية وابقَ نشيطاً' : 'Track your daily steps and stay active';
     
     const feature3 = document.getElementById('intro-feature-3');
     if (feature3) feature3.textContent = isAr ? 'امسح الطعام لتتبع السعرات الحرارية فوراً' : 'Scan food to track calories instantly';
+    
+    const feature4 = document.getElementById('intro-feature-4');
+    if (feature4) feature4.textContent = isAr ? 'احصل على نصائح صحية مخصصة بالذكاء الاصطناعي' : 'Get personalized AI health advice';
     
     const btnText = document.getElementById('intro-btn-text');
     if (btnText) btnText.textContent = isAr ? 'ابدأ الآن' : 'Get Started';
     
     const langText = document.getElementById('intro-lang-text');
     if (langText) langText.textContent = isAr ? 'English' : 'العربية';
+    
+    const subtitle = document.getElementById('intro-subtitle');
+    if (subtitle) subtitle.textContent = isAr ? 'Madinti' : 'مدينتي';
     
     document.body.classList.toggle('rtl', isAr);
 }
