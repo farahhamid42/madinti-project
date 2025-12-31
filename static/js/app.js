@@ -68,6 +68,7 @@ const translations = {
         feature3: "Scan food to analyze calories with AI",
         feature4: "Get directions to any location via Google Maps",
         homeInstruction: "Choose a feature from below to get started",
+        homeMapTitle: "All Locations in Jordan",
         navHome: "Home",
         navMaps: "Maps",
         navSteps: "Steps",
@@ -109,6 +110,7 @@ const translations = {
         feature3: "امسح الطعام لتحليل السعرات بالذكاء الاصطناعي",
         feature4: "احصل على الاتجاهات لأي موقع عبر خرائط جوجل",
         homeInstruction: "اختر ميزة من الأسفل للبدء",
+        homeMapTitle: "جميع المواقع في الأردن",
         navHome: "الرئيسية",
         navMaps: "الخريطة",
         navSteps: "الخطوات",
@@ -240,6 +242,9 @@ function applyTranslations() {
     
     const homeInstruction = document.getElementById('home-instruction');
     if (homeInstruction) homeInstruction.textContent = t.homeInstruction;
+    
+    const homeMapTitle = document.getElementById('home-map-title');
+    if (homeMapTitle) homeMapTitle.innerHTML = `<i class="fas fa-map-marker-alt"></i> ${t.homeMapTitle}`;
     
     // Bottom nav translations
     const navBtns = document.querySelectorAll('.bottom-nav .nav-btn span');
@@ -1098,6 +1103,76 @@ async function loadHomePageBlocks() {
     loadSportsBlock();
     loadHealthBlock();
     loadAIAdvice();
+    initializeHomeMap();
+}
+
+let homeMap = null;
+
+async function initializeHomeMap() {
+    const mapContainer = document.getElementById('home-map');
+    if (!mapContainer) return;
+    
+    if (homeMap) {
+        homeMap.remove();
+    }
+    
+    homeMap = L.map('home-map').setView([31.5, 36.5], 7);
+    
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(homeMap);
+    
+    try {
+        const response = await fetch('/api/locations?country=Jordan');
+        const data = await response.json();
+        
+        if (data.success && data.locations) {
+            const categoryColors = {
+                gym: '#e74c3c',
+                walking_path: '#27ae60',
+                sports_facility: '#3498db',
+                healthy_restaurant: '#f39c12'
+            };
+            
+            const categoryIcons = {
+                gym: 'dumbbell',
+                walking_path: 'walking',
+                sports_facility: 'futbol',
+                healthy_restaurant: 'utensils'
+            };
+            
+            data.locations.forEach(loc => {
+                const color = categoryColors[loc.category] || '#2ecc71';
+                const icon = categoryIcons[loc.category] || 'map-marker-alt';
+                
+                const customIcon = L.divIcon({
+                    className: 'custom-marker',
+                    html: `<div style="background: ${color}; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 14px; box-shadow: 0 2px 5px rgba(0,0,0,0.3);"><i class="fas fa-${icon}"></i></div>`,
+                    iconSize: [30, 30],
+                    iconAnchor: [15, 15]
+                });
+                
+                const marker = L.marker([loc.latitude, loc.longitude], { icon: customIcon }).addTo(homeMap);
+                
+                const popupContent = `
+                    <div style="min-width: 200px;">
+                        <h4 style="margin: 0 0 8px 0; color: #2c3e50;">${loc.name}</h4>
+                        <p style="margin: 0 0 5px 0; font-size: 12px; color: #7f8c8d;">${loc.address}</p>
+                        <p style="margin: 0 0 10px 0; font-size: 12px;">⭐ ${loc.rating}/5</p>
+                        <a href="https://www.google.com/maps/dir/?api=1&destination=${loc.latitude},${loc.longitude}" 
+                           target="_blank" 
+                           style="display: inline-block; background: linear-gradient(135deg, #2ecc71, #3498db); color: white; padding: 8px 15px; border-radius: 20px; text-decoration: none; font-size: 12px;">
+                            <i class="fas fa-directions"></i> Open in Google Maps
+                        </a>
+                    </div>
+                `;
+                
+                marker.bindPopup(popupContent);
+            });
+        }
+    } catch (error) {
+        console.error('Error loading locations for home map:', error);
+    }
 }
 
 async function loadAIAdvice() {
