@@ -1287,7 +1287,7 @@ function applyFoodCameraTranslations() {
     backTexts.forEach(el => el.textContent = isAr ? 'العودة للرئيسية' : 'Back to Home');
     
     const homeNav = document.querySelector('[data-page="home"] span');
-    if (homeNav) homeNav.textContent = isAr ? 'الرئيسية' : 'Home';
+    if (homeNav) homeNav.textContent = isAr ? 'الخرائط' : 'Maps';
     
     const scanNav = document.querySelector('[data-page="food-camera"] span');
     if (scanNav) scanNav.textContent = isAr ? 'مسح الطعام' : 'Scan Food';
