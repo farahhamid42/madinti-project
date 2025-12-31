@@ -231,28 +231,19 @@ function applyTranslations() {
     if (mainSubtitle) mainSubtitle.textContent = t.mainSubtitle;
     
     const introCard1 = document.getElementById('intro-card-1');
-    if (introCard1) {
-        introCard1.textContent = t.introCard1;
-        introCard1.nextElementSibling.textContent = t.introCardDesc1;
-    }
+    if (introCard1) introCard1.textContent = t.introCard1;
+    const introCardDesc1 = document.getElementById('intro-card-desc-1');
+    if (introCardDesc1) introCardDesc1.textContent = t.introCardDesc1;
     
     const introCard2 = document.getElementById('intro-card-2');
-    if (introCard2) {
-        introCard2.textContent = t.introCard2;
-        introCard2.nextElementSibling.textContent = t.introCardDesc2;
-    }
+    if (introCard2) introCard2.textContent = t.introCard2;
+    const introCardDesc2 = document.getElementById('intro-card-desc-2');
+    if (introCardDesc2) introCardDesc2.textContent = t.introCardDesc2;
     
     const introCard3 = document.getElementById('intro-card-3');
-    if (introCard3) {
-        introCard3.textContent = t.introCard3;
-        introCard3.nextElementSibling.textContent = t.introCardDesc3;
-    }
-    
-    const introCard4 = document.getElementById('intro-card-4');
-    if (introCard4) {
-        introCard4.textContent = t.introCard4;
-        introCard4.nextElementSibling.textContent = t.introCardDesc4;
-    }
+    if (introCard3) introCard3.textContent = t.introCard3;
+    const introCardDesc3 = document.getElementById('intro-card-desc-3');
+    if (introCardDesc3) introCardDesc3.textContent = t.introCardDesc3;
     
     // Bottom nav translations
     const navBtns = document.querySelectorAll('.bottom-nav .nav-btn span');
@@ -1329,7 +1320,7 @@ let capturedImageData = null;
 function checkIntroScreen() {
     const introScreen = document.getElementById('intro-screen');
     if (introScreen) {
-        introScreen.style.display = 'flex';
+        introScreen.style.display = 'none';
     }
 }
 
