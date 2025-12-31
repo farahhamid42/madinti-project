@@ -678,6 +678,11 @@ function showLocationDetails(loc) {
     modal.classList.add('active');
 }
 
+function toggleAIPanel() {
+    const aiPanel = document.getElementById('ai-panel');
+    if (aiPanel) aiPanel.classList.toggle('open');
+}
+
 function navigateToMain() {
     document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
     document.getElementById('main-section').classList.add('active');
@@ -884,15 +889,8 @@ function setupEventListeners() {
     }
 
     // AI Panel
-    const aiToggle = document.getElementById('ai-toggle');
     const aiClose = document.getElementById('ai-close');
     const aiPanel = document.getElementById('ai-panel');
-    
-    if (aiToggle) {
-        aiToggle.addEventListener('click', () => {
-            aiPanel.classList.toggle('open');
-        });
-    }
     
     if (aiClose) {
         aiClose.addEventListener('click', () => {
