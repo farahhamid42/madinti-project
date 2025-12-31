@@ -891,10 +891,7 @@ function setupEventListeners() {
             if (confirm(confirmMsg)) {
                 localStorage.removeItem('madinti_user');
                 localStorage.removeItem('madinti_user_profile');
-                const onboardingScreen = document.getElementById('onboarding-screen');
-                if (onboardingScreen) {
-                    onboardingScreen.classList.remove('hidden');
-                }
+                location.reload();
             }
         });
     }

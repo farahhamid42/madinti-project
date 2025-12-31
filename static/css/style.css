@@ -3019,3 +3019,26 @@ body.rtl .intro-card p {
 .reset-profile-btn:hover {
     background: rgba(255, 255, 255, 0.3);
 }
+
+.reset-profile-btn {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(255, 255, 255, 0.25);
+    border: none;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    transition: all 0.3s;
+}
+
+.reset-profile-btn:hover {
+    background: rgba(255, 255, 255, 0.4);
+}
+
+.reset-profile-btn i {
+    font-size: 12px;
+}
