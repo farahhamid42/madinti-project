@@ -1423,7 +1423,9 @@ let stepGoal = 10000;
 let isTracking = false;
 let stepTrackingInterval = null;
 let lastAcceleration = { x: 0, y: 0, z: 0 };
-let stepThreshold = 1.2;
+let stepThreshold = 10;
+let lastStepTime = 0;
+let stepCooldown = 300;
 
 function initializeSteps() {
     const savedSteps = localStorage.getItem('madinti_steps');
@@ -1554,15 +1556,22 @@ function toggleStepTracking() {
 }
 
 function startMotionTracking() {
-    if (window.DeviceMotionEvent) {
+    if (window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === 'function') {
+        DeviceMotionEvent.requestPermission()
+            .then(response => {
+                if (response === 'granted') {
+                    window.addEventListener('devicemotion', handleMotion);
+                } else {
+                    alert(currentLang === 'ar' ? 'يرجى السماح بالوصول للحركة' : 'Please allow motion access');
+                }
+            })
+            .catch(() => {
+                window.addEventListener('devicemotion', handleMotion);
+            });
+    } else if (window.DeviceMotionEvent) {
         window.addEventListener('devicemotion', handleMotion);
     } else {
-        stepTrackingInterval = setInterval(() => {
-            if (Math.random() > 0.7) {
-                stepCount++;
-                updateStepDisplay();
-            }
-        }, 500);
+        alert(currentLang === 'ar' ? 'جهازك لا يدعم مستشعر الحركة' : 'Your device does not support motion sensors');
     }
 }
 
@@ -1580,15 +1589,22 @@ function handleMotion(event) {
     const acc = event.accelerationIncludingGravity;
     if (!acc) return;
     
+    const now = Date.now();
+    
     const deltaX = Math.abs(acc.x - lastAcceleration.x);
     const deltaY = Math.abs(acc.y - lastAcceleration.y);
     const deltaZ = Math.abs(acc.z - lastAcceleration.z);
     
     const magnitude = Math.sqrt(deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ);
     
-    if (magnitude > stepThreshold) {
+    if (magnitude > stepThreshold && (now - lastStepTime) > stepCooldown) {
         stepCount++;
+        lastStepTime = now;
         updateStepDisplay();
+        
+        if (navigator.vibrate) {
+            navigator.vibrate(20);
+        }
     }
     
     lastAcceleration = { x: acc.x, y: acc.y, z: acc.z };
