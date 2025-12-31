@@ -1423,9 +1423,9 @@ let stepGoal = 10000;
 let isTracking = false;
 let stepTrackingInterval = null;
 let lastAcceleration = { x: 0, y: 0, z: 0 };
-let stepThreshold = 3;
+let stepThreshold = 1.5;
 let lastStepTime = 0;
-let stepCooldown = 250;
+let stepCooldown = 200;
 
 function initializeSteps() {
     const savedSteps = localStorage.getItem('madinti_steps');
