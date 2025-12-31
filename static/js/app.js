@@ -1207,11 +1207,9 @@ function setupIntroScreen() {
     
     if (continueBtn) {
         continueBtn.addEventListener('click', () => {
-            localStorage.setItem('madinti_intro_seen', 'true');
             introScreen.style.display = 'none';
             const onboarding = document.getElementById('onboarding-overlay');
-            const userData = localStorage.getItem('madinti_user_profile');
-            if (!userData && onboarding) {
+            if (onboarding) {
                 onboarding.style.display = 'flex';
             }
         });
