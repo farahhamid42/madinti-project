@@ -169,6 +169,24 @@
                         <div class="health-status-header">
                             <i class="fas fa-heartbeat"></i>
                             <h3 id="health-status-title">Your Health Status</h3>
+                            <span class="bmi-info-icon" id="bmi-info-icon" title="What is BMI?">
+                                <i class="fas fa-info-circle"></i>
+                            </span>
+                        </div>
+                        
+                        <!-- BMI Info Popup -->
+                        <div class="bmi-info-popup hidden" id="bmi-info-popup">
+                            <div class="bmi-popup-content">
+                                <button class="bmi-popup-close" id="bmi-popup-close">&times;</button>
+                                <h4 id="bmi-popup-title">What is BMI?</h4>
+                                <p id="bmi-popup-text">BMI (Body Mass Index) measures if your weight is healthy for your height.</p>
+                                <div class="bmi-ranges">
+                                    <div class="bmi-range underweight"><span>&lt;18.5</span> <span id="bmi-underweight">Underweight</span></div>
+                                    <div class="bmi-range normal"><span>18.5-24.9</span> <span id="bmi-normal">Normal</span></div>
+                                    <div class="bmi-range overweight"><span>25-29.9</span> <span id="bmi-overweight">Overweight</span></div>
+                                    <div class="bmi-range obese"><span>30+</span> <span id="bmi-obese">Obese</span></div>
+                                </div>
+                            </div>
                         </div>
                         <div class="health-status-content" id="health-status-content">
                             <div class="health-loading" id="health-loading">

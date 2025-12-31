@@ -896,6 +896,41 @@ function setupEventListeners() {
         });
     }
     
+    // BMI Info Popup
+    const bmiInfoIcon = document.getElementById('bmi-info-icon');
+    const bmiInfoPopup = document.getElementById('bmi-info-popup');
+    const bmiPopupClose = document.getElementById('bmi-popup-close');
+    
+    if (bmiInfoIcon && bmiInfoPopup) {
+        bmiInfoIcon.addEventListener('click', () => {
+            // Apply translations before showing
+            const isAr = currentLang === 'ar';
+            document.getElementById('bmi-popup-title').textContent = isAr ? 'ما هو مؤشر كتلة الجسم؟' : 'What is BMI?';
+            document.getElementById('bmi-popup-text').textContent = isAr ? 
+                'مؤشر كتلة الجسم (BMI) يقيس إذا كان وزنك صحياً بالنسبة لطولك.' : 
+                'BMI (Body Mass Index) measures if your weight is healthy for your height.';
+            document.getElementById('bmi-underweight').textContent = isAr ? 'نقص الوزن' : 'Underweight';
+            document.getElementById('bmi-normal').textContent = isAr ? 'طبيعي' : 'Normal';
+            document.getElementById('bmi-overweight').textContent = isAr ? 'زيادة الوزن' : 'Overweight';
+            document.getElementById('bmi-obese').textContent = isAr ? 'سمنة' : 'Obese';
+            
+            bmiInfoPopup.classList.remove('hidden');
+        });
+        
+        if (bmiPopupClose) {
+            bmiPopupClose.addEventListener('click', () => {
+                bmiInfoPopup.classList.add('hidden');
+            });
+        }
+        
+        // Close when clicking outside
+        bmiInfoPopup.addEventListener('click', (e) => {
+            if (e.target === bmiInfoPopup) {
+                bmiInfoPopup.classList.add('hidden');
+            }
+        });
+    }
+    
     // Onboarding Form
     const onboardingForm = document.getElementById('onboarding-form');
     if (onboardingForm) {
