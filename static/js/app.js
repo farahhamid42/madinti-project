@@ -105,6 +105,7 @@ function toggleLanguage() {
     currentLang = currentLang === 'en' ? 'ar' : 'en';
     localStorage.setItem('madinti_lang', currentLang);
     applyTranslations();
+    applyFoodCameraTranslations();
 }
 
 function applyTranslations() {
@@ -194,11 +195,15 @@ function applyTranslations() {
 }
 
 document.addEventListener('DOMContentLoaded', function() {
+    checkIntroScreen();
+    setupIntroScreen();
     checkOnboarding();
     setupEventListeners();
     initializeStreak();
     loadHomePageBlocks();
     applyTranslations();
+    setupFoodCamera();
+    applyFoodCameraTranslations();
 });
 
 function checkOnboarding() {
@@ -595,7 +600,17 @@ function navigateToHome() {
     document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
     document.getElementById('home-section').classList.add('active');
     document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
-    document.querySelector('[data-section="home"]').classList.add('active');
+    const homeNavLink = document.querySelector('[data-section="home"]');
+    if (homeNavLink) homeNavLink.classList.add('active');
+    
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    const homeBtn = document.querySelector('[data-page="home"]');
+    if (homeBtn) homeBtn.classList.add('active');
+    
+    if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+    }
 }
 
 function navigateToSportsMap() {
@@ -1172,4 +1187,232 @@ function appendMessage(role, text) {
     msgDiv.innerHTML = `<div class="message-content"><p>${text}</p></div>`;
     container.appendChild(msgDiv);
     container.scrollTop = container.scrollHeight;
+}
+
+let cameraStream = null;
+let capturedImageData = null;
+
+function checkIntroScreen() {
+    const hasSeenIntro = localStorage.getItem('madinti_intro_seen');
+    const introScreen = document.getElementById('intro-screen');
+    if (hasSeenIntro && introScreen) {
+        introScreen.style.display = 'none';
+    }
+}
+
+function setupIntroScreen() {
+    const introScreen = document.getElementById('intro-screen');
+    const continueBtn = document.getElementById('intro-continue-btn');
+    const introLangToggle = document.getElementById('intro-lang-toggle');
+    
+    if (continueBtn) {
+        continueBtn.addEventListener('click', () => {
+            localStorage.setItem('madinti_intro_seen', 'true');
+            introScreen.style.display = 'none';
+            const onboarding = document.getElementById('onboarding-overlay');
+            const userData = localStorage.getItem('madinti_user_profile');
+            if (!userData && onboarding) {
+                onboarding.style.display = 'flex';
+            }
+        });
+    }
+    
+    if (introLangToggle) {
+        introLangToggle.addEventListener('click', () => {
+            toggleLanguage();
+            applyIntroTranslations();
+        });
+    }
+    
+    applyIntroTranslations();
+}
+
+function applyIntroTranslations() {
+    const isAr = currentLang === 'ar';
+    
+    const tagline = document.getElementById('intro-tagline');
+    if (tagline) tagline.textContent = isAr ? 'رفيقك الذكي للصحة والرياضة في الأردن' : 'Your Smart Health & Sports Companion in Jordan';
+    
+    const feature1 = document.getElementById('intro-feature-1');
+    if (feature1) feature1.textContent = isAr ? 'ابحث عن صالات رياضية ومرافق رياضية ومطاعم صحية' : 'Find gyms, sports facilities & healthy restaurants';
+    
+    const feature2 = document.getElementById('intro-feature-2');
+    if (feature2) feature2.textContent = isAr ? 'احصل على نصائح صحية مخصصة بالذكاء الاصطناعي' : 'Get personalized AI health advice';
+    
+    const feature3 = document.getElementById('intro-feature-3');
+    if (feature3) feature3.textContent = isAr ? 'امسح الطعام لتتبع السعرات الحرارية فوراً' : 'Scan food to track calories instantly';
+    
+    const btnText = document.getElementById('intro-btn-text');
+    if (btnText) btnText.textContent = isAr ? 'ابدأ الآن' : 'Get Started';
+    
+    const langText = document.getElementById('intro-lang-text');
+    if (langText) langText.textContent = isAr ? 'English' : 'العربية';
+    
+    document.body.classList.toggle('rtl', isAr);
+}
+
+function navigateToFoodCamera() {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('food-camera-section').classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.querySelector('[data-page="food-camera"]').classList.add('active');
+    
+    startCamera();
+    applyFoodCameraTranslations();
+}
+
+function applyFoodCameraTranslations() {
+    const isAr = currentLang === 'ar';
+    
+    const title = document.getElementById('food-camera-title');
+    if (title) title.textContent = isAr ? 'ماسح السعرات الحرارية' : 'Food Calorie Scanner';
+    
+    const desc = document.getElementById('food-camera-desc');
+    if (desc) desc.textContent = isAr ? 'التقط صورة لطعامك وسيقوم الذكاء الاصطناعي بتحليل السعرات الحرارية والمعلومات الغذائية.' : 'Take a photo of your food and our AI will analyze the calories and nutritional information.';
+    
+    const captureText = document.getElementById('capture-text');
+    if (captureText) captureText.textContent = isAr ? 'التقط صورة' : 'Take Photo';
+    
+    const retakeText = document.getElementById('retake-text');
+    if (retakeText) retakeText.textContent = isAr ? 'إعادة التقاط' : 'Retake';
+    
+    const analyzeText = document.getElementById('analyze-text');
+    if (analyzeText) analyzeText.textContent = isAr ? 'تحليل الطعام' : 'Analyze Food';
+    
+    const resultsTitle = document.getElementById('results-title');
+    if (resultsTitle) resultsTitle.textContent = isAr ? 'التحليل الغذائي' : 'Nutritional Analysis';
+    
+    const backTexts = document.querySelectorAll('.back-text');
+    backTexts.forEach(el => el.textContent = isAr ? 'العودة للرئيسية' : 'Back to Home');
+    
+    const homeNav = document.querySelector('[data-page="home"] span');
+    if (homeNav) homeNav.textContent = isAr ? 'الرئيسية' : 'Home';
+    
+    const scanNav = document.querySelector('[data-page="food-camera"] span');
+    if (scanNav) scanNav.textContent = isAr ? 'مسح الطعام' : 'Scan Food';
+}
+
+async function startCamera() {
+    const video = document.getElementById('camera-preview');
+    const capturedImage = document.getElementById('captured-image');
+    
+    if (capturedImage) capturedImage.style.display = 'none';
+    if (video) video.style.display = 'block';
+    
+    try {
+        if (cameraStream) {
+            cameraStream.getTracks().forEach(track => track.stop());
+        }
+        
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 960 } }
+        });
+        
+        if (video) {
+            video.srcObject = cameraStream;
+        }
+    } catch (error) {
+        console.error('Camera error:', error);
+        alert(currentLang === 'ar' ? 'لا يمكن الوصول إلى الكاميرا' : 'Could not access camera');
+    }
+}
+
+function capturePhoto() {
+    const video = document.getElementById('camera-preview');
+    const canvas = document.getElementById('camera-canvas');
+    const capturedImage = document.getElementById('captured-image');
+    const captureBtn = document.getElementById('capture-btn');
+    const retakeBtn = document.getElementById('retake-btn');
+    const analyzeBtn = document.getElementById('analyze-btn');
+    
+    if (!video || !canvas) return;
+    
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(video, 0, 0);
+    
+    capturedImageData = canvas.toDataURL('image/jpeg', 0.8);
+    
+    if (capturedImage) {
+        capturedImage.src = capturedImageData;
+        capturedImage.style.display = 'block';
+    }
+    
+    video.style.display = 'none';
+    
+    if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+    }
+    
+    if (captureBtn) captureBtn.style.display = 'none';
+    if (retakeBtn) retakeBtn.style.display = 'inline-flex';
+    if (analyzeBtn) analyzeBtn.style.display = 'inline-flex';
+}
+
+function retakePhoto() {
+    const captureBtn = document.getElementById('capture-btn');
+    const retakeBtn = document.getElementById('retake-btn');
+    const analyzeBtn = document.getElementById('analyze-btn');
+    const resultsDiv = document.getElementById('food-results');
+    
+    if (captureBtn) captureBtn.style.display = 'inline-flex';
+    if (retakeBtn) retakeBtn.style.display = 'none';
+    if (analyzeBtn) analyzeBtn.style.display = 'none';
+    if (resultsDiv) resultsDiv.style.display = 'none';
+    
+    capturedImageData = null;
+    startCamera();
+}
+
+async function analyzeFood() {
+    if (!capturedImageData) return;
+    
+    const analyzeBtn = document.getElementById('analyze-btn');
+    const resultsDiv = document.getElementById('food-results');
+    const resultsContent = document.getElementById('results-content');
+    
+    if (analyzeBtn) {
+        analyzeBtn.disabled = true;
+        analyzeBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> <span>${currentLang === 'ar' ? 'جاري التحليل...' : 'Analyzing...'}</span>`;
+    }
+    
+    try {
+        const response = await fetch('/api/analyze-food', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ image: capturedImageData, lang: currentLang })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success && resultsContent) {
+            resultsContent.innerHTML = `<div class="food-analysis">${data.analysis.replace(/\n/g, '<br>')}</div>`;
+            if (resultsDiv) resultsDiv.style.display = 'block';
+        } else {
+            resultsContent.innerHTML = `<p>${currentLang === 'ar' ? 'تعذر تحليل الصورة' : 'Could not analyze the image'}</p>`;
+            if (resultsDiv) resultsDiv.style.display = 'block';
+        }
+    } catch (error) {
+        console.error('Analysis error:', error);
+        if (resultsContent) {
+            resultsContent.innerHTML = `<p>${currentLang === 'ar' ? 'حدث خطأ' : 'An error occurred'}</p>`;
+        }
+        if (resultsDiv) resultsDiv.style.display = 'block';
+    } finally {
+        if (analyzeBtn) {
+            analyzeBtn.disabled = false;
+            analyzeBtn.innerHTML = `<i class="fas fa-search"></i> <span id="analyze-text">${currentLang === 'ar' ? 'تحليل الطعام' : 'Analyze Food'}</span>`;
+        }
+    }
+}
+
+function setupFoodCamera() {
+    const captureBtn = document.getElementById('capture-btn');
+    const retakeBtn = document.getElementById('retake-btn');
+    const analyzeBtn = document.getElementById('analyze-btn');
+    
+    if (captureBtn) captureBtn.addEventListener('click', capturePhoto);
+    if (retakeBtn) retakeBtn.addEventListener('click', retakePhoto);
+    if (analyzeBtn) analyzeBtn.addEventListener('click', analyzeFood);
 }

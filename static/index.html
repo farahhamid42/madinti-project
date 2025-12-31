@@ -7,9 +7,44 @@
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
-    <div id="onboarding-overlay" class="onboarding-overlay">
+    <div id="intro-screen" class="intro-screen">
+        <div class="intro-content">
+            <div class="intro-logo">
+                <i class="fas fa-heartbeat"></i>
+                <h1>Madinti</h1>
+            </div>
+            <p class="intro-tagline" id="intro-tagline">Your Smart Health & Sports Companion in Jordan</p>
+            <div class="intro-features">
+                <div class="intro-feature">
+                    <i class="fas fa-map-marked-alt"></i>
+                    <span id="intro-feature-1">Find gyms, sports facilities & healthy restaurants</span>
+                </div>
+                <div class="intro-feature">
+                    <i class="fas fa-robot"></i>
+                    <span id="intro-feature-2">Get personalized AI health advice</span>
+                </div>
+                <div class="intro-feature">
+                    <i class="fas fa-camera"></i>
+                    <span id="intro-feature-3">Scan food to track calories instantly</span>
+                </div>
+            </div>
+            <button class="intro-btn" id="intro-continue-btn">
+                <i class="fas fa-arrow-right"></i>
+                <span id="intro-btn-text">Get Started</span>
+            </button>
+            <div class="intro-lang-toggle">
+                <button class="intro-lang-btn" id="intro-lang-toggle">
+                    <i class="fas fa-globe"></i>
+                    <span id="intro-lang-text">العربية</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="onboarding-overlay" class="onboarding-overlay" style="display: none;">
         <div class="onboarding-card">
             <h2>Welcome to Madinti</h2>
             <p>Help us personalize your experience</p>
@@ -230,7 +265,52 @@
                 </div>
             </div>
         </section>
+        <section id="food-camera-section" class="section">
+            <div class="container">
+                <button class="back-btn" onclick="navigateToHome()"><i class="fas fa-arrow-left"></i> <span class="back-text">Back to Home</span></button>
+                <h2 id="food-camera-title">Food Calorie Scanner</h2>
+                <p class="food-camera-desc" id="food-camera-desc">Take a photo of your food and our AI will analyze the calories and nutritional information.</p>
+                
+                <div class="camera-container">
+                    <video id="camera-preview" autoplay playsinline></video>
+                    <canvas id="camera-canvas" style="display: none;"></canvas>
+                    <img id="captured-image" class="captured-image" style="display: none;" />
+                </div>
+                
+                <div class="camera-controls">
+                    <button class="camera-btn" id="capture-btn">
+                        <i class="fas fa-camera"></i>
+                        <span id="capture-text">Take Photo</span>
+                    </button>
+                    <button class="camera-btn secondary" id="retake-btn" style="display: none;">
+                        <i class="fas fa-redo"></i>
+                        <span id="retake-text">Retake</span>
+                    </button>
+                    <button class="camera-btn analyze" id="analyze-btn" style="display: none;">
+                        <i class="fas fa-search"></i>
+                        <span id="analyze-text">Analyze Food</span>
+                    </button>
+                </div>
+                
+                <div class="food-results" id="food-results" style="display: none;">
+                    <h3 id="results-title">Nutritional Analysis</h3>
+                    <div class="results-content" id="results-content">
+                    </div>
+                </div>
+            </div>
+        </section>
     </main>
+
+    <nav class="bottom-nav" id="bottom-nav">
+        <button class="nav-btn active" data-page="home" onclick="navigateToHome()">
+            <i class="fas fa-home"></i>
+            <span>Home</span>
+        </button>
+        <button class="nav-btn" data-page="food-camera" onclick="navigateToFoodCamera()">
+            <i class="fas fa-camera"></i>
+            <span>Scan Food</span>
+        </button>
+    </nav>
 
     <div id="location-modal" class="modal">
         <div class="modal-content">

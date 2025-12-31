@@ -115,3 +115,63 @@ def get_quick_recommendations(category=None):
     sorted_locations = sorted(locations, key=lambda x: x.get("rating", 0), reverse=True)
     
     return sorted_locations[:5]
+
+def analyze_food_image(image_base64, lang='en'):
+    """Analyze a food image for calories and nutritional information."""
+    try:
+        client = get_client()
+        if client is None:
+            return "AI service is not configured. Please add your API key."
+        
+        import base64
+        
+        if ',' in image_base64:
+            image_base64 = image_base64.split(',')[1]
+        
+        image_bytes = base64.b64decode(image_base64)
+        
+        lang_instruction = "Respond in Arabic." if lang == 'ar' else "Respond in English."
+        
+        prompt = f"""Analyze this food image and provide nutritional information.
+        
+Please identify the food items and estimate:
+1. Total estimated calories
+2. Protein (grams)
+3. Carbohydrates (grams)
+4. Fat (grams)
+
+Format your response as:
+FOOD ITEMS: [list the foods you see]
+TOTAL CALORIES: [number] kcal
+PROTEIN: [number]g
+CARBS: [number]g
+FAT: [number]g
+
+Also provide a brief health tip about this food.
+
+{lang_instruction}"""
+        
+        response = client.models.generate_content(
+            model="gemini-2.5-flash",
+            contents=[
+                types.Content(
+                    role="user",
+                    parts=[
+                        types.Part.from_bytes(data=image_bytes, mime_type="image/jpeg"),
+                        types.Part(text=prompt)
+                    ]
+                )
+            ],
+            config=types.GenerateContentConfig(
+                temperature=0.3,
+                max_output_tokens=1024
+            )
+        )
+        
+        return response.text if response.text else "Could not analyze the food image."
+    
+    except Exception as e:
+        error_message = str(e)
+        if "API key" in error_message.lower():
+            return "AI service is not configured properly."
+        return f"Error analyzing food: {error_message}"

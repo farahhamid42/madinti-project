@@ -134,6 +134,29 @@ def health_check():
         "service": "Madinti API"
     })
 
+@app.route('/api/analyze-food', methods=['POST'])
+def api_analyze_food():
+    """Analyze food image for calories and nutritional info."""
+    from chatbot import analyze_food_image
+    
+    data = request.get_json()
+    
+    if not data or 'image' not in data:
+        return jsonify({
+            "success": False,
+            "error": "Image data is required"
+        }), 400
+    
+    image_data = data['image']
+    lang = data.get('lang', 'en')
+    
+    result = analyze_food_image(image_data, lang)
+    
+    return jsonify({
+        "success": True,
+        "analysis": result
+    })
+
 @app.after_request
 def add_header(response):
     response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
