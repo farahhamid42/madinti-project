@@ -107,6 +107,7 @@ function toggleLanguage() {
     applyTranslations();
     applyFoodCameraTranslations();
     applyStepsTranslations();
+    loadPersonalizedHealthAdvice();
 }
 
 function applyTranslations() {
@@ -202,6 +203,7 @@ document.addEventListener('DOMContentLoaded', function() {
     setupEventListeners();
     initializeStreak();
     loadHomePageBlocks();
+    loadPersonalizedHealthAdvice();
     applyTranslations();
     setupFoodCamera();
     applyFoodCameraTranslations();
@@ -750,18 +752,19 @@ function setupEventListeners() {
             const userData = {
                 age: formData.get('age'),
                 weight: formData.get('weight'),
+                height: formData.get('height'),
                 sex: formData.get('sex'),
                 allergies: formData.get('allergies')
             };
             localStorage.setItem('madinti_user_profile', JSON.stringify(userData));
             
-            // Increment streak for testing if needed or just update display
             const streakData = JSON.parse(localStorage.getItem('madinti_streak') || '{"count": 0, "lastDate": null}');
             updateFlameSize(streakData.count);
             
             const overlay = document.getElementById('onboarding-overlay');
             if (overlay) overlay.style.display = 'none';
             loadHomePageBlocks();
+            loadPersonalizedHealthAdvice();
         });
     }
 
@@ -1628,4 +1631,164 @@ function addManualSteps() {
         updateStepDisplay();
         input.value = '';
     }
+}
+
+function calculateBMI(weight, height) {
+    const heightM = height / 100;
+    return weight / (heightM * heightM);
+}
+
+function getBMICategory(bmi) {
+    if (bmi < 18.5) return 'underweight';
+    if (bmi < 25) return 'normal';
+    if (bmi < 30) return 'overweight';
+    return 'obese';
+}
+
+function loadPersonalizedHealthAdvice() {
+    const container = document.getElementById('ai-advice-container');
+    if (!container) return;
+    
+    const userData = JSON.parse(localStorage.getItem('madinti_user_profile') || '{}');
+    const isAr = currentLang === 'ar';
+    
+    if (!userData.weight || !userData.height) {
+        container.innerHTML = `<p>${isAr ? 'أكمل ملفك الشخصي للحصول على نصائح مخصصة' : 'Complete your profile to get personalized advice'}</p>`;
+        return;
+    }
+    
+    const weight = parseFloat(userData.weight);
+    const height = parseFloat(userData.height);
+    const age = parseInt(userData.age);
+    const sex = userData.sex;
+    const bmi = calculateBMI(weight, height);
+    const category = getBMICategory(bmi);
+    
+    let statusIcon, statusColor, statusText, adviceText;
+    
+    if (isAr) {
+        switch(category) {
+            case 'underweight':
+                statusIcon = 'fa-arrow-down';
+                statusColor = '#3498db';
+                statusText = 'نقص في الوزن';
+                adviceText = `مؤشر كتلة جسمك ${bmi.toFixed(1)} يشير إلى نقص في الوزن. ننصحك بـ:
+                    <ul>
+                        <li>تناول وجبات غنية بالبروتين والسعرات الحرارية الصحية</li>
+                        <li>ممارسة تمارين بناء العضلات</li>
+                        <li>تناول 5-6 وجبات صغيرة يومياً</li>
+                        <li>استشارة أخصائي تغذية</li>
+                    </ul>`;
+                break;
+            case 'normal':
+                statusIcon = 'fa-check-circle';
+                statusColor = '#2ecc71';
+                statusText = 'وزن طبيعي';
+                adviceText = `مؤشر كتلة جسمك ${bmi.toFixed(1)} في المعدل الطبيعي! للحفاظ على صحتك:
+                    <ul>
+                        <li>استمر في نمط حياتك الصحي</li>
+                        <li>مارس الرياضة 30 دقيقة يومياً</li>
+                        <li>تناول الخضروات والفواكه بانتظام</li>
+                        <li>اشرب 8 أكواب ماء يومياً</li>
+                    </ul>`;
+                break;
+            case 'overweight':
+                statusIcon = 'fa-exclamation-triangle';
+                statusColor = '#f39c12';
+                statusText = 'زيادة في الوزن';
+                adviceText = `مؤشر كتلة جسمك ${bmi.toFixed(1)} يشير إلى زيادة في الوزن. ننصحك بـ:
+                    <ul>
+                        <li>المشي 10,000 خطوة يومياً (استخدم عداد الخطوات!)</li>
+                        <li>تقليل السكريات والأطعمة المصنعة</li>
+                        <li>تناول المزيد من الخضروات والبروتين</li>
+                        <li>شرب الماء قبل كل وجبة</li>
+                        <li>النوم 7-8 ساعات يومياً</li>
+                    </ul>`;
+                break;
+            case 'obese':
+                statusIcon = 'fa-exclamation-circle';
+                statusColor = '#e74c3c';
+                statusText = 'سمنة';
+                adviceText = `مؤشر كتلة جسمك ${bmi.toFixed(1)} يشير إلى سمنة. من المهم:
+                    <ul>
+                        <li>استشارة طبيب أو أخصائي تغذية</li>
+                        <li>البدء بالمشي يومياً وزيادة النشاط تدريجياً</li>
+                        <li>تقليل حجم الوجبات</li>
+                        <li>تجنب المشروبات الغازية والوجبات السريعة</li>
+                        <li>متابعة الوزن أسبوعياً</li>
+                    </ul>`;
+                break;
+        }
+    } else {
+        switch(category) {
+            case 'underweight':
+                statusIcon = 'fa-arrow-down';
+                statusColor = '#3498db';
+                statusText = 'Underweight';
+                adviceText = `Your BMI of ${bmi.toFixed(1)} indicates you're underweight. We recommend:
+                    <ul>
+                        <li>Eat protein-rich meals with healthy calories</li>
+                        <li>Focus on muscle-building exercises</li>
+                        <li>Eat 5-6 smaller meals throughout the day</li>
+                        <li>Consult a nutritionist for a personalized plan</li>
+                    </ul>`;
+                break;
+            case 'normal':
+                statusIcon = 'fa-check-circle';
+                statusColor = '#2ecc71';
+                statusText = 'Normal Weight';
+                adviceText = `Your BMI of ${bmi.toFixed(1)} is in the healthy range! To maintain your health:
+                    <ul>
+                        <li>Continue your healthy lifestyle</li>
+                        <li>Exercise for 30 minutes daily</li>
+                        <li>Eat vegetables and fruits regularly</li>
+                        <li>Drink 8 glasses of water daily</li>
+                    </ul>`;
+                break;
+            case 'overweight':
+                statusIcon = 'fa-exclamation-triangle';
+                statusColor = '#f39c12';
+                statusText = 'Overweight';
+                adviceText = `Your BMI of ${bmi.toFixed(1)} indicates you're overweight. We recommend:
+                    <ul>
+                        <li>Walk 10,000 steps daily (use the Step Counter!)</li>
+                        <li>Reduce sugars and processed foods</li>
+                        <li>Eat more vegetables and protein</li>
+                        <li>Drink water before each meal</li>
+                        <li>Sleep 7-8 hours per night</li>
+                    </ul>`;
+                break;
+            case 'obese':
+                statusIcon = 'fa-exclamation-circle';
+                statusColor = '#e74c3c';
+                statusText = 'Obese';
+                adviceText = `Your BMI of ${bmi.toFixed(1)} indicates obesity. It's important to:
+                    <ul>
+                        <li>Consult a doctor or nutritionist</li>
+                        <li>Start walking daily and gradually increase activity</li>
+                        <li>Reduce portion sizes</li>
+                        <li>Avoid soft drinks and fast food</li>
+                        <li>Track your weight weekly</li>
+                    </ul>`;
+                break;
+        }
+    }
+    
+    container.innerHTML = `
+        <div class="health-status">
+            <div class="bmi-display">
+                <div class="bmi-circle" style="border-color: ${statusColor}">
+                    <span class="bmi-value">${bmi.toFixed(1)}</span>
+                    <span class="bmi-label">BMI</span>
+                </div>
+                <div class="status-badge" style="background: ${statusColor}">
+                    <i class="fas ${statusIcon}"></i>
+                    <span>${statusText}</span>
+                </div>
+            </div>
+            <div class="health-advice">
+                ${adviceText}
+            </div>
+        </div>
+    `;
 }
