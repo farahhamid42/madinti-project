@@ -1579,24 +1579,14 @@ function updateStepDisplay() {
 }
 
 function toggleStepTracking() {
-    const btn = document.getElementById('start-tracking-btn');
-    const icon = btn.querySelector('i');
-    const text = document.getElementById('tracking-text');
-    const isAr = currentLang === 'ar';
-    
     isTracking = !isTracking;
     
     if (isTracking) {
-        btn.classList.add('tracking');
-        icon.className = 'fas fa-stop';
-        text.textContent = isAr ? 'إيقاف التتبع' : 'Stop Tracking';
         startMotionTracking();
     } else {
-        btn.classList.remove('tracking');
-        icon.className = 'fas fa-play';
-        text.textContent = isAr ? 'بدء التتبع' : 'Start Tracking';
         stopMotionTracking();
     }
+    updateTrackingButton();
 }
 
 function startMotionTracking() {
@@ -1604,18 +1594,27 @@ function startMotionTracking() {
         DeviceMotionEvent.requestPermission()
             .then(response => {
                 if (response === 'granted') {
+                    localStorage.setItem('madinti_motion_permission', 'granted');
                     window.addEventListener('devicemotion', handleMotion);
                 } else {
+                    localStorage.setItem('madinti_motion_permission', 'denied');
                     alert(currentLang === 'ar' ? 'يرجى السماح بالوصول للحركة' : 'Please allow motion access');
+                    isTracking = false;
+                    updateTrackingButton();
                 }
             })
-            .catch(() => {
+            .catch((err) => {
+                console.log('Motion permission error:', err);
+                localStorage.setItem('madinti_motion_permission', 'granted');
                 window.addEventListener('devicemotion', handleMotion);
             });
     } else if (window.DeviceMotionEvent) {
+        localStorage.setItem('madinti_motion_permission', 'granted');
         window.addEventListener('devicemotion', handleMotion);
     } else {
         alert(currentLang === 'ar' ? 'جهازك لا يدعم مستشعر الحركة' : 'Your device does not support motion sensors');
+        isTracking = false;
+        updateTrackingButton();
     }
 }
 
@@ -1672,20 +1671,36 @@ function addManualSteps() {
 }
 
 function autoStartStepTracking() {
-    if (!isTracking) {
+    const hasPermission = localStorage.getItem('madinti_motion_permission');
+    if (hasPermission === 'granted' && !isTracking) {
         isTracking = true;
-        startMotionTracking();
+        startMotionTrackingDirect();
+        updateTrackingButton();
+    }
+}
+
+function updateTrackingButton() {
+    const btn = document.getElementById('start-tracking-btn');
+    if (btn) {
+        const icon = btn.querySelector('i');
+        const text = document.getElementById('tracking-text');
+        const isAr = currentLang === 'ar';
         
-        const btn = document.getElementById('start-tracking-btn');
-        if (btn) {
-            const icon = btn.querySelector('i');
-            const text = document.getElementById('tracking-text');
-            const isAr = currentLang === 'ar';
-            
+        if (isTracking) {
             btn.classList.add('tracking');
             if (icon) icon.className = 'fas fa-stop';
             if (text) text.textContent = isAr ? 'إيقاف التتبع' : 'Stop Tracking';
+        } else {
+            btn.classList.remove('tracking');
+            if (icon) icon.className = 'fas fa-play';
+            if (text) text.textContent = isAr ? 'بدء التتبع' : 'Start Tracking';
         }
+    }
+}
+
+function startMotionTrackingDirect() {
+    if (window.DeviceMotionEvent) {
+        window.addEventListener('devicemotion', handleMotion);
     }
 }
 
