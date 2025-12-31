@@ -3042,3 +3042,19 @@ body.rtl .intro-card p {
 .reset-profile-btn i {
     font-size: 12px;
 }
+
+/* Smaller reset button for mobile */
+@media (max-width: 480px) {
+    .reset-profile-btn {
+        padding: 4px 8px;
+        font-size: 10px;
+    }
+    
+    .reset-profile-btn span {
+        display: none;
+    }
+    
+    .reset-profile-btn i {
+        font-size: 12px;
+    }
+}
