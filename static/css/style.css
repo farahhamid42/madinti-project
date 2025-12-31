@@ -2587,3 +2587,235 @@ body.rtl .intro-card p {
         min-width: 40px;
     }
 }
+
+/* Onboarding Screen */
+.onboarding-screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+.onboarding-screen.hidden {
+    display: none;
+}
+
+.onboarding-content {
+    background: white;
+    border-radius: 24px;
+    padding: 35px 30px;
+    max-width: 450px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.onboarding-header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.onboarding-header i {
+    font-size: 50px;
+    color: var(--primary-color);
+    margin-bottom: 10px;
+}
+
+.onboarding-header h1 {
+    font-size: 32px;
+    color: var(--dark-color);
+    margin: 0;
+}
+
+.onboarding-subtitle {
+    font-size: 18px;
+    color: var(--primary-color);
+    margin: 5px 0 0;
+}
+
+.onboarding-tagline {
+    text-align: center;
+    color: #7f8c8d;
+    font-size: 15px;
+    margin-bottom: 25px;
+}
+
+.onboarding-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.onboarding-form .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.onboarding-form .form-group.half {
+    flex: 1;
+}
+
+.onboarding-form .form-row {
+    display: flex;
+    gap: 15px;
+}
+
+.onboarding-form label {
+    font-weight: 600;
+    color: var(--dark-color);
+    font-size: 14px;
+}
+
+.onboarding-form input[type="text"],
+.onboarding-form input[type="number"] {
+    padding: 12px 15px;
+    border: 2px solid #e0e0e0;
+    border-radius: 12px;
+    font-size: 15px;
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.onboarding-form input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(46, 204, 113, 0.2);
+}
+
+.activity-options {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-top: 5px;
+}
+
+.activity-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 15px 10px;
+    border: 2px solid #e0e0e0;
+    border-radius: 12px;
+    background: white;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.activity-btn i {
+    font-size: 22px;
+    color: #7f8c8d;
+}
+
+.activity-btn span {
+    font-size: 12px;
+    font-weight: 600;
+    color: #7f8c8d;
+}
+
+.activity-btn:hover {
+    border-color: var(--primary-color);
+    background: rgba(46, 204, 113, 0.05);
+}
+
+.activity-btn.selected {
+    border-color: var(--primary-color);
+    background: rgba(46, 204, 113, 0.15);
+}
+
+.activity-btn.selected i,
+.activity-btn.selected span {
+    color: var(--primary-color);
+}
+
+.onboarding-submit-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 15px 30px;
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    color: white;
+    border: none;
+    border-radius: 30px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.onboarding-submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(46, 204, 113, 0.4);
+}
+
+.onboarding-lang-toggle {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+.onboarding-lang-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    border: 2px solid #e0e0e0;
+    padding: 8px 20px;
+    border-radius: 20px;
+    cursor: pointer;
+    color: #7f8c8d;
+    font-size: 14px;
+    transition: all 0.3s;
+}
+
+.onboarding-lang-btn:hover {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+}
+
+/* RTL Support for Onboarding */
+[dir="rtl"] .onboarding-form .form-row {
+    flex-direction: row-reverse;
+}
+
+[dir="rtl"] .activity-options {
+    direction: rtl;
+}
+
+/* Mobile responsive */
+@media (max-width: 480px) {
+    .onboarding-content {
+        padding: 25px 20px;
+    }
+    
+    .onboarding-header h1 {
+        font-size: 28px;
+    }
+    
+    .activity-options {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .activity-btn {
+        padding: 12px 8px;
+    }
+    
+    .activity-btn i {
+        font-size: 18px;
+    }
+    
+    .activity-btn span {
+        font-size: 11px;
+    }
+}

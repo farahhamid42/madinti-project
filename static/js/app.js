@@ -169,18 +169,6 @@ function applyTranslations() {
     const onboardingP = document.querySelector('.onboarding-card p');
     if (onboardingP) onboardingP.textContent = t.onboardingSub;
     
-    // Labels
-    const labels = document.querySelectorAll('.form-group label');
-    if (labels.length >= 4) {
-        labels[0].textContent = t.age;
-        labels[1].textContent = t.weight;
-        labels[2].textContent = t.sex;
-        labels[3].textContent = t.allergies;
-    }
-    
-    const onboardingSubmit = document.querySelector('.onboarding-submit');
-    if (onboardingSubmit) onboardingSubmit.textContent = t.startBtn;
-    
     const sportsH3 = document.querySelector('[data-navigate="sports-map"] h3');
     if (sportsH3) sportsH3.textContent = t.sports;
     
@@ -299,6 +287,7 @@ document.addEventListener('DOMContentLoaded', function() {
     loadHomePageBlocks();
     loadPersonalizedHealthAdvice();
     applyTranslations();
+    updatePersonalizedGreeting();
     setupFoodCamera();
     applyFoodCameraTranslations();
     setupAIPage();
@@ -1353,67 +1342,135 @@ let cameraStream = null;
 let capturedImageData = null;
 
 function checkIntroScreen() {
-    const introScreen = document.getElementById('intro-screen');
-    if (introScreen) {
-        introScreen.style.display = 'none';
+    const onboardingScreen = document.getElementById('onboarding-screen');
+    const userData = localStorage.getItem('madinti_user');
+    
+    if (userData && onboardingScreen) {
+        onboardingScreen.classList.add('hidden');
     }
 }
 
 function setupIntroScreen() {
-    const introScreen = document.getElementById('intro-screen');
-    const continueBtn = document.getElementById('intro-continue-btn');
-    const introLangToggle = document.getElementById('intro-lang-toggle');
+    const onboardingScreen = document.getElementById('onboarding-screen');
+    const onboardingForm = document.getElementById('onboarding-form');
+    const onboardingLangToggle = document.getElementById('onboarding-lang-toggle');
+    const activityBtns = document.querySelectorAll('.activity-btn');
     
-    if (continueBtn) {
-        continueBtn.addEventListener('click', () => {
-            introScreen.style.display = 'none';
-            const onboarding = document.getElementById('onboarding-overlay');
-            if (onboarding) {
-                onboarding.style.display = 'flex';
+    // Activity level selection
+    activityBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            activityBtns.forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            document.getElementById('user-activity').value = btn.dataset.level;
+        });
+    });
+    
+    // Form submission
+    if (onboardingForm) {
+        onboardingForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const activity = document.getElementById('user-activity').value;
+            if (!activity) {
+                alert(currentLang === 'ar' ? 'الرجاء اختيار مستوى نشاطك' : 'Please select your activity level');
+                return;
             }
+            
+            const userData = {
+                name: document.getElementById('user-name').value,
+                height: parseInt(document.getElementById('user-height').value),
+                weight: parseInt(document.getElementById('user-weight').value),
+                allergies: document.getElementById('user-allergies').value || '',
+                activity: activity,
+                bmi: calculateBMI(
+                    parseInt(document.getElementById('user-weight').value),
+                    parseInt(document.getElementById('user-height').value)
+                ),
+                createdAt: new Date().toISOString()
+            };
+            
+            localStorage.setItem('madinti_user', JSON.stringify(userData));
+            onboardingScreen.classList.add('hidden');
+            updatePersonalizedGreeting();
         });
     }
     
-    if (introLangToggle) {
-        introLangToggle.addEventListener('click', () => {
+    // Language toggle
+    if (onboardingLangToggle) {
+        onboardingLangToggle.addEventListener('click', () => {
             toggleLanguage();
-            applyIntroTranslations();
+            applyOnboardingTranslations();
         });
     }
     
-    applyIntroTranslations();
+    applyOnboardingTranslations();
 }
 
-function applyIntroTranslations() {
+function calculateBMI(weight, height) {
+    const heightM = height / 100;
+    return (weight / (heightM * heightM)).toFixed(1);
+}
+
+function updatePersonalizedGreeting() {
+    const userData = JSON.parse(localStorage.getItem('madinti_user') || '{}');
+    const mainTitle = document.getElementById('main-title');
+    
+    if (userData.name && mainTitle) {
+        const isAr = currentLang === 'ar';
+        mainTitle.textContent = isAr ? `مرحباً ${userData.name}` : `Welcome, ${userData.name}`;
+    }
+}
+
+function applyOnboardingTranslations() {
     const isAr = currentLang === 'ar';
-    
-    const tagline = document.getElementById('intro-tagline');
-    if (tagline) tagline.textContent = isAr ? 'رفيقك الذكي للصحة والرياضة في الأردن' : 'Your Smart Health & Sports Companion in Jordan';
-    
-    const feature1 = document.getElementById('intro-feature-1');
-    if (feature1) feature1.textContent = isAr ? 'ابحث عن صالات رياضية ومرافق رياضية ومطاعم صحية' : 'Find gyms, sports facilities & healthy restaurants';
-    
-    const feature2 = document.getElementById('intro-feature-2');
-    if (feature2) feature2.textContent = isAr ? 'تتبع خطواتك اليومية وابقَ نشيطاً' : 'Track your daily steps and stay active';
-    
-    const feature3 = document.getElementById('intro-feature-3');
-    if (feature3) feature3.textContent = isAr ? 'امسح الطعام لتتبع السعرات الحرارية فوراً' : 'Scan food to track calories instantly';
-    
-    const feature4 = document.getElementById('intro-feature-4');
-    if (feature4) feature4.textContent = isAr ? 'احصل على نصائح صحية مخصصة بالذكاء الاصطناعي' : 'Get personalized AI health advice';
-    
-    const btnText = document.getElementById('intro-btn-text');
-    if (btnText) btnText.textContent = isAr ? 'ابدأ الآن' : 'Get Started';
-    
-    const langText = document.getElementById('intro-lang-text');
-    if (langText) langText.textContent = isAr ? 'English' : 'العربية';
-    
-    const subtitle = document.getElementById('intro-subtitle');
-    if (subtitle) subtitle.textContent = isAr ? 'Madinti' : 'مدينتي';
     
     document.body.classList.toggle('rtl', isAr);
     
-    applyFormTranslations();
+    const tagline = document.getElementById('onboarding-tagline');
+    if (tagline) tagline.textContent = isAr ? 'أخبرنا عن نفسك لتخصيص تجربتك' : 'Tell us about yourself to personalize your experience';
+    
+    const subtitle = document.getElementById('onboarding-subtitle');
+    if (subtitle) subtitle.textContent = isAr ? 'Madinti' : 'مدينتي';
+    
+    const labelName = document.getElementById('label-name');
+    if (labelName) labelName.textContent = isAr ? 'اسمك' : 'Your Name';
+    
+    const labelHeight = document.getElementById('label-height');
+    if (labelHeight) labelHeight.textContent = isAr ? 'الطول (سم)' : 'Height (cm)';
+    
+    const labelWeight = document.getElementById('label-weight');
+    if (labelWeight) labelWeight.textContent = isAr ? 'الوزن (كجم)' : 'Weight (kg)';
+    
+    const labelAllergies = document.getElementById('label-allergies');
+    if (labelAllergies) labelAllergies.textContent = isAr ? 'الحساسية / الحالات الصحية' : 'Allergies / Health Conditions';
+    
+    const labelActivity = document.getElementById('label-activity');
+    if (labelActivity) labelActivity.textContent = isAr ? 'ما مدى نشاطك؟' : 'How active are you?';
+    
+    const activitySedentary = document.getElementById('activity-sedentary');
+    if (activitySedentary) activitySedentary.textContent = isAr ? 'خامل' : 'Sedentary';
+    
+    const activityLight = document.getElementById('activity-light');
+    if (activityLight) activityLight.textContent = isAr ? 'خفيف' : 'Light';
+    
+    const activityModerate = document.getElementById('activity-moderate');
+    if (activityModerate) activityModerate.textContent = isAr ? 'معتدل' : 'Moderate';
+    
+    const activityActive = document.getElementById('activity-active');
+    if (activityActive) activityActive.textContent = isAr ? 'نشيط جداً' : 'Very Active';
+    
+    const btnText = document.getElementById('onboarding-btn-text');
+    if (btnText) btnText.textContent = isAr ? 'ابدأ رحلتك' : 'Start Your Journey';
+    
+    const langText = document.getElementById('onboarding-lang-text');
+    if (langText) langText.textContent = isAr ? 'English' : 'العربية';
+    
+    // Update placeholders
+    const nameInput = document.getElementById('user-name');
+    if (nameInput) nameInput.placeholder = isAr ? 'أدخل اسمك' : 'Enter your name';
+    
+    const allergiesInput = document.getElementById('user-allergies');
+    if (allergiesInput) allergiesInput.placeholder = isAr ? 'مثال: فول سوداني، حساسية اللاكتوز، سكري' : 'e.g., peanuts, lactose intolerant, diabetes';
 }
 
 function applyFormTranslations() {

@@ -10,36 +10,70 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
-    <div id="intro-screen" class="intro-screen">
-        <div class="intro-content">
-            <div class="intro-logo">
+    <div id="onboarding-screen" class="onboarding-screen">
+        <div class="onboarding-content">
+            <div class="onboarding-header">
                 <i class="fas fa-heartbeat"></i>
                 <h1>Madinti</h1>
-                <p class="intro-subtitle" id="intro-subtitle">مدينتي</p>
+                <p class="onboarding-subtitle" id="onboarding-subtitle">مدينتي</p>
             </div>
-            <p class="intro-tagline" id="intro-tagline">Your Smart Health & Sports Companion in Jordan</p>
-            <div class="intro-features">
-                <div class="intro-feature">
-                    <i class="fas fa-map-marked-alt"></i>
-                    <span id="intro-feature-1">Find gyms, sports facilities & healthy restaurants</span>
+            <p class="onboarding-tagline" id="onboarding-tagline">Tell us about yourself to personalize your experience</p>
+            
+            <form id="onboarding-form" class="onboarding-form">
+                <div class="form-group">
+                    <label for="user-name" id="label-name">Your Name</label>
+                    <input type="text" id="user-name" required placeholder="Enter your name">
                 </div>
-                <div class="intro-feature">
-                    <i class="fas fa-walking"></i>
-                    <span id="intro-feature-2">Track your daily steps and stay active</span>
+                
+                <div class="form-row">
+                    <div class="form-group half">
+                        <label for="user-height" id="label-height">Height (cm)</label>
+                        <input type="number" id="user-height" required min="100" max="250" placeholder="170">
+                    </div>
+                    <div class="form-group half">
+                        <label for="user-weight" id="label-weight">Weight (kg)</label>
+                        <input type="number" id="user-weight" required min="30" max="300" placeholder="70">
+                    </div>
                 </div>
-                <div class="intro-feature">
-                    <i class="fas fa-camera"></i>
-                    <span id="intro-feature-3">Scan food to track calories instantly</span>
+                
+                <div class="form-group">
+                    <label for="user-allergies" id="label-allergies">Allergies / Health Conditions</label>
+                    <input type="text" id="user-allergies" placeholder="e.g., peanuts, lactose intolerant, diabetes">
                 </div>
-            </div>
-            <button class="intro-btn" id="intro-continue-btn">
-                <i class="fas fa-arrow-right"></i>
-                <span id="intro-btn-text">Get Started</span>
-            </button>
-            <div class="intro-lang-toggle">
-                <button class="intro-lang-btn" id="intro-lang-toggle">
+                
+                <div class="form-group">
+                    <label id="label-activity">How active are you?</label>
+                    <div class="activity-options" id="activity-options">
+                        <button type="button" class="activity-btn" data-level="sedentary">
+                            <i class="fas fa-couch"></i>
+                            <span id="activity-sedentary">Sedentary</span>
+                        </button>
+                        <button type="button" class="activity-btn" data-level="light">
+                            <i class="fas fa-walking"></i>
+                            <span id="activity-light">Light</span>
+                        </button>
+                        <button type="button" class="activity-btn" data-level="moderate">
+                            <i class="fas fa-running"></i>
+                            <span id="activity-moderate">Moderate</span>
+                        </button>
+                        <button type="button" class="activity-btn" data-level="active">
+                            <i class="fas fa-dumbbell"></i>
+                            <span id="activity-active">Very Active</span>
+                        </button>
+                    </div>
+                    <input type="hidden" id="user-activity" required>
+                </div>
+                
+                <button type="submit" class="onboarding-submit-btn" id="onboarding-submit">
+                    <i class="fas fa-arrow-right"></i>
+                    <span id="onboarding-btn-text">Start Your Journey</span>
+                </button>
+            </form>
+            
+            <div class="onboarding-lang-toggle">
+                <button type="button" class="onboarding-lang-btn" id="onboarding-lang-toggle">
                     <i class="fas fa-globe"></i>
-                    <span id="intro-lang-text">العربية</span>
+                    <span id="onboarding-lang-text">العربية</span>
                 </button>
             </div>
         </div>
