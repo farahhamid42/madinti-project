@@ -207,6 +207,8 @@ document.addEventListener('DOMContentLoaded', function() {
     applyTranslations();
     setupFoodCamera();
     applyFoodCameraTranslations();
+    initializeSteps();
+    autoStartStepTracking();
 });
 
 function checkOnboarding() {
@@ -1666,6 +1668,24 @@ function addManualSteps() {
         stepCount += value;
         updateStepDisplay();
         input.value = '';
+    }
+}
+
+function autoStartStepTracking() {
+    if (!isTracking) {
+        isTracking = true;
+        startMotionTracking();
+        
+        const btn = document.getElementById('start-tracking-btn');
+        if (btn) {
+            const icon = btn.querySelector('i');
+            const text = document.getElementById('tracking-text');
+            const isAr = currentLang === 'ar';
+            
+            btn.classList.add('tracking');
+            if (icon) icon.className = 'fas fa-stop';
+            if (text) text.textContent = isAr ? 'إيقاف التتبع' : 'Stop Tracking';
+        }
     }
 }
 
