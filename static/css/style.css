@@ -2452,3 +2452,138 @@ body.rtl .intro-card p {
 .advice-container {
     min-height: 100px;
 }
+
+/* Personalized Advice Section */
+.personalized-advice {
+    margin-top: 30px;
+    background: linear-gradient(135deg, rgba(46, 204, 113, 0.1), rgba(52, 152, 219, 0.1));
+    border-radius: 20px;
+    padding: 25px;
+    border: 2px solid rgba(46, 204, 113, 0.2);
+}
+
+.advice-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.advice-header i {
+    font-size: 28px;
+    color: #f39c12;
+}
+
+.advice-header h3 {
+    font-size: 22px;
+    color: var(--dark-color);
+    margin: 0;
+}
+
+.advice-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.advice-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    background: white;
+    padding: 18px;
+    border-radius: 15px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.advice-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+}
+
+.advice-card i {
+    font-size: 24px;
+    color: var(--primary-color);
+    background: rgba(46, 204, 113, 0.15);
+    padding: 12px;
+    border-radius: 12px;
+    min-width: 48px;
+    text-align: center;
+}
+
+.advice-card:nth-child(2) i {
+    color: var(--secondary-color);
+    background: rgba(52, 152, 219, 0.15);
+}
+
+.advice-card:nth-child(3) i {
+    color: #9b59b6;
+    background: rgba(155, 89, 182, 0.15);
+}
+
+.advice-text h4 {
+    font-size: 16px;
+    color: var(--dark-color);
+    margin-bottom: 5px;
+}
+
+.advice-text p {
+    font-size: 14px;
+    color: #7f8c8d;
+    margin: 0;
+    line-height: 1.5;
+}
+
+.daily-tip {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 20px;
+    padding: 15px 20px;
+    background: linear-gradient(135deg, #f39c12, #e67e22);
+    border-radius: 12px;
+    color: white;
+}
+
+.daily-tip i {
+    font-size: 20px;
+}
+
+.daily-tip p {
+    font-size: 14px;
+    margin: 0;
+    line-height: 1.5;
+}
+
+/* RTL Support for Advice */
+[dir="rtl"] .advice-header,
+[dir="rtl"] .advice-card,
+[dir="rtl"] .daily-tip {
+    flex-direction: row-reverse;
+}
+
+[dir="rtl"] .advice-text {
+    text-align: right;
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+    .personalized-advice {
+        padding: 20px 15px;
+    }
+    
+    .advice-header h3 {
+        font-size: 18px;
+    }
+    
+    .advice-card {
+        padding: 15px;
+    }
+    
+    .advice-card i {
+        font-size: 20px;
+        padding: 10px;
+        min-width: 40px;
+    }
+}

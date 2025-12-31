@@ -71,7 +71,15 @@ const translations = {
                 navHome: "Home",
         navMaps: "Maps",
         navSteps: "Steps",
-        navScan: "Scan"
+        navScan: "Scan",
+        adviceTitle: "Today's Health Tips",
+        advice1Title: "Stay Active",
+        advice1Text: "Try to walk at least 10,000 steps daily. Use the step counter to track your progress!",
+        advice2Title: "Eat Healthy",
+        advice2Text: "Choose nutritious meals. Scan your food with our AI to check calories and make better choices.",
+        advice3Title: "Exercise Regularly",
+        advice3Text: "Find a gym or sports facility near you using our map. Aim for 30 minutes of activity daily.",
+        dailyTip: "Tip: Drinking 8 glasses of water daily helps maintain energy and supports your fitness goals!"
     },
     ar: {
         title: "مدينتي",
@@ -119,7 +127,15 @@ const translations = {
             health_center: 'مراكز صحية',
             healthy_restaurant: 'مطاعم صحية',
             sports_facility: 'مرافق رياضية'
-        }
+        },
+        adviceTitle: "نصائح صحية لهذا اليوم",
+        advice1Title: "ابق نشيطاً",
+        advice1Text: "حاول المشي 10,000 خطوة يومياً على الأقل. استخدم عداد الخطوات لتتبع تقدمك!",
+        advice2Title: "تناول طعاماً صحياً",
+        advice2Text: "اختر وجبات مغذية. امسح طعامك بالذكاء الاصطناعي لمعرفة السعرات واتخاذ خيارات أفضل.",
+        advice3Title: "مارس الرياضة بانتظام",
+        advice3Text: "اعثر على جيم أو مرفق رياضي بالقرب منك باستخدام خريطتنا. استهدف 30 دقيقة من النشاط يومياً.",
+        dailyTip: "نصيحة: شرب 8 أكواب من الماء يومياً يساعد في الحفاظ على الطاقة ويدعم أهداف لياقتك!"
     }
 };
 
@@ -250,6 +266,28 @@ function applyTranslations() {
         navBtns[2].textContent = t.navSteps;
         navBtns[3].textContent = t.navScan;
     }
+    
+    // Personalized advice translations
+    const adviceTitle = document.getElementById('advice-title');
+    if (adviceTitle) adviceTitle.textContent = t.adviceTitle;
+    
+    const advice1Title = document.getElementById('advice-1-title');
+    if (advice1Title) advice1Title.textContent = t.advice1Title;
+    const advice1Text = document.getElementById('advice-1-text');
+    if (advice1Text) advice1Text.textContent = t.advice1Text;
+    
+    const advice2Title = document.getElementById('advice-2-title');
+    if (advice2Title) advice2Title.textContent = t.advice2Title;
+    const advice2Text = document.getElementById('advice-2-text');
+    if (advice2Text) advice2Text.textContent = t.advice2Text;
+    
+    const advice3Title = document.getElementById('advice-3-title');
+    if (advice3Title) advice3Title.textContent = t.advice3Title;
+    const advice3Text = document.getElementById('advice-3-text');
+    if (advice3Text) advice3Text.textContent = t.advice3Text;
+    
+    const dailyTip = document.getElementById('daily-tip-text');
+    if (dailyTip) dailyTip.textContent = t.dailyTip;
 }
 
 document.addEventListener('DOMContentLoaded', function() {
