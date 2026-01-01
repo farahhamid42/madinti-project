@@ -1095,6 +1095,13 @@ function setupEventListeners() {
     // AI Panel
     const aiClose = document.getElementById('ai-close');
     const aiPanel = document.getElementById('ai-panel');
+    const chatbotIcon = document.getElementById('chatbot-icon');
+    
+    if (chatbotIcon && aiPanel) {
+        chatbotIcon.addEventListener('click', () => {
+            aiPanel.classList.add('open');
+        });
+    }
     
     if (aiClose) {
         aiClose.addEventListener('click', () => {
