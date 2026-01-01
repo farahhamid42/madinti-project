@@ -268,7 +268,40 @@
         <section id="health-map-section" class="section">
             <div class="container">
                 <button class="back-btn" onclick="navigateToHome()"><i class="fas fa-arrow-left"></i> Back to Home</button>
-                <h2>Healthy Restaurants in Jordan</h2>
+                <h2 id="health-section-title">Healthy Restaurants in Jordan</h2>
+                
+                <div class="health-filters">
+                    <div class="filter-group">
+                        <label id="city-filter-label"><i class="fas fa-city"></i> City</label>
+                        <select id="health-city-filter" onchange="filterHealthRestaurants()">
+                            <option value="">All Cities</option>
+                            <option value="Amman">Amman</option>
+                            <option value="Aqaba">Aqaba</option>
+                            <option value="Irbid">Irbid</option>
+                            <option value="Zarqa">Zarqa</option>
+                            <option value="Salt">Salt</option>
+                            <option value="Madaba">Madaba</option>
+                            <option value="Jerash">Jerash</option>
+                            <option value="Ajloun">Ajloun</option>
+                            <option value="Karak">Karak</option>
+                            <option value="Mafraq">Mafraq</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label id="food-filter-label"><i class="fas fa-utensils"></i> Food Type</label>
+                        <select id="health-food-filter" onchange="filterHealthRestaurants()">
+                            <option value="">All Types</option>
+                            <option value="salad">Salads & Bowls</option>
+                            <option value="vegan">Vegan / Vegetarian</option>
+                            <option value="grilled">Grilled Proteins</option>
+                            <option value="juice">Fresh Juices & Smoothies</option>
+                            <option value="organic">Organic / Whole Foods</option>
+                            <option value="seafood">Healthy Seafood</option>
+                        </select>
+                    </div>
+                    <button class="filter-reset-btn" onclick="resetHealthFilters()"><i class="fas fa-redo"></i> <span id="reset-filters-text">Reset</span></button>
+                </div>
+                
                 <div class="map-view-container">
                     <div id="health-map" class="map-view"></div>
                     <div class="locations-info-section" id="health-info">

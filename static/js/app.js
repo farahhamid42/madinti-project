@@ -814,26 +814,93 @@ function loadSportsMapLocations() {
         });
 }
 
+let allHealthLocations = [];
+
 function loadHealthMapLocations() {
     fetch('/api/locations?category=healthy_restaurant&country=Jordan')
         .then(res => res.json())
         .then(data => {
-            healthLocationsList = data.locations || [];
-            healthMap.eachLayer(layer => {
-                if (layer instanceof L.Marker) healthMap.removeLayer(layer);
-            });
-            healthLocationsList.forEach(loc => {
-                const marker = L.marker([loc.latitude, loc.longitude], {
-                    icon: L.divIcon({
-                        className: 'custom-marker',
-                        html: `<div style="background-color: #f39c12; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white;"><i class="fas fa-utensils"></i></div>`,
-                        iconSize: [30, 30],
-                        iconAnchor: [15, 15]
-                    })
-                }).addTo(healthMap).bindPopup(loc.name);
-            });
-            renderHealthInfoCards(healthLocationsList);
+            allHealthLocations = data.locations || [];
+            healthLocationsList = allHealthLocations;
+            displayHealthLocationsOnMap(healthLocationsList);
         });
+}
+
+function displayHealthLocationsOnMap(locs) {
+    healthMap.eachLayer(layer => {
+        if (layer instanceof L.Marker) healthMap.removeLayer(layer);
+    });
+    locs.forEach(loc => {
+        const marker = L.marker([loc.latitude, loc.longitude], {
+            icon: L.divIcon({
+                className: 'custom-marker',
+                html: `<div style="background-color: #f39c12; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white;"><i class="fas fa-utensils"></i></div>`,
+                iconSize: [30, 30],
+                iconAnchor: [15, 15]
+            })
+        }).addTo(healthMap).bindPopup(loc.name);
+    });
+    renderHealthInfoCards(locs);
+}
+
+function filterHealthRestaurants() {
+    const cityFilter = document.getElementById('health-city-filter').value.toLowerCase();
+    const foodFilter = document.getElementById('health-food-filter').value.toLowerCase();
+    
+    let filtered = allHealthLocations;
+    
+    if (cityFilter) {
+        filtered = filtered.filter(loc => loc.address.toLowerCase().includes(cityFilter));
+    }
+    
+    if (foodFilter) {
+        filtered = filtered.filter(loc => {
+            const amenities = JSON.parse(loc.amenities || '[]');
+            const desc = loc.description.toLowerCase();
+            const name = loc.name.toLowerCase();
+            
+            switch(foodFilter) {
+                case 'salad':
+                    return amenities.some(a => a.toLowerCase().includes('salad') || a.toLowerCase().includes('bowl')) ||
+                           desc.includes('salad') || desc.includes('bowl') || name.includes('bowl');
+                case 'vegan':
+                    return amenities.some(a => a.toLowerCase().includes('vegan') || a.toLowerCase().includes('vegetarian')) ||
+                           desc.includes('vegan') || desc.includes('vegetarian');
+                case 'grilled':
+                    return amenities.some(a => a.toLowerCase().includes('grilled') || a.toLowerCase().includes('protein')) ||
+                           desc.includes('grilled') || desc.includes('protein');
+                case 'juice':
+                    return amenities.some(a => a.toLowerCase().includes('juice') || a.toLowerCase().includes('smoothie')) ||
+                           desc.includes('juice') || desc.includes('smoothie');
+                case 'organic':
+                    return amenities.some(a => a.toLowerCase().includes('organic') || a.toLowerCase().includes('local')) ||
+                           desc.includes('organic') || desc.includes('locally sourced');
+                case 'seafood':
+                    return amenities.some(a => a.toLowerCase().includes('seafood') || a.toLowerCase().includes('fish')) ||
+                           desc.includes('seafood') || desc.includes('fish');
+                default:
+                    return true;
+            }
+        });
+    }
+    
+    healthLocationsList = filtered;
+    displayHealthLocationsOnMap(filtered);
+    
+    if (filtered.length > 0 && healthMap) {
+        const bounds = L.latLngBounds(filtered.map(loc => [loc.latitude, loc.longitude]));
+        healthMap.fitBounds(bounds, { padding: [30, 30] });
+    }
+}
+
+function resetHealthFilters() {
+    document.getElementById('health-city-filter').value = '';
+    document.getElementById('health-food-filter').value = '';
+    healthLocationsList = allHealthLocations;
+    displayHealthLocationsOnMap(allHealthLocations);
+    if (healthMap) {
+        healthMap.setView([31.5, 36.5], 7);
+    }
 }
 
 function renderSportsInfoCards(locs) {
