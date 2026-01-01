@@ -903,11 +903,65 @@ function resetHealthFilters() {
     }
 }
 
+function getSportTypeLabel(amenities) {
+    try {
+        const amen = typeof amenities === 'string' ? JSON.parse(amenities) : amenities;
+        if (!amen || amen.length === 0) return '';
+        
+        const sportTypes = {
+            'gym': { icon: 'fa-dumbbell', label: currentLang === 'ar' ? 'صالة رياضية' : 'Gym' },
+            'cardio': { icon: 'fa-heartbeat', label: currentLang === 'ar' ? 'كارديو' : 'Cardio' },
+            'swimming pool': { icon: 'fa-swimming-pool', label: currentLang === 'ar' ? 'سباحة' : 'Swimming' },
+            'football': { icon: 'fa-futbol', label: currentLang === 'ar' ? 'كرة قدم' : 'Football' },
+            'basketball': { icon: 'fa-basketball-ball', label: currentLang === 'ar' ? 'كرة سلة' : 'Basketball' },
+            'tennis': { icon: 'fa-table-tennis', label: currentLang === 'ar' ? 'تنس' : 'Tennis' },
+            'yoga': { icon: 'fa-spa', label: currentLang === 'ar' ? 'يوغا' : 'Yoga' },
+            'martial arts': { icon: 'fa-fist-raised', label: currentLang === 'ar' ? 'فنون قتالية' : 'Martial Arts' },
+            'boxing': { icon: 'fa-fist-raised', label: currentLang === 'ar' ? 'ملاكمة' : 'Boxing' },
+            'crossfit': { icon: 'fa-dumbbell', label: currentLang === 'ar' ? 'كروسفت' : 'CrossFit' },
+            'scuba diving': { icon: 'fa-water', label: currentLang === 'ar' ? 'غوص' : 'Diving' },
+            'diving': { icon: 'fa-water', label: currentLang === 'ar' ? 'غوص' : 'Diving' },
+            'rock climbing': { icon: 'fa-mountain', label: currentLang === 'ar' ? 'تسلق' : 'Climbing' },
+            'bouldering': { icon: 'fa-mountain', label: currentLang === 'ar' ? 'تسلق' : 'Climbing' },
+            'hiking': { icon: 'fa-hiking', label: currentLang === 'ar' ? 'مشي' : 'Hiking' },
+            'horse riding': { icon: 'fa-horse', label: currentLang === 'ar' ? 'ركوب خيل' : 'Horse Riding' },
+            'golf': { icon: 'fa-golf-ball', label: currentLang === 'ar' ? 'غولف' : 'Golf' },
+            'water sports': { icon: 'fa-water', label: currentLang === 'ar' ? 'رياضات مائية' : 'Water Sports' },
+            'running': { icon: 'fa-running', label: currentLang === 'ar' ? 'جري' : 'Running' },
+            'cycling': { icon: 'fa-biking', label: currentLang === 'ar' ? 'دراجات' : 'Cycling' },
+            'squash': { icon: 'fa-table-tennis', label: currentLang === 'ar' ? 'سكواش' : 'Squash' },
+            'badminton': { icon: 'fa-table-tennis', label: currentLang === 'ar' ? 'ريشة طائرة' : 'Badminton' },
+            'archery': { icon: 'fa-bullseye', label: currentLang === 'ar' ? 'رماية' : 'Archery' },
+            'canyoning': { icon: 'fa-mountain', label: currentLang === 'ar' ? 'مغامرات' : 'Adventure' },
+            'zumba': { icon: 'fa-music', label: currentLang === 'ar' ? 'زومبا' : 'Zumba' },
+            'HIIT': { icon: 'fa-fire', label: currentLang === 'ar' ? 'تمارين مكثفة' : 'HIIT' }
+        };
+        
+        for (const a of amen) {
+            const lowerA = a.toLowerCase();
+            for (const [key, value] of Object.entries(sportTypes)) {
+                if (lowerA.includes(key)) {
+                    return value;
+                }
+            }
+        }
+        return { icon: 'fa-running', label: currentLang === 'ar' ? 'رياضة' : 'Sports' };
+    } catch (e) {
+        return { icon: 'fa-running', label: currentLang === 'ar' ? 'رياضة' : 'Sports' };
+    }
+}
+
 function renderSportsInfoCards(locs) {
     const container = document.getElementById('sports-info');
     if (!container) return;
-    container.innerHTML = locs.map(loc => `
+    container.innerHTML = locs.map(loc => {
+        const sportType = getSportTypeLabel(loc.amenities);
+        return `
         <div class="location-info-card" onclick="showLocationDetails(${JSON.stringify(loc).replace(/"/g, '&quot;')})">
+            <div class="sport-type-badge">
+                <i class="fas ${sportType.icon}"></i>
+                <span>${sportType.label}</span>
+            </div>
             <h4>${loc.name}</h4>
             <div class="info-item">
                 <i class="fas fa-map-marker-alt"></i>
@@ -923,7 +977,7 @@ function renderSportsInfoCards(locs) {
             </div>
             <div class="hours">${loc.hours}</div>
         </div>
-    `).join('');
+    `}).join('');
 }
 
 function renderHealthInfoCards(locs) {

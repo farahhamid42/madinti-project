@@ -1080,6 +1080,23 @@ body.rtl .sidebar {
     transform: translateY(-2px);
 }
 
+.sport-type-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    color: white;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.sport-type-badge i {
+    font-size: 11px;
+}
+
 @media (max-width: 768px) {
     .health-filters {
         flex-direction: column;
