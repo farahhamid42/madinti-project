@@ -1862,6 +1862,7 @@ async function sendAIMessage() {
 async function startCamera() {
     const video = document.getElementById('camera-preview');
     const capturedImage = document.getElementById('captured-image');
+    const cameraContainer = document.querySelector('.camera-container');
     
     if (capturedImage) capturedImage.style.display = 'none';
     if (video) video.style.display = 'block';
@@ -1869,6 +1870,10 @@ async function startCamera() {
     try {
         if (cameraStream) {
             cameraStream.getTracks().forEach(track => track.stop());
+        }
+        
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            throw new Error('NotSupported');
         }
         
         cameraStream = await navigator.mediaDevices.getUserMedia({
@@ -1880,8 +1885,63 @@ async function startCamera() {
         }
     } catch (error) {
         console.error('Camera error:', error);
-        alert(currentLang === 'ar' ? 'لا يمكن الوصول إلى الكاميرا' : 'Could not access camera');
+        let errorMessage = '';
+        
+        if (error.name === 'NotAllowedError' || error.message === 'Permission denied') {
+            errorMessage = currentLang === 'ar' 
+                ? 'تم رفض إذن الكاميرا. يرجى السماح بالوصول للكاميرا في إعدادات المتصفح.' 
+                : 'Camera permission denied. Please allow camera access in your browser settings.';
+        } else if (error.name === 'NotFoundError' || error.message === 'NotSupported') {
+            errorMessage = currentLang === 'ar' 
+                ? 'لم يتم العثور على كاميرا. يرجى استخدام جهاز مع كاميرا.' 
+                : 'No camera found. Please use a device with a camera.';
+        } else if (error.name === 'NotReadableError') {
+            errorMessage = currentLang === 'ar' 
+                ? 'الكاميرا قيد الاستخدام بواسطة تطبيق آخر.' 
+                : 'Camera is being used by another application.';
+        } else {
+            errorMessage = currentLang === 'ar' 
+                ? 'لا يمكن الوصول إلى الكاميرا. حاول مرة أخرى.' 
+                : 'Could not access camera. Please try again.';
+        }
+        
+        if (cameraContainer) {
+            cameraContainer.innerHTML = `
+                <div style="text-align: center; padding: 40px; color: #666;">
+                    <i class="fas fa-camera-slash" style="font-size: 48px; margin-bottom: 16px; color: #ccc;"></i>
+                    <p style="margin-bottom: 16px;">${errorMessage}</p>
+                    <label for="file-upload" class="btn" style="cursor: pointer; background: var(--primary); color: white; padding: 12px 24px; border-radius: 8px;">
+                        <i class="fas fa-upload"></i> ${currentLang === 'ar' ? 'رفع صورة' : 'Upload Photo'}
+                    </label>
+                    <input type="file" id="file-upload" accept="image/*" style="display: none;" onchange="handleFileUpload(event)">
+                </div>
+            `;
+        }
     }
+}
+
+function handleFileUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        capturedImageData = e.target.result;
+        const capturedImage = document.getElementById('captured-image');
+        const captureBtn = document.getElementById('capture-btn');
+        const retakeBtn = document.getElementById('retake-btn');
+        const analyzeBtn = document.getElementById('analyze-btn');
+        
+        if (capturedImage) {
+            capturedImage.src = capturedImageData;
+            capturedImage.style.display = 'block';
+        }
+        
+        if (captureBtn) captureBtn.style.display = 'none';
+        if (retakeBtn) retakeBtn.style.display = 'inline-flex';
+        if (analyzeBtn) analyzeBtn.style.display = 'inline-flex';
+    };
+    reader.readAsDataURL(file);
 }
 
 function capturePhoto() {

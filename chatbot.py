@@ -67,43 +67,53 @@ Always be friendly, encouraging, and supportive of users' health goals. When rec
     
     return context
 
+FALLBACK_MODELS = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-2.0-flash-lite"]
+
 def chat_with_gemini(user_message, conversation_history=None):
-    """Send a message to Gemini and get a response."""
-    try:
-        client = get_client()
-        if client is None:
-            return "The AI assistant is not configured yet. Please add your Gemini API key to enable the chatbot feature."
-        
-        if conversation_history is None:
-            conversation_history = []
-        
-        system_context = get_chatbot_context()
-        
-        contents = []
-        
-        for msg in conversation_history:
-            role = "user" if msg["role"] == "user" else "model"
-            contents.append(types.Content(role=role, parts=[types.Part(text=msg["content"])]))
-        
-        contents.append(types.Content(role="user", parts=[types.Part(text=user_message)]))
-        
-        response = client.models.generate_content(
-            model="gemini-2.5-flash",
-            contents=contents,
-            config=types.GenerateContentConfig(
-                system_instruction=system_context,
-                temperature=0.7,
-                max_output_tokens=1024
-            )
-        )
-        
-        return response.text if response.text else "I'm sorry, I couldn't generate a response. Please try again."
+    """Send a message to Gemini and get a response with fallback models."""
+    client = get_client()
+    if client is None:
+        return "The AI assistant is not configured yet. Please add your Gemini API key to enable the chatbot feature."
     
-    except Exception as e:
-        error_message = str(e)
-        if "API key" in error_message.lower():
-            return "I'm sorry, but the AI service is not configured properly. Please make sure the API key is set up correctly."
-        return f"I encountered an error: {error_message}. Please try again."
+    if conversation_history is None:
+        conversation_history = []
+    
+    system_context = get_chatbot_context()
+    
+    contents = []
+    
+    for msg in conversation_history:
+        role = "user" if msg["role"] == "user" else "model"
+        contents.append(types.Content(role=role, parts=[types.Part(text=msg["content"])]))
+    
+    contents.append(types.Content(role="user", parts=[types.Part(text=user_message)]))
+    
+    last_error = None
+    for model in FALLBACK_MODELS:
+        try:
+            response = client.models.generate_content(
+                model=model,
+                contents=contents,
+                config=types.GenerateContentConfig(
+                    system_instruction=system_context,
+                    temperature=0.7,
+                    max_output_tokens=1024
+                )
+            )
+            
+            return response.text if response.text else "I'm sorry, I couldn't generate a response. Please try again."
+        
+        except Exception as e:
+            error_message = str(e)
+            last_error = error_message
+            if "429" in error_message or "RESOURCE_EXHAUSTED" in error_message:
+                continue
+            elif "API key" in error_message.lower():
+                return "I'm sorry, but the AI service is not configured properly. Please make sure the API key is set up correctly."
+            else:
+                return f"I encountered an error: {error_message}. Please try again."
+    
+    return "The AI service is temporarily busy. Your daily quota may have been reached. Please try again later or use a different API key."
 
 def get_quick_recommendations(category=None):
     """Get quick recommendations without using AI."""
@@ -118,23 +128,22 @@ def get_quick_recommendations(category=None):
     return sorted_locations[:5]
 
 def analyze_food_image(image_base64, lang='en'):
-    """Analyze a food image for calories and nutritional information."""
-    try:
-        client = get_client()
-        if client is None:
-            return "AI service is not configured. Please add your API key."
-        
-        import base64
-        
-        if ',' in image_base64:
-            image_base64 = image_base64.split(',')[1]
-        
-        image_bytes = base64.b64decode(image_base64)
-        
-        lang_instruction = "Respond in Arabic." if lang == 'ar' else "Respond in English."
-        
-        prompt = f"""Analyze this food image and provide detailed nutritional information.
-        
+    """Analyze a food image for calories and nutritional information with fallback models."""
+    client = get_client()
+    if client is None:
+        return "AI service is not configured. Please add your API key."
+    
+    import base64
+    
+    if ',' in image_base64:
+        image_base64 = image_base64.split(',')[1]
+    
+    image_bytes = base64.b64decode(image_base64)
+    
+    lang_instruction = "Respond in Arabic." if lang == 'ar' else "Respond in English."
+    
+    prompt = f"""Analyze this food image and provide detailed nutritional information.
+    
 Please identify the food items and estimate:
 1. Total estimated calories
 2. Protein (grams)
@@ -161,28 +170,35 @@ HEALTH RATING: [Good/Moderate/Poor] for a balanced diet
 HEALTH TIP: [Brief advice about this food and how it fits into a healthy diet]
 
 {lang_instruction}"""
-        
-        response = client.models.generate_content(
-            model="gemini-2.5-flash",
-            contents=[
-                types.Content(
-                    role="user",
-                    parts=[
-                        types.Part.from_bytes(data=image_bytes, mime_type="image/jpeg"),
-                        types.Part(text=prompt)
-                    ]
-                )
-            ],
-            config=types.GenerateContentConfig(
-                temperature=0.3,
-                max_output_tokens=1024
-            )
-        )
-        
-        return response.text if response.text else "Could not analyze the food image."
     
-    except Exception as e:
-        error_message = str(e)
-        if "API key" in error_message.lower():
-            return "AI service is not configured properly."
-        return f"Error analyzing food: {error_message}"
+    for model in FALLBACK_MODELS:
+        try:
+            response = client.models.generate_content(
+                model=model,
+                contents=[
+                    types.Content(
+                        role="user",
+                        parts=[
+                            types.Part.from_bytes(data=image_bytes, mime_type="image/jpeg"),
+                            types.Part(text=prompt)
+                        ]
+                    )
+                ],
+                config=types.GenerateContentConfig(
+                    temperature=0.3,
+                    max_output_tokens=1024
+                )
+            )
+            
+            return response.text if response.text else "Could not analyze the food image."
+        
+        except Exception as e:
+            error_message = str(e)
+            if "429" in error_message or "RESOURCE_EXHAUSTED" in error_message:
+                continue
+            elif "API key" in error_message.lower():
+                return "AI service is not configured properly."
+            else:
+                return f"Error analyzing food: {error_message}"
+    
+    return "The AI service is temporarily busy. Your daily quota may have been reached. Please try again later."
