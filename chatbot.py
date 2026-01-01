@@ -3,18 +3,19 @@ import json
 from google import genai
 from google.genai import types
 from database import get_locations_summary, get_locations_by_category, search_locations
-from madinti_config import config
 
 _client = None
+_cached_api_key = None
 
 def get_client():
-    """Lazily initialize the Gemini client."""
-    global _client
-    api_key = config.GOOGLE_API_KEY
+    """Lazily initialize the Gemini client, refreshing if API key changes."""
+    global _client, _cached_api_key
+    api_key = os.environ.get("GOOGLE_API_KEY")
     if not api_key:
         return None
-    if _client is None:
+    if _client is None or api_key != _cached_api_key:
         _client = genai.Client(api_key=api_key)
+        _cached_api_key = api_key
     return _client
 
 def get_chatbot_context():
@@ -87,7 +88,7 @@ def chat_with_gemini(user_message, conversation_history=None):
         contents.append(types.Content(role="user", parts=[types.Part(text=user_message)]))
         
         response = client.models.generate_content(
-            model="gemini-2.0-flash",
+            model="gemini-2.5-flash",
             contents=contents,
             config=types.GenerateContentConfig(
                 system_instruction=system_context,
@@ -152,7 +153,7 @@ Also provide a brief health tip about this food.
 {lang_instruction}"""
         
         response = client.models.generate_content(
-            model="gemini-2.0-flash",
+            model="gemini-2.5-flash",
             contents=[
                 types.Content(
                     role="user",
