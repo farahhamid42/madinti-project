@@ -1981,10 +1981,34 @@ let stepCount = 0;
 let stepGoal = 10000;
 let isTracking = false;
 let stepTrackingInterval = null;
-let lastAcceleration = { x: 0, y: 0, z: 0 };
-let stepThreshold = 1.5;
+
+// Advanced step detection variables
+const GRAVITY = 9.81;
+const SAMPLE_RATE = 60; // Hz
+const WALKING_MIN_INTERVAL = 300; // ms - fastest walking pace (~200 steps/min)
+const WALKING_MAX_INTERVAL = 1200; // ms - slowest walking pace (~50 steps/min)
+const MIN_CONSECUTIVE_STEPS = 3; // Require 3 valid steps to confirm walking
+const STEP_MAGNITUDE_THRESHOLD = 1.8; // Base threshold for step detection
+const DYNAMIC_THRESHOLD_FACTOR = 0.6; // Factor for dynamic threshold
+
+// Filtering variables
+let gravityX = 0, gravityY = 0, gravityZ = 0;
+const GRAVITY_FILTER_ALPHA = 0.8; // Low-pass filter for gravity
+
+// Step detection state
 let lastStepTime = 0;
-let stepCooldown = 200;
+let stepBuffer = []; // Buffer for magnitude samples
+let consecutiveValidSteps = 0;
+let isWalking = false;
+let lastPeakTime = 0;
+let lastPeakValue = 0;
+let recentMagnitudes = [];
+let dynamicThreshold = STEP_MAGNITUDE_THRESHOLD;
+
+// State machine for step detection
+let stepState = 'idle'; // idle, rising, peak, falling
+let risingStartTime = 0;
+let peakValue = 0;
 
 function initializeSteps() {
     const savedSteps = localStorage.getItem('madinti_steps');
@@ -2149,31 +2173,133 @@ function stopMotionTracking() {
 
 function handleMotion(event) {
     const acc = event.accelerationIncludingGravity;
-    if (!acc) return;
+    if (!acc || acc.x === null || acc.y === null || acc.z === null) return;
     
     const now = Date.now();
     
-    const deltaX = Math.abs(acc.x - lastAcceleration.x);
-    const deltaY = Math.abs(acc.y - lastAcceleration.y);
-    const deltaZ = Math.abs(acc.z - lastAcceleration.z);
+    // Apply low-pass filter to extract gravity component
+    gravityX = GRAVITY_FILTER_ALPHA * gravityX + (1 - GRAVITY_FILTER_ALPHA) * acc.x;
+    gravityY = GRAVITY_FILTER_ALPHA * gravityY + (1 - GRAVITY_FILTER_ALPHA) * acc.y;
+    gravityZ = GRAVITY_FILTER_ALPHA * gravityZ + (1 - GRAVITY_FILTER_ALPHA) * acc.z;
     
-    const magnitude = Math.sqrt(deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ);
+    // Remove gravity to get user acceleration (linear acceleration)
+    const userAccX = acc.x - gravityX;
+    const userAccY = acc.y - gravityY;
+    const userAccZ = acc.z - gravityZ;
     
-    if (magnitude > stepThreshold && (now - lastStepTime) > stepCooldown) {
-        stepCount++;
-        lastStepTime = now;
-        updateStepDisplay();
-        
-        if (navigator.vibrate) {
-            navigator.vibrate(20);
-        }
+    // Calculate magnitude of user acceleration (walking creates vertical bounce)
+    // Focus more on vertical axis (Y in portrait mode) for walking detection
+    const verticalMagnitude = Math.abs(userAccY) * 1.5 + Math.abs(userAccX) * 0.5 + Math.abs(userAccZ) * 0.5;
+    const totalMagnitude = Math.sqrt(userAccX * userAccX + userAccY * userAccY + userAccZ * userAccZ);
+    
+    // Use a weighted combination favoring vertical movement
+    const magnitude = (verticalMagnitude + totalMagnitude) / 2;
+    
+    // Update dynamic threshold based on recent activity
+    recentMagnitudes.push(magnitude);
+    if (recentMagnitudes.length > 50) {
+        recentMagnitudes.shift();
+        const avgMagnitude = recentMagnitudes.reduce((a, b) => a + b, 0) / recentMagnitudes.length;
+        dynamicThreshold = Math.max(STEP_MAGNITUDE_THRESHOLD, avgMagnitude * (1 + DYNAMIC_THRESHOLD_FACTOR));
     }
     
-    lastAcceleration = { x: acc.x, y: acc.y, z: acc.z };
+    // State machine for step detection
+    const timeSinceLastStep = now - lastStepTime;
+    
+    switch (stepState) {
+        case 'idle':
+            // Looking for rising edge (start of step)
+            if (magnitude > dynamicThreshold * 0.7) {
+                stepState = 'rising';
+                risingStartTime = now;
+                peakValue = magnitude;
+            }
+            break;
+            
+        case 'rising':
+            // Track peak value
+            if (magnitude > peakValue) {
+                peakValue = magnitude;
+            }
+            // Check if we've passed the peak (falling edge)
+            if (magnitude < peakValue * 0.7) {
+                stepState = 'falling';
+            }
+            // Timeout - hand movement usually has short duration
+            if (now - risingStartTime > 500) {
+                stepState = 'idle';
+                peakValue = 0;
+            }
+            break;
+            
+        case 'falling':
+            // Wait for magnitude to settle below threshold
+            if (magnitude < dynamicThreshold * 0.5) {
+                // Validate this as a potential step
+                const stepDuration = now - risingStartTime;
+                
+                // Valid step: peak was high enough and duration was in walking range
+                if (peakValue > dynamicThreshold && 
+                    stepDuration > 80 && stepDuration < 400 &&
+                    timeSinceLastStep >= WALKING_MIN_INTERVAL) {
+                    
+                    // Check cadence - is this consistent with walking?
+                    if (timeSinceLastStep <= WALKING_MAX_INTERVAL || lastStepTime === 0) {
+                        consecutiveValidSteps++;
+                        
+                        // Start counting steps after we confirm walking pattern
+                        if (consecutiveValidSteps >= MIN_CONSECUTIVE_STEPS) {
+                            if (!isWalking) {
+                                // Retroactively count the confirmation steps
+                                stepCount += MIN_CONSECUTIVE_STEPS;
+                                isWalking = true;
+                            } else {
+                                stepCount++;
+                            }
+                            updateStepDisplay();
+                            
+                            if (navigator.vibrate) {
+                                navigator.vibrate(15);
+                            }
+                        }
+                        
+                        lastStepTime = now;
+                        lastPeakValue = peakValue;
+                    } else {
+                        // Too long since last step - reset walking state
+                        consecutiveValidSteps = 1;
+                        isWalking = false;
+                    }
+                }
+                
+                stepState = 'idle';
+                peakValue = 0;
+            }
+            
+            // Timeout for falling state
+            if (now - risingStartTime > 600) {
+                stepState = 'idle';
+                peakValue = 0;
+            }
+            break;
+    }
+    
+    // Reset walking state if no steps for a while
+    if (isWalking && timeSinceLastStep > 2000) {
+        isWalking = false;
+        consecutiveValidSteps = 0;
+    }
 }
 
 function resetSteps() {
     stepCount = 0;
+    consecutiveValidSteps = 0;
+    isWalking = false;
+    stepState = 'idle';
+    peakValue = 0;
+    lastStepTime = 0;
+    recentMagnitudes = [];
+    dynamicThreshold = STEP_MAGNITUDE_THRESHOLD;
     updateStepDisplay();
     localStorage.setItem('madinti_steps', '0');
 }
