@@ -1982,33 +1982,25 @@ let stepGoal = 10000;
 let isTracking = false;
 let stepTrackingInterval = null;
 
-// Advanced step detection variables
-const GRAVITY = 9.81;
-const SAMPLE_RATE = 60; // Hz
-const WALKING_MIN_INTERVAL = 300; // ms - fastest walking pace (~200 steps/min)
-const WALKING_MAX_INTERVAL = 1200; // ms - slowest walking pace (~50 steps/min)
-const MIN_CONSECUTIVE_STEPS = 3; // Require 3 valid steps to confirm walking
-const STEP_MAGNITUDE_THRESHOLD = 1.8; // Base threshold for step detection
-const DYNAMIC_THRESHOLD_FACTOR = 0.6; // Factor for dynamic threshold
+// Samsung Health-like step detection
+// Uses 10-step confirmation like Samsung Health
+const STEP_CONFIRMATION_COUNT = 10; // Samsung uses 10 steps before counting
+const STEP_MIN_INTERVAL = 250; // ms - minimum time between steps
+const STEP_MAX_INTERVAL = 2000; // ms - maximum time between steps for walking
+const STEP_THRESHOLD = 1.2; // Lower threshold - Samsung is more sensitive
+const WALKING_TIMEOUT = 3000; // ms - reset walking state after this idle time
 
-// Filtering variables
-let gravityX = 0, gravityY = 0, gravityZ = 0;
-const GRAVITY_FILTER_ALPHA = 0.8; // Low-pass filter for gravity
+// Low-pass filter for gravity separation
+let gravity = { x: 0, y: 0, z: 0 };
+const ALPHA = 0.8;
 
 // Step detection state
 let lastStepTime = 0;
-let stepBuffer = []; // Buffer for magnitude samples
-let consecutiveValidSteps = 0;
-let isWalking = false;
+let pendingSteps = 0; // Steps waiting for confirmation
+let isWalkingConfirmed = false;
+let lastMagnitude = 0;
+let peakDetected = false;
 let lastPeakTime = 0;
-let lastPeakValue = 0;
-let recentMagnitudes = [];
-let dynamicThreshold = STEP_MAGNITUDE_THRESHOLD;
-
-// State machine for step detection
-let stepState = 'idle'; // idle, rising, peak, falling
-let risingStartTime = 0;
-let peakValue = 0;
 
 function initializeSteps() {
     const savedSteps = localStorage.getItem('madinti_steps');
@@ -2177,129 +2169,91 @@ function handleMotion(event) {
     
     const now = Date.now();
     
-    // Apply low-pass filter to extract gravity component
-    gravityX = GRAVITY_FILTER_ALPHA * gravityX + (1 - GRAVITY_FILTER_ALPHA) * acc.x;
-    gravityY = GRAVITY_FILTER_ALPHA * gravityY + (1 - GRAVITY_FILTER_ALPHA) * acc.y;
-    gravityZ = GRAVITY_FILTER_ALPHA * gravityZ + (1 - GRAVITY_FILTER_ALPHA) * acc.z;
+    // Low-pass filter to extract gravity
+    gravity.x = ALPHA * gravity.x + (1 - ALPHA) * acc.x;
+    gravity.y = ALPHA * gravity.y + (1 - ALPHA) * acc.y;
+    gravity.z = ALPHA * gravity.z + (1 - ALPHA) * acc.z;
     
-    // Remove gravity to get user acceleration (linear acceleration)
-    const userAccX = acc.x - gravityX;
-    const userAccY = acc.y - gravityY;
-    const userAccZ = acc.z - gravityZ;
+    // Remove gravity to get linear acceleration
+    const linearX = acc.x - gravity.x;
+    const linearY = acc.y - gravity.y;
+    const linearZ = acc.z - gravity.z;
     
-    // Calculate magnitude of user acceleration (walking creates vertical bounce)
-    // Focus more on vertical axis (Y in portrait mode) for walking detection
-    const verticalMagnitude = Math.abs(userAccY) * 1.5 + Math.abs(userAccX) * 0.5 + Math.abs(userAccZ) * 0.5;
-    const totalMagnitude = Math.sqrt(userAccX * userAccX + userAccY * userAccY + userAccZ * userAccZ);
+    // Calculate magnitude (Samsung uses total magnitude)
+    const magnitude = Math.sqrt(linearX * linearX + linearY * linearY + linearZ * linearZ);
     
-    // Use a weighted combination favoring vertical movement
-    const magnitude = (verticalMagnitude + totalMagnitude) / 2;
+    const timeSinceLastStep = now - lastStepTime;
+    const timeSinceLastPeak = now - lastPeakTime;
     
-    // Update dynamic threshold based on recent activity
-    recentMagnitudes.push(magnitude);
-    if (recentMagnitudes.length > 50) {
-        recentMagnitudes.shift();
-        const avgMagnitude = recentMagnitudes.reduce((a, b) => a + b, 0) / recentMagnitudes.length;
-        dynamicThreshold = Math.max(STEP_MAGNITUDE_THRESHOLD, avgMagnitude * (1 + DYNAMIC_THRESHOLD_FACTOR));
+    // Reset walking if idle too long
+    if (timeSinceLastStep > WALKING_TIMEOUT && isWalkingConfirmed) {
+        isWalkingConfirmed = false;
+        pendingSteps = 0;
     }
     
-    // State machine for step detection
-    const timeSinceLastStep = now - lastStepTime;
-    
-    switch (stepState) {
-        case 'idle':
-            // Looking for rising edge (start of step)
-            if (magnitude > dynamicThreshold * 0.7) {
-                stepState = 'rising';
-                risingStartTime = now;
-                peakValue = magnitude;
-            }
-            break;
+    // Peak detection - looking for the bounce pattern of walking
+    // Detect when magnitude rises above threshold then falls below
+    if (!peakDetected && magnitude > STEP_THRESHOLD && lastMagnitude <= STEP_THRESHOLD) {
+        // Rising edge detected
+        peakDetected = true;
+    } else if (peakDetected && magnitude < STEP_THRESHOLD * 0.6) {
+        // Falling edge - complete step cycle detected
+        peakDetected = false;
+        
+        // Check timing is valid for walking
+        if (timeSinceLastPeak >= STEP_MIN_INTERVAL) {
+            lastPeakTime = now;
             
-        case 'rising':
-            // Track peak value
-            if (magnitude > peakValue) {
-                peakValue = magnitude;
-            }
-            // Check if we've passed the peak (falling edge)
-            if (magnitude < peakValue * 0.7) {
-                stepState = 'falling';
-            }
-            // Timeout - hand movement usually has short duration
-            if (now - risingStartTime > 500) {
-                stepState = 'idle';
-                peakValue = 0;
-            }
-            break;
-            
-        case 'falling':
-            // Wait for magnitude to settle below threshold
-            if (magnitude < dynamicThreshold * 0.5) {
-                // Validate this as a potential step
-                const stepDuration = now - risingStartTime;
+            // Check if this could be a valid walking step
+            if (timeSinceLastStep <= STEP_MAX_INTERVAL || lastStepTime === 0) {
                 
-                // Valid step: peak was high enough and duration was in walking range
-                if (peakValue > dynamicThreshold && 
-                    stepDuration > 80 && stepDuration < 400 &&
-                    timeSinceLastStep >= WALKING_MIN_INTERVAL) {
+                if (isWalkingConfirmed) {
+                    // Already confirmed walking - count immediately
+                    stepCount++;
+                    lastStepTime = now;
+                    updateStepDisplay();
                     
-                    // Check cadence - is this consistent with walking?
-                    if (timeSinceLastStep <= WALKING_MAX_INTERVAL || lastStepTime === 0) {
-                        consecutiveValidSteps++;
+                    if (navigator.vibrate) {
+                        navigator.vibrate(10);
+                    }
+                } else {
+                    // Not yet confirmed - accumulate pending steps
+                    pendingSteps++;
+                    lastStepTime = now;
+                    
+                    // Samsung Health requires 10 continuous steps to confirm walking
+                    if (pendingSteps >= STEP_CONFIRMATION_COUNT) {
+                        // Confirmed! Add all pending steps
+                        isWalkingConfirmed = true;
+                        stepCount += pendingSteps;
+                        pendingSteps = 0;
+                        updateStepDisplay();
                         
-                        // Start counting steps after we confirm walking pattern
-                        if (consecutiveValidSteps >= MIN_CONSECUTIVE_STEPS) {
-                            if (!isWalking) {
-                                // Retroactively count the confirmation steps
-                                stepCount += MIN_CONSECUTIVE_STEPS;
-                                isWalking = true;
-                            } else {
-                                stepCount++;
-                            }
-                            updateStepDisplay();
-                            
-                            if (navigator.vibrate) {
-                                navigator.vibrate(15);
-                            }
+                        if (navigator.vibrate) {
+                            navigator.vibrate([20, 50, 20]);
                         }
-                        
-                        lastStepTime = now;
-                        lastPeakValue = peakValue;
-                    } else {
-                        // Too long since last step - reset walking state
-                        consecutiveValidSteps = 1;
-                        isWalking = false;
                     }
                 }
-                
-                stepState = 'idle';
-                peakValue = 0;
+            } else {
+                // Gap too long - reset pending
+                pendingSteps = 1;
+                lastStepTime = now;
             }
-            
-            // Timeout for falling state
-            if (now - risingStartTime > 600) {
-                stepState = 'idle';
-                peakValue = 0;
-            }
-            break;
+        }
     }
     
-    // Reset walking state if no steps for a while
-    if (isWalking && timeSinceLastStep > 2000) {
-        isWalking = false;
-        consecutiveValidSteps = 0;
-    }
+    lastMagnitude = magnitude;
 }
 
 function resetSteps() {
     stepCount = 0;
-    consecutiveValidSteps = 0;
-    isWalking = false;
-    stepState = 'idle';
-    peakValue = 0;
+    pendingSteps = 0;
+    isWalkingConfirmed = false;
     lastStepTime = 0;
-    recentMagnitudes = [];
-    dynamicThreshold = STEP_MAGNITUDE_THRESHOLD;
+    lastMagnitude = 0;
+    peakDetected = false;
+    lastPeakTime = 0;
+    gravity = { x: 0, y: 0, z: 0 };
     updateStepDisplay();
     localStorage.setItem('madinti_steps', '0');
 }
