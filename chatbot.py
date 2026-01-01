@@ -133,22 +133,32 @@ def analyze_food_image(image_base64, lang='en'):
         
         lang_instruction = "Respond in Arabic." if lang == 'ar' else "Respond in English."
         
-        prompt = f"""Analyze this food image and provide nutritional information.
+        prompt = f"""Analyze this food image and provide detailed nutritional information.
         
 Please identify the food items and estimate:
 1. Total estimated calories
 2. Protein (grams)
 3. Carbohydrates (grams)
-4. Fat (grams)
+4. Sugar (grams)
+5. Fat (grams)
+6. Fiber (grams)
 
-Format your response as:
+Also calculate the percentage of daily recommended intake based on a 2000 calorie diet.
+
+Format your response EXACTLY as:
 FOOD ITEMS: [list the foods you see]
-TOTAL CALORIES: [number] kcal
-PROTEIN: [number]g
-CARBS: [number]g
-FAT: [number]g
 
-Also provide a brief health tip about this food.
+NUTRITIONAL VALUES:
+TOTAL CALORIES: [number] kcal ([percentage]% of daily need)
+PROTEIN: [number]g ([percentage]% of daily need - based on 50g daily)
+CARBS: [number]g ([percentage]% of daily need - based on 275g daily)
+SUGAR: [number]g ([percentage]% of daily need - based on 25g daily limit)
+FAT: [number]g ([percentage]% of daily need - based on 65g daily)
+FIBER: [number]g ([percentage]% of daily need - based on 25g daily)
+
+HEALTH RATING: [Good/Moderate/Poor] for a balanced diet
+
+HEALTH TIP: [Brief advice about this food and how it fits into a healthy diet]
 
 {lang_instruction}"""
         
