@@ -207,20 +207,6 @@ def init_db():
                 "amenities": json.dumps(["athletic track", "lighting", "safe environment", "restrooms"])
             },
             {
-                "name": "Amman Waves Corniche",
-                "category": "walking_path",
-                "country": "Jordan",
-                "description": "Scenic walking path along Amman Waves water park with beautiful views.",
-                "address": "Airport Road, Amman",
-                "latitude": 31.8678,
-                "longitude": 35.9842,
-                "phone": "+962 6 416 5555",
-                "website": "",
-                "hours": "Open 24 hours",
-                "rating": 4.4,
-                "amenities": json.dumps(["walking path", "scenic views", "benches", "parking"])
-            },
-            {
                 "name": "King of Bahrain Forest",
                 "category": "walking_path",
                 "country": "Jordan",
@@ -625,20 +611,6 @@ def init_db():
                 "hours": "24 hours",
                 "rating": 4.7,
                 "amenities": json.dumps(["24 hour", "luxury", "classes", "pool access"])
-            },
-            {
-                "name": "The Golden Waterfall Pool",
-                "category": "sports_facility",
-                "country": "Jordan",
-                "description": "Public swimming pool and bath facilities in Irbid.",
-                "address": "Irbid",
-                "latitude": 32.5545,
-                "longitude": 35.8567,
-                "phone": "+962 2 727 0000",
-                "website": "",
-                "hours": "Daily: 8AM-10PM",
-                "rating": 4.4,
-                "amenities": json.dumps(["swimming pool", "bath", "affordable", "daily passes"])
             },
             {
                 "name": "Yarmouk University Sports Complex",
