@@ -592,12 +592,12 @@ function updateMapMarkers(locs) {
     
     locs.forEach(loc => {
         const color = categoryColors[loc.category] || '#2ecc71';
-        const shortName = loc.name.length > 20 ? loc.name.substring(0, 18) + '...' : loc.name;
+        const shortName = loc.name.length > 25 ? loc.name.substring(0, 23) + '...' : loc.name;
         
         const icon = L.divIcon({
             className: 'gmap-marker',
             html: `
-                <div class="gmap-pin-container">
+                <div class="gmap-pin-container" title="${loc.name}">
                     <div class="gmap-pin" style="background-color: ${color};">
                         <i class="fas ${categoryIcons[loc.category]}"></i>
                     </div>
@@ -605,8 +605,8 @@ function updateMapMarkers(locs) {
                     <div class="gmap-label">${shortName}</div>
                 </div>
             `,
-            iconSize: [120, 60],
-            iconAnchor: [60, 45]
+            iconSize: [150, 60],
+            iconAnchor: [75, 45]
         });
         
         const marker = L.marker([loc.latitude, loc.longitude], { icon })
@@ -925,12 +925,12 @@ function loadSportsMapLocations(sportFilter = null) {
         
         sportLocationsList.forEach(loc => {
             const popupContent = createLocationPopup(loc);
-            const shortName = loc.name.length > 18 ? loc.name.substring(0, 16) + '...' : loc.name;
+            const shortName = loc.name.length > 25 ? loc.name.substring(0, 23) + '...' : loc.name;
             const marker = L.marker([loc.latitude, loc.longitude], {
                 icon: L.divIcon({
                     className: 'gmap-marker',
                     html: `
-                        <div class="gmap-pin-container">
+                        <div class="gmap-pin-container" title="${loc.name}">
                             <div class="gmap-pin" style="background-color: #2ecc71;">
                                 <i class="fas ${iconClass}"></i>
                             </div>
@@ -938,8 +938,8 @@ function loadSportsMapLocations(sportFilter = null) {
                             <div class="gmap-label">${shortName}</div>
                         </div>
                     `,
-                    iconSize: [120, 60],
-                    iconAnchor: [60, 45]
+                    iconSize: [150, 60],
+                    iconAnchor: [75, 45]
                 })
             }).addTo(sportsMap).bindPopup(popupContent, { maxWidth: 300 });
         });
@@ -1004,12 +1004,12 @@ function displayHealthLocationsOnMap(locs) {
     });
     locs.forEach(loc => {
         const popupContent = createLocationPopup(loc);
-        const shortName = loc.name.length > 18 ? loc.name.substring(0, 16) + '...' : loc.name;
+        const shortName = loc.name.length > 25 ? loc.name.substring(0, 23) + '...' : loc.name;
         const marker = L.marker([loc.latitude, loc.longitude], {
             icon: L.divIcon({
                 className: 'gmap-marker',
                 html: `
-                    <div class="gmap-pin-container">
+                    <div class="gmap-pin-container" title="${loc.name}">
                         <div class="gmap-pin" style="background-color: #f39c12;">
                             <i class="fas fa-utensils"></i>
                         </div>
@@ -1017,8 +1017,8 @@ function displayHealthLocationsOnMap(locs) {
                         <div class="gmap-label">${shortName}</div>
                     </div>
                 `,
-                iconSize: [120, 60],
-                iconAnchor: [60, 45]
+                iconSize: [150, 60],
+                iconAnchor: [75, 45]
             })
         }).addTo(healthMap).bindPopup(popupContent, { maxWidth: 300 });
     });
