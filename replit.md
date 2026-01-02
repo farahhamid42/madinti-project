@@ -29,18 +29,18 @@ The project is fully functional with:
 └── replit.md           # This file
 ```
 
-## How to Add Google API Key
+## How to Add Mistral API Key
 
-**Step 1:** Get your free API key from https://aistudio.google.com/app/apikey
+**Step 1:** Get your API key from https://console.mistral.ai/
 
 **Step 2:** Add it to Replit
 - Click **Secrets** tab on the left
 - Click **+ Add new secret**
-- Secret name: `GOOGLE_API_KEY`
+- Secret name: `MISTRAL_API_KEY`
 - Paste your API key as the value
 - Click **Add secret**
 
-**Step 3:** Done! The app automatically connects to the Gemini service through `madinti_config.py`
+**Step 3:** Done! The app automatically connects to Mistral AI for chatbot and food analysis features.
 
 ## API Endpoints
 - `GET /` - Main page
@@ -62,12 +62,12 @@ The project is fully functional with:
 ## Technologies Used
 - Python 3.11 with Flask
 - SQLite database
-- Gemini AI (Google) for chatbot
+- Mistral AI for chatbot and food analysis
 - Leaflet.js with OpenStreetMap for maps
 - HTML5, CSS3, JavaScript
 
 ## Environment Variables
-- `GOOGLE_API_KEY` - Google Gemini API key for AI chatbot
+- `MISTRAL_API_KEY` - Mistral AI API key for chatbot and food analysis
 - `SESSION_SECRET` - Flask session secret (optional, has default)
 
 ## Running the Application
