@@ -2895,10 +2895,10 @@ function applyMealTrackerTranslations() {
     const isAr = currentLang === 'ar';
     
     const title = document.getElementById('food-camera-title');
-    if (title) title.textContent = isAr ? 'متتبع السعرات الحرارية' : 'Meal Calorie Tracker';
+    if (title) title.textContent = isAr ? 'نيوتري سكان' : 'NutriScan';
     
     const desc = document.getElementById('food-camera-desc');
-    if (desc) desc.textContent = isAr ? 'امسح وجباتك لتتبع السعرات الحرارية اليومية.' : 'Scan your meals to track daily calorie intake.';
+    if (desc) desc.textContent = isAr ? 'امسح وجباتك وتتبع سعراتك اليومية بسهولة' : 'Scan your meals and track your daily calories with ease';
     
     const dailyLabel = document.getElementById('daily-total-label');
     if (dailyLabel) dailyLabel.textContent = isAr ? 'إجمالي اليوم' : "Today's Total";
