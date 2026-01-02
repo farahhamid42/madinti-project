@@ -1930,7 +1930,7 @@ function applyFoodCameraTranslations() {
     if (homeNav) homeNav.textContent = isAr ? 'المواقع' : 'Locations';
     
     const scanNav = document.querySelector('[data-page="food-camera"] span');
-    if (scanNav) scanNav.textContent = isAr ? 'مسح' : 'Scan';
+    if (scanNav) scanNav.textContent = isAr ? 'متتبع الوجبات' : 'Meal Tracker';
 }
 
 function applyAIPageTranslations() {
