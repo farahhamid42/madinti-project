@@ -7,6 +7,44 @@ let conversationHistory = [];
 let sportLocationsList = [];
 let healthLocationsList = [];
 
+// Global API helper with error handling
+async function apiCall(url, options = {}) {
+    try {
+        const response = await fetch(url, options);
+        
+        if (response.status === 429) {
+            showToast(currentLang === 'ar' ? 'الرجاء الانتظار قليلاً' : 'Please wait a moment...', 'warning');
+            return null;
+        }
+        
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+        
+        return await response.json();
+    } catch (error) {
+        console.error('API Error:', error);
+        return null;
+    }
+}
+
+// Toast notification for user feedback
+function showToast(message, type = 'info') {
+    const existing = document.querySelector('.toast-notification');
+    if (existing) existing.remove();
+    
+    const toast = document.createElement('div');
+    toast.className = `toast-notification toast-${type}`;
+    toast.innerHTML = `<i class="fas fa-${type === 'error' ? 'exclamation-circle' : type === 'warning' ? 'exclamation-triangle' : 'info-circle'}"></i> ${message}`;
+    document.body.appendChild(toast);
+    
+    setTimeout(() => toast.classList.add('show'), 10);
+    setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 300);
+    }, 3000);
+}
+
 const categoryIcons = {
     gym: 'fa-dumbbell',
     walking_path: 'fa-route',

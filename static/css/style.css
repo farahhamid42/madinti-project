@@ -3541,3 +3541,45 @@ body.rtl .intro-card p {
 .leaflet-popup-tip {
     box-shadow: 0 4px 10px rgba(0,0,0,0.1) !important;
 }
+
+/* Toast Notifications */
+.toast-notification {
+    position: fixed;
+    bottom: 100px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #333;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 25px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    z-index: 10000;
+    opacity: 0;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+
+.toast-notification.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+.toast-notification.toast-error {
+    background: linear-gradient(135deg, #e74c3c, #c0392b);
+}
+
+.toast-notification.toast-warning {
+    background: linear-gradient(135deg, #f39c12, #e67e22);
+}
+
+.toast-notification.toast-info {
+    background: linear-gradient(135deg, #3498db, #2980b9);
+}
+
+.toast-notification i {
+    font-size: 16px;
+}
