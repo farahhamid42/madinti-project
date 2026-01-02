@@ -69,7 +69,7 @@ const translations = {
         feature4: "Get directions to any location via Google Maps",
         homeInstruction: "Choose a feature from below to get started",
                 navHome: "Home",
-        navMaps: "Maps",
+        navMaps: "Locations",
         navSteps: "Steps",
         navScan: "Scan",
         adviceTitle: "Today's Health Tips",
@@ -118,7 +118,7 @@ const translations = {
         feature4: "احصل على الاتجاهات لأي موقع عبر خرائط جوجل",
         homeInstruction: "اختر ميزة من الأسفل للبدء",
                 navHome: "الرئيسية",
-        navMaps: "الخريطة",
+        navMaps: "المواقع",
         navSteps: "الخطوات",
         navScan: "مسح",
         categoryNames: {
@@ -1869,7 +1869,7 @@ function applyFoodCameraTranslations() {
     backTexts.forEach(el => el.textContent = isAr ? 'العودة للرئيسية' : 'Back to Home');
     
     const homeNav = document.querySelector('[data-page="home"] span');
-    if (homeNav) homeNav.textContent = isAr ? 'الخرائط' : 'Maps';
+    if (homeNav) homeNav.textContent = isAr ? 'المواقع' : 'Locations';
     
     const scanNav = document.querySelector('[data-page="food-camera"] span');
     if (scanNav) scanNav.textContent = isAr ? 'مسح الطعام' : 'Scan Food';
