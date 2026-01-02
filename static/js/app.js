@@ -2895,10 +2895,10 @@ function applyMealTrackerTranslations() {
     const isAr = currentLang === 'ar';
     
     const title = document.getElementById('food-camera-title');
-    if (title) title.textContent = isAr ? 'ماسح السعرات الحرارية' : 'Food Calorie Scanner';
+    if (title) title.textContent = isAr ? 'ماسح سعرات الوجبات' : 'Meal Calorie Scanner';
     
     const desc = document.getElementById('food-camera-desc');
-    if (desc) desc.textContent = isAr ? 'التقط صورة لطعامك وسيقوم الذكاء الاصطناعي بتحليل السعرات الحرارية والمعلومات الغذائية.' : 'Take a photo of your food and our AI will analyze the calories and nutritional information.';
+    if (desc) desc.textContent = isAr ? 'التقط صورة لوجبتك وسيقوم الذكاء الاصطناعي بتحليل السعرات الحرارية والمعلومات الغذائية.' : 'Take a photo of your meal and our AI will analyze the calories and nutritional information.';
     
     const dailyLabel = document.getElementById('daily-total-label');
     if (dailyLabel) dailyLabel.textContent = isAr ? 'إجمالي اليوم' : "Today's Total";
