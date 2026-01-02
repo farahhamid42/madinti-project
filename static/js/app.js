@@ -612,14 +612,33 @@ function showLocationDetails(loc) {
         amenities = [];
     }
     
+    let dietaryTags = [];
+    try {
+        dietaryTags = JSON.parse(loc.dietary_tags || '[]');
+    } catch (e) {
+        dietaryTags = [];
+    }
+    
+    const isVegan = dietaryTags.includes('vegan');
+    const isVegetarian = dietaryTags.includes('vegetarian');
+    const hasVeganOptions = dietaryTags.includes('vegan_options');
+    const hasVegetarianOptions = dietaryTags.includes('vegetarian_options');
+    
     const isAr = currentLang === 'ar';
     const googleMapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${loc.latitude},${loc.longitude}&destination_place_id=${encodeURIComponent(loc.name)}`;
     const googleMapsSearchUrl = `https://www.google.com/maps/search/?api=1&query=${loc.latitude},${loc.longitude}`;
+    
+    let dietaryBadges = '';
+    if (isVegan) dietaryBadges += `<span class="dietary-badge vegan"><i class="fas fa-leaf"></i> ${isAr ? 'نباتي 100%' : '100% Vegan'}</span>`;
+    if (isVegetarian) dietaryBadges += `<span class="dietary-badge vegetarian"><i class="fas fa-seedling"></i> ${isAr ? 'نباتي' : 'Vegetarian'}</span>`;
+    if (hasVeganOptions && !isVegan) dietaryBadges += `<span class="dietary-badge vegan-options"><i class="fas fa-leaf"></i> ${isAr ? 'خيارات نباتية' : 'Vegan Options'}</span>`;
+    if (hasVegetarianOptions && !isVegetarian) dietaryBadges += `<span class="dietary-badge vegetarian-options"><i class="fas fa-seedling"></i> ${isAr ? 'خيارات نباتية' : 'Vegetarian Options'}</span>`;
     
     modalBody.innerHTML = `
         <div class="modal-header">
             <h2>${loc.name}</h2>
             <span class="category"><i class="fas ${categoryIcons[loc.category]}"></i> ${categoryNames[loc.category] || loc.category}</span>
+            ${dietaryBadges ? `<div class="dietary-badges">${dietaryBadges}</div>` : ''}
         </div>
         <div class="modal-details">
             <div class="detail-item">

@@ -29,7 +29,8 @@ def init_db():
             website TEXT,
             hours TEXT,
             rating REAL DEFAULT 0,
-            amenities TEXT
+            amenities TEXT,
+            dietary_tags TEXT
         )
     ''')
     
@@ -708,7 +709,8 @@ def init_db():
                 "website": "https://www.rscn.org.jo",
                 "hours": "Daily: 9AM-12AM",
                 "rating": 4.8,
-                "amenities": json.dumps(["organic", "vegan options", "city view", "local cuisine"])
+                "amenities": json.dumps(["organic", "vegan options", "city view", "local cuisine"]),
+                "dietary_tags": json.dumps(["vegetarian_options", "vegan_options"])
             },
             {
                 "name": "Shams El Balad",
@@ -722,7 +724,8 @@ def init_db():
                 "website": "",
                 "hours": "Daily: 8AM-11PM",
                 "rating": 4.7,
-                "amenities": json.dumps(["organic", "fresh juices", "vegetarian", "breakfast"])
+                "amenities": json.dumps(["organic", "fresh juices", "vegetarian", "breakfast"]),
+                "dietary_tags": json.dumps(["vegetarian_options", "vegan_options", "organic"])
             },
             {
                 "name": "Levant Restaurant & Lounge",
@@ -750,7 +753,8 @@ def init_db():
                 "website": "",
                 "hours": "Daily: 12PM-10PM",
                 "rating": 4.9,
-                "amenities": json.dumps(["100% vegan", "zero sugar options", "homemade", "cat friendly"])
+                "amenities": json.dumps(["100% vegan", "zero sugar options", "homemade", "cat friendly"]),
+                "dietary_tags": json.dumps(["vegan"])
             },
             {
                 "name": "Raw & Bowl'd",
@@ -834,7 +838,8 @@ def init_db():
                 "website": "",
                 "hours": "24 hours",
                 "rating": 4.8,
-                "amenities": json.dumps(["vegetarian", "falafel", "hummus", "budget-friendly"])
+                "amenities": json.dumps(["vegetarian", "falafel", "hummus", "budget-friendly"]),
+                "dietary_tags": json.dumps(["vegetarian", "vegan_options"])
             },
             {
                 "name": "Captain's Restaurant Aqaba",
@@ -918,7 +923,8 @@ def init_db():
                 "website": "",
                 "hours": "Daily: 11AM-10PM",
                 "rating": 4.4,
-                "amenities": json.dumps(["vegan", "Arabic cuisine", "budget-friendly", "large portions"])
+                "amenities": json.dumps(["vegan", "Arabic cuisine", "budget-friendly", "large portions"]),
+                "dietary_tags": json.dumps(["vegan"])
             },
             {
                 "name": "Alibaba Restaurant Aqaba",
