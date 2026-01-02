@@ -118,8 +118,9 @@ def api_chat():
     
     user_message = data['message']
     conversation_history = data.get('history', [])
+    user_profile = data.get('userProfile', {})
     
-    response = chat_with_gemini(user_message, conversation_history)
+    response = chat_with_gemini(user_message, conversation_history, user_profile)
     
     return jsonify({
         "success": True,

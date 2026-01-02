@@ -69,7 +69,34 @@ Always be friendly, encouraging, and supportive of users' health goals. When rec
 
 FALLBACK_MODELS = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-2.0-flash-lite"]
 
-def chat_with_gemini(user_message, conversation_history=None):
+def get_user_profile_context(user_profile):
+    """Build personalized context from user profile data."""
+    if not user_profile:
+        return ""
+    
+    age = user_profile.get('age', '')
+    weight = user_profile.get('weight', '')
+    sex = user_profile.get('sex', '')
+    allergies = user_profile.get('allergies', '')
+    
+    if not any([age, weight, sex]):
+        return ""
+    
+    context = "\n\nIMPORTANT - USER PROFILE (use this to personalize your responses):\n"
+    if age:
+        context += f"- Age: {age} years old\n"
+    if weight:
+        context += f"- Weight: {weight} kg\n"
+    if sex:
+        context += f"- Sex: {sex}\n"
+    if allergies:
+        context += f"- Health conditions/Allergies: {allergies}\n"
+    
+    context += "\nUse this profile information to give personalized health advice, recommend appropriate activities based on age and weight, and avoid suggesting foods or activities that conflict with their health conditions.\n"
+    
+    return context
+
+def chat_with_gemini(user_message, conversation_history=None, user_profile=None):
     """Send a message to Gemini and get a response with fallback models."""
     client = get_client()
     if client is None:
@@ -78,7 +105,7 @@ def chat_with_gemini(user_message, conversation_history=None):
     if conversation_history is None:
         conversation_history = []
     
-    system_context = get_chatbot_context()
+    system_context = get_chatbot_context() + get_user_profile_context(user_profile)
     
     contents = []
     

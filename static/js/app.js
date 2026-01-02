@@ -384,7 +384,7 @@ async function generateAIAdvice() {
         const response = await fetch('/api/chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ message: prompt })
+            body: JSON.stringify({ message: prompt, userProfile: getUserProfile() })
         });
         const data = await response.json();
         
@@ -1288,7 +1288,7 @@ function sendPanelMessage() {
     fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: message, history: [] })
+        body: JSON.stringify({ message: message, history: [], userProfile: getUserProfile() })
     })
     .then(res => res.json())
     .then(data => {
@@ -1324,7 +1324,7 @@ async function loadAIAdvice() {
         const response = await fetch('/api/chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ message: prompt, history: [] })
+            body: JSON.stringify({ message: prompt, history: [], userProfile: getUserProfile() })
         });
         const data = await response.json();
         if (data.success) {
@@ -1475,7 +1475,7 @@ async function sendMessage() {
         const response = await fetch('/api/chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ message: message, history: conversationHistory })
+            body: JSON.stringify({ message: message, history: conversationHistory, userProfile: getUserProfile() })
         });
         const data = await response.json();
         if (data.success) {
@@ -1501,7 +1501,7 @@ function sendHomeMessage() {
     fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: message, history: [] })
+        body: JSON.stringify({ message: message, history: [], userProfile: getUserProfile() })
     })
     .then(res => res.json())
     .then(data => {
@@ -1812,6 +1812,10 @@ function setupAIPage() {
     }
 }
 
+function getUserProfile() {
+    return JSON.parse(localStorage.getItem('madinti_user_profile') || '{}');
+}
+
 async function sendAIMessage() {
     const input = document.getElementById('ai-page-input');
     const messagesContainer = document.getElementById('ai-messages');
@@ -1839,7 +1843,7 @@ async function sendAIMessage() {
         const response = await fetch('/api/chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ message, lang: currentLang })
+            body: JSON.stringify({ message, lang: currentLang, userProfile: getUserProfile() })
         });
         
         const data = await response.json();
@@ -2486,7 +2490,7 @@ async function loadPersonalizedHealthAdvice() {
         const response = await fetch('/api/chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ message: prompt, history: [] })
+            body: JSON.stringify({ message: prompt, history: [], userProfile: getUserProfile() })
         });
         
         const data = await response.json();
