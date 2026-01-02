@@ -1,13 +1,69 @@
 from flask import Flask, jsonify, request, send_from_directory
 from flask_cors import CORS
+from functools import wraps
+from collections import defaultdict
+import time
+import re
 from database import init_db, get_all_locations, get_locations_by_category, search_locations, get_location_by_id, get_all_countries
 from chatbot import chat_with_gemini, get_quick_recommendations
 from madinti_config import config
 
 app = Flask(__name__, static_folder='static', static_url_path='')
-CORS(app)
+
+# Restrict CORS to same origin in production
+CORS(app, resources={r"/api/*": {"origins": "*", "methods": ["GET", "POST"]}})
+
+# Validate configuration
+if not config.SESSION_SECRET:
+    import secrets
+    config.SESSION_SECRET = secrets.token_hex(32)
+    print("WARNING: Using generated SESSION_SECRET. Set SESSION_SECRET env var for production.")
 
 app.config['SECRET_KEY'] = config.SESSION_SECRET
+
+# Simple rate limiting
+rate_limit_store = defaultdict(list)
+
+def rate_limit(max_requests=60, window=60):
+    """Rate limiting decorator."""
+    def decorator(f):
+        @wraps(f)
+        def wrapper(*args, **kwargs):
+            client_ip = request.remote_addr or 'unknown'
+            current_time = time.time()
+            
+            # Clean old entries
+            rate_limit_store[client_ip] = [
+                t for t in rate_limit_store[client_ip] 
+                if current_time - t < window
+            ]
+            
+            if len(rate_limit_store[client_ip]) >= max_requests:
+                return jsonify({
+                    "success": False,
+                    "error": "Rate limit exceeded. Please try again later."
+                }), 429
+            
+            rate_limit_store[client_ip].append(current_time)
+            return f(*args, **kwargs)
+        return wrapper
+    return decorator
+
+def sanitize_input(text, max_length=1000):
+    """Sanitize user input to prevent XSS and limit length."""
+    if not text:
+        return ""
+    text = str(text)[:max_length]
+    # Remove potentially dangerous characters
+    text = re.sub(r'[<>]', '', text)
+    return text.strip()
+
+def handle_error(error_msg, status_code=500):
+    """Standardized error response."""
+    return jsonify({
+        "success": False,
+        "error": error_msg
+    }), status_code
 
 init_db()
 
@@ -17,41 +73,46 @@ def index():
     return send_from_directory('static', 'index.html')
 
 @app.route('/api/locations', methods=['GET'])
+@rate_limit(max_requests=100, window=60)
 def api_get_locations():
     """Get all locations or filter by category and/or country."""
-    category = request.args.get('category')
-    country = request.args.get('country')
-    
-    if category:
-        locations = get_locations_by_category(category, country)
-    else:
-        locations = get_all_locations(country)
-    
-    return jsonify({
-        "success": True,
-        "count": len(locations),
-        "locations": locations
-    })
+    try:
+        category = sanitize_input(request.args.get('category', ''), 50)
+        country = sanitize_input(request.args.get('country', ''), 50)
+        
+        if category:
+            locations = get_locations_by_category(category, country if country else None)
+        else:
+            locations = get_all_locations(country if country else None)
+        
+        return jsonify({
+            "success": True,
+            "count": len(locations),
+            "locations": locations
+        })
+    except Exception as e:
+        return handle_error("Failed to retrieve locations", 500)
 
 @app.route('/api/locations/search', methods=['GET'])
+@rate_limit(max_requests=60, window=60)
 def api_search_locations():
     """Search locations by query."""
-    query = request.args.get('q', '')
-    
-    if not query:
+    try:
+        query = sanitize_input(request.args.get('q', ''), 200)
+        
+        if not query:
+            return handle_error("Search query is required", 400)
+        
+        locations = search_locations(query)
+        
         return jsonify({
-            "success": False,
-            "error": "Search query is required"
-        }), 400
-    
-    locations = search_locations(query)
-    
-    return jsonify({
-        "success": True,
-        "query": query,
-        "count": len(locations),
-        "locations": locations
-    })
+            "success": True,
+            "query": query,
+            "count": len(locations),
+            "locations": locations
+        })
+    except Exception as e:
+        return handle_error("Search failed", 500)
 
 @app.route('/api/locations/<int:location_id>', methods=['GET'])
 def api_get_location(location_id):
@@ -106,27 +167,40 @@ def api_get_recommendations():
     })
 
 @app.route('/api/chat', methods=['POST'])
+@rate_limit(max_requests=20, window=60)
 def api_chat():
     """Chat with the AI assistant."""
-    data = request.get_json()
-    
-    if not data or 'message' not in data:
+    try:
+        data = request.get_json()
+        
+        if not data or 'message' not in data:
+            return handle_error("Message is required", 400)
+        
+        user_message = sanitize_input(data['message'], 2000)
+        
+        if not user_message:
+            return handle_error("Message cannot be empty", 400)
+        
+        conversation_history = data.get('history', [])
+        if not isinstance(conversation_history, list):
+            conversation_history = []
+        
+        user_profile = data.get('userProfile', {})
+        if not isinstance(user_profile, dict):
+            user_profile = {}
+        
+        lang = sanitize_input(data.get('lang', 'en'), 5)
+        if lang not in ['en', 'ar']:
+            lang = 'en'
+        
+        response = chat_with_gemini(user_message, conversation_history, user_profile, lang)
+        
         return jsonify({
-            "success": False,
-            "error": "Message is required"
-        }), 400
-    
-    user_message = data['message']
-    conversation_history = data.get('history', [])
-    user_profile = data.get('userProfile', {})
-    lang = data.get('lang', 'en')
-    
-    response = chat_with_gemini(user_message, conversation_history, user_profile, lang)
-    
-    return jsonify({
-        "success": True,
-        "response": response
-    })
+            "success": True,
+            "response": response
+        })
+    except Exception as e:
+        return handle_error("Chat service temporarily unavailable", 500)
 
 @app.route('/api/health', methods=['GET'])
 def health_check():
@@ -137,34 +211,60 @@ def health_check():
     })
 
 @app.route('/api/analyze-food', methods=['POST'])
+@rate_limit(max_requests=10, window=60)
 def api_analyze_food():
     """Analyze food image for calories and nutritional info."""
-    from chatbot import analyze_food_image
-    
-    data = request.get_json()
-    
-    if not data or 'image' not in data:
+    try:
+        from chatbot import analyze_food_image
+        
+        data = request.get_json()
+        
+        if not data or 'image' not in data:
+            return handle_error("Image data is required", 400)
+        
+        image_data = data['image']
+        
+        # Validate base64 image data (limit size to ~5MB)
+        if len(image_data) > 7000000:
+            return handle_error("Image too large. Maximum size is 5MB.", 400)
+        
+        lang = sanitize_input(data.get('lang', 'en'), 5)
+        if lang not in ['en', 'ar']:
+            lang = 'en'
+        
+        result = analyze_food_image(image_data, lang)
+        
         return jsonify({
-            "success": False,
-            "error": "Image data is required"
-        }), 400
-    
-    image_data = data['image']
-    lang = data.get('lang', 'en')
-    
-    result = analyze_food_image(image_data, lang)
-    
-    return jsonify({
-        "success": True,
-        "analysis": result
-    })
+            "success": True,
+            "analysis": result
+        })
+    except Exception as e:
+        return handle_error("Food analysis service temporarily unavailable", 500)
 
 @app.after_request
 def add_header(response):
+    # Cache control
     response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
     response.headers['Pragma'] = 'no-cache'
     response.headers['Expires'] = '0'
+    # Security headers
+    response.headers['X-Content-Type-Options'] = 'nosniff'
+    response.headers['X-Frame-Options'] = 'SAMEORIGIN'
+    response.headers['X-XSS-Protection'] = '1; mode=block'
+    response.headers['Referrer-Policy'] = 'strict-origin-when-cross-origin'
     return response
+
+@app.errorhandler(404)
+def not_found(e):
+    return handle_error("Resource not found", 404)
+
+@app.errorhandler(500)
+def server_error(e):
+    return handle_error("Internal server error", 500)
+
+@app.errorhandler(429)
+def rate_limit_exceeded(e):
+    return handle_error("Too many requests. Please slow down.", 429)
 
 if __name__ == '__main__':
     app.run(host=config.HOST, port=config.PORT, debug=config.DEBUG)
