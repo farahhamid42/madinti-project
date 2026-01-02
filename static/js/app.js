@@ -674,8 +674,10 @@ function showLocationDetails(loc) {
     const hasVegetarianOptions = dietaryTags.includes('vegetarian_options');
     
     const isAr = currentLang === 'ar';
-    const googleMapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${loc.latitude},${loc.longitude}&destination_place_id=${encodeURIComponent(loc.name)}`;
-    const googleMapsSearchUrl = `https://www.google.com/maps/search/?api=1&query=${loc.latitude},${loc.longitude}`;
+    // Use place name + address for Google Maps search so it shows the actual business
+    const searchQuery = encodeURIComponent(`${loc.name}, ${loc.address}`);
+    const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${searchQuery}`;
+    const googleMapsSearchUrl = `https://www.google.com/maps/search/?api=1&query=${searchQuery}`;
     
     let dietaryBadges = '';
     if (isVegan) dietaryBadges += `<span class="dietary-badge vegan"><i class="fas fa-leaf"></i> ${isAr ? 'نباتي 100%' : '100% Vegan'}</span>`;
@@ -973,6 +975,10 @@ function createLocationPopup(loc) {
         directions: 'Get Directions'
     };
     
+    // Use place name + address for Google Maps search so it shows the actual business
+    const searchQuery = encodeURIComponent(`${loc.name}, ${loc.address}`);
+    const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${searchQuery}`;
+    
     return `
         <div class="location-popup">
             <h4 style="margin: 0 0 8px 0; color: #2c3e50; font-size: 16px;">${loc.name}</h4>
@@ -989,7 +995,7 @@ function createLocationPopup(loc) {
                 <i class="fas fa-clock" style="color: #3498db; margin-right: 5px;"></i>
                 ${loc.hours || 'Hours not available'}
             </p>
-            <a href="https://www.google.com/maps/dir/?api=1&destination=${loc.latitude},${loc.longitude}" 
+            <a href="${mapsUrl}" 
                target="_blank" 
                style="display: inline-block; background: linear-gradient(135deg, #2ecc71, #3498db); color: white; padding: 8px 16px; border-radius: 20px; text-decoration: none; font-size: 12px; font-weight: 600;">
                 <i class="fas fa-directions" style="margin-right: 5px;"></i>${labels.directions}
