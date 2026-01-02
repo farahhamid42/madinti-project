@@ -21,30 +21,31 @@ if not config.SESSION_SECRET:
 
 app.config['SECRET_KEY'] = config.SESSION_SECRET
 
-# Simple rate limiting
+# Simple rate limiting - keyed by (endpoint, IP)
 rate_limit_store = defaultdict(list)
 
 def rate_limit(max_requests=60, window=60):
-    """Rate limiting decorator."""
+    """Rate limiting decorator - per endpoint per IP."""
     def decorator(f):
         @wraps(f)
         def wrapper(*args, **kwargs):
             client_ip = request.remote_addr or 'unknown'
+            endpoint_key = f"{f.__name__}:{client_ip}"
             current_time = time.time()
             
             # Clean old entries
-            rate_limit_store[client_ip] = [
-                t for t in rate_limit_store[client_ip] 
+            rate_limit_store[endpoint_key] = [
+                t for t in rate_limit_store[endpoint_key] 
                 if current_time - t < window
             ]
             
-            if len(rate_limit_store[client_ip]) >= max_requests:
+            if len(rate_limit_store[endpoint_key]) >= max_requests:
                 return jsonify({
                     "success": False,
                     "error": "Rate limit exceeded. Please try again later."
                 }), 429
             
-            rate_limit_store[client_ip].append(current_time)
+            rate_limit_store[endpoint_key].append(current_time)
             return f(*args, **kwargs)
         return wrapper
     return decorator
