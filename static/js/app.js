@@ -755,10 +755,25 @@ function navigateToHome() {
     }
 }
 
-function navigateToSportsMap() {
+function navigateToSportsMap(sportFilter = null) {
     document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
     document.getElementById('sports-map-section').classList.add('active');
-    setTimeout(() => initSportsMap(), 100);
+    setTimeout(() => initSportsMap(sportFilter), 100);
+}
+
+let currentSportFilter = null;
+
+function filterBySport(sport) {
+    // Update active state on category items
+    document.querySelectorAll('.sport-category-item').forEach(item => {
+        item.classList.remove('active');
+        if (item.dataset.sport === sport) {
+            item.classList.add('active');
+        }
+    });
+    
+    currentSportFilter = sport === 'all' ? null : sport;
+    navigateToSportsMap(currentSportFilter);
 }
 
 function navigateToHealthMap() {
@@ -767,7 +782,7 @@ function navigateToHealthMap() {
     setTimeout(() => initHealthMap(), 100);
 }
 
-function initSportsMap() {
+function initSportsMap(sportFilter = null) {
     if (!sportsMap) {
         sportsMap = L.map('sports-map').setView([31.9454, 35.9284], 9);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -776,7 +791,7 @@ function initSportsMap() {
     } else {
         sportsMap.invalidateSize();
     }
-    loadSportsMapLocations();
+    loadSportsMapLocations(sportFilter);
 }
 
 function initHealthMap() {
@@ -791,27 +806,67 @@ function initHealthMap() {
     loadHealthMapLocations();
 }
 
-function loadSportsMapLocations() {
-    const selectedCategory = localStorage.getItem('selectedSportsCategory') || 'sports_facility';
-    fetch(`/api/locations?category=${selectedCategory}&country=Jordan`)
-        .then(res => res.json())
-        .then(data => {
-            sportLocationsList = data.locations || [];
-            sportsMap.eachLayer(layer => {
-                if (layer instanceof L.Marker) sportsMap.removeLayer(layer);
+const sportKeywords = {
+    football: ['football', 'soccer', 'ملعب كرة', 'كرة القدم'],
+    basketball: ['basketball', 'كرة السلة'],
+    swimming: ['swim', 'pool', 'مسبح', 'سباحة', 'aqua'],
+    tennis: ['tennis', 'تنس', 'racket', 'padel'],
+    gym: ['gym', 'fitness', 'صالة', 'رياضية', 'weights', 'training'],
+    running: ['running', 'track', 'jogging', 'مسار', 'walking', 'جري'],
+    martial: ['martial', 'karate', 'judo', 'boxing', 'ملاكمة', 'taekwondo', 'mma']
+};
+
+function loadSportsMapLocations(sportFilter = null) {
+    // Fetch both gym and sports_facility categories
+    Promise.all([
+        fetch('/api/locations?category=sports_facility&country=Jordan').then(r => r.json()),
+        fetch('/api/locations?category=gym&country=Jordan').then(r => r.json()),
+        fetch('/api/locations?category=walking_path&country=Jordan').then(r => r.json())
+    ]).then(([sportsData, gymData, walkingData]) => {
+        let allLocations = [
+            ...(sportsData.locations || []),
+            ...(gymData.locations || []),
+            ...(walkingData.locations || [])
+        ];
+        
+        // Filter by sport type if specified
+        if (sportFilter && sportKeywords[sportFilter]) {
+            const keywords = sportKeywords[sportFilter];
+            allLocations = allLocations.filter(loc => {
+                const searchText = (loc.name + ' ' + loc.description).toLowerCase();
+                return keywords.some(kw => searchText.includes(kw.toLowerCase()));
             });
-            sportLocationsList.forEach(loc => {
-                const marker = L.marker([loc.latitude, loc.longitude], {
-                    icon: L.divIcon({
-                        className: 'custom-marker',
-                        html: `<div style="background-color: #9b59b6; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white;"><i class="fas fa-futbol"></i></div>`,
-                        iconSize: [30, 30],
-                        iconAnchor: [15, 15]
-                    })
-                }).addTo(sportsMap).bindPopup(loc.name);
-            });
-            renderSportsInfoCards(sportLocationsList);
+        }
+        
+        sportLocationsList = allLocations;
+        sportsMap.eachLayer(layer => {
+            if (layer instanceof L.Marker) sportsMap.removeLayer(layer);
         });
+        
+        const sportIcons = {
+            football: 'fa-futbol',
+            basketball: 'fa-basketball-ball',
+            swimming: 'fa-swimmer',
+            tennis: 'fa-table-tennis',
+            gym: 'fa-dumbbell',
+            running: 'fa-running',
+            martial: 'fa-hand-fist'
+        };
+        
+        const iconClass = sportFilter ? (sportIcons[sportFilter] || 'fa-futbol') : 'fa-futbol';
+        
+        sportLocationsList.forEach(loc => {
+            const marker = L.marker([loc.latitude, loc.longitude], {
+                icon: L.divIcon({
+                    className: 'custom-marker',
+                    html: `<div style="background-color: #2ecc71; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white;"><i class="fas ${iconClass}"></i></div>`,
+                    iconSize: [30, 30],
+                    iconAnchor: [15, 15]
+                })
+            }).addTo(sportsMap).bindPopup(loc.name);
+        });
+        renderSportsInfoCards(sportLocationsList);
+    });
 }
 
 let allHealthLocations = [];

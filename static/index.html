@@ -230,14 +230,46 @@
                 
                 <div class="blocks-container">
                     <!-- Sports Locations Block -->
-                    <div class="block clickable-block mini-block" data-navigate="sports-map">
+                    <div class="block mini-block sports-block-expanded">
                         <div class="block-header">
                             <i class="fas fa-futbol"></i>
-                            <h3>Sports</h3>
+                            <h3 data-en="Sports" data-ar="الرياضة">Sports</h3>
                         </div>
                         <div class="block-content">
-                            <div class="block-categories" id="sports-categories"></div>
-                            <div id="sports-block"></div>
+                            <div class="sports-categories-grid">
+                                <div class="sport-category-item" data-sport="football" onclick="filterBySport('football')">
+                                    <div class="sport-icon"><i class="fas fa-futbol"></i></div>
+                                    <span data-en="Football" data-ar="كرة القدم">Football</span>
+                                </div>
+                                <div class="sport-category-item" data-sport="basketball" onclick="filterBySport('basketball')">
+                                    <div class="sport-icon"><i class="fas fa-basketball-ball"></i></div>
+                                    <span data-en="Basketball" data-ar="كرة السلة">Basketball</span>
+                                </div>
+                                <div class="sport-category-item" data-sport="swimming" onclick="filterBySport('swimming')">
+                                    <div class="sport-icon"><i class="fas fa-swimmer"></i></div>
+                                    <span data-en="Swimming" data-ar="السباحة">Swimming</span>
+                                </div>
+                                <div class="sport-category-item" data-sport="tennis" onclick="filterBySport('tennis')">
+                                    <div class="sport-icon"><i class="fas fa-table-tennis"></i></div>
+                                    <span data-en="Tennis" data-ar="التنس">Tennis</span>
+                                </div>
+                                <div class="sport-category-item" data-sport="gym" onclick="filterBySport('gym')">
+                                    <div class="sport-icon"><i class="fas fa-dumbbell"></i></div>
+                                    <span data-en="Gym" data-ar="صالة رياضية">Gym</span>
+                                </div>
+                                <div class="sport-category-item" data-sport="running" onclick="filterBySport('running')">
+                                    <div class="sport-icon"><i class="fas fa-running"></i></div>
+                                    <span data-en="Running" data-ar="الجري">Running</span>
+                                </div>
+                                <div class="sport-category-item" data-sport="martial" onclick="filterBySport('martial')">
+                                    <div class="sport-icon"><i class="fas fa-hand-fist"></i></div>
+                                    <span data-en="Martial Arts" data-ar="فنون القتال">Martial Arts</span>
+                                </div>
+                                <div class="sport-category-item" data-sport="all" onclick="filterBySport('all')">
+                                    <div class="sport-icon"><i class="fas fa-th-large"></i></div>
+                                    <span data-en="View All" data-ar="عرض الكل">View All</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
