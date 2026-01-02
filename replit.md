@@ -86,6 +86,9 @@ python app.py
 ```
 
 ## Recent Changes
+- January 2026: Added meal calorie tracker - scan foods and assign to breakfast/lunch/snack/dinner with daily totals
+- January 2026: Added meal type selector, daily calorie summary with progress bar, and meal cards showing items per meal
+- January 2026: Meal data persists in localStorage and resets daily
 - January 2025: Updated ALL GPS coordinates to exact Google Maps locations (6+ decimal precision)
 - January 2025: Removed 2 fake locations (The Golden Waterfall Pool, Amman Waves Corniche) that don't exist on Google Maps
 - January 2025: Added Fakhr El-Din Restaurant with precise GPS coordinates (31.952206, 35.92038)

@@ -479,8 +479,73 @@
         <section id="food-camera-section" class="section">
             <div class="container">
                 <button class="back-btn" onclick="navigateToHome()"><i class="fas fa-arrow-left"></i> <span class="back-text">Back to Home</span></button>
-                <h2 id="food-camera-title">Food Calorie Scanner</h2>
-                <p class="food-camera-desc" id="food-camera-desc">Take a photo of your food and our AI will analyze the calories and nutritional information.</p>
+                <h2 id="food-camera-title">Meal Calorie Tracker</h2>
+                <p class="food-camera-desc" id="food-camera-desc">Scan your meals to track daily calorie intake.</p>
+                
+                <div class="daily-calories-summary" id="daily-calories-summary">
+                    <div class="daily-total">
+                        <span class="daily-total-label" id="daily-total-label">Today's Total</span>
+                        <span class="daily-total-value" id="daily-total-value">0</span>
+                        <span class="daily-total-unit">kcal</span>
+                    </div>
+                    <div class="daily-goal-bar">
+                        <div class="goal-progress" id="goal-progress"></div>
+                    </div>
+                    <span class="daily-goal-text" id="daily-goal-text">0 / 2000 kcal goal</span>
+                </div>
+                
+                <div class="meal-cards" id="meal-cards">
+                    <div class="meal-card" data-meal="breakfast">
+                        <div class="meal-icon"><i class="fas fa-sun"></i></div>
+                        <div class="meal-info">
+                            <span class="meal-name" id="meal-breakfast-name">Breakfast</span>
+                            <span class="meal-calories" id="meal-breakfast-cal">0 kcal</span>
+                        </div>
+                        <div class="meal-items" id="meal-breakfast-items"></div>
+                    </div>
+                    <div class="meal-card" data-meal="lunch">
+                        <div class="meal-icon"><i class="fas fa-cloud-sun"></i></div>
+                        <div class="meal-info">
+                            <span class="meal-name" id="meal-lunch-name">Lunch</span>
+                            <span class="meal-calories" id="meal-lunch-cal">0 kcal</span>
+                        </div>
+                        <div class="meal-items" id="meal-lunch-items"></div>
+                    </div>
+                    <div class="meal-card" data-meal="snack">
+                        <div class="meal-icon"><i class="fas fa-cookie"></i></div>
+                        <div class="meal-info">
+                            <span class="meal-name" id="meal-snack-name">Snack</span>
+                            <span class="meal-calories" id="meal-snack-cal">0 kcal</span>
+                        </div>
+                        <div class="meal-items" id="meal-snack-items"></div>
+                    </div>
+                    <div class="meal-card" data-meal="dinner">
+                        <div class="meal-icon"><i class="fas fa-moon"></i></div>
+                        <div class="meal-info">
+                            <span class="meal-name" id="meal-dinner-name">Dinner</span>
+                            <span class="meal-calories" id="meal-dinner-cal">0 kcal</span>
+                        </div>
+                        <div class="meal-items" id="meal-dinner-items"></div>
+                    </div>
+                </div>
+                
+                <div class="meal-type-selector" id="meal-type-selector">
+                    <label id="select-meal-label">Select meal type:</label>
+                    <div class="meal-type-buttons">
+                        <button class="meal-type-btn active" data-meal="breakfast" id="btn-breakfast">
+                            <i class="fas fa-sun"></i> <span>Breakfast</span>
+                        </button>
+                        <button class="meal-type-btn" data-meal="lunch" id="btn-lunch">
+                            <i class="fas fa-cloud-sun"></i> <span>Lunch</span>
+                        </button>
+                        <button class="meal-type-btn" data-meal="snack" id="btn-snack">
+                            <i class="fas fa-cookie"></i> <span>Snack</span>
+                        </button>
+                        <button class="meal-type-btn" data-meal="dinner" id="btn-dinner">
+                            <i class="fas fa-moon"></i> <span>Dinner</span>
+                        </button>
+                    </div>
+                </div>
                 
                 <div class="camera-container">
                     <video id="camera-preview" autoplay playsinline></video>
@@ -507,7 +572,14 @@
                     <h3 id="results-title">Nutritional Analysis</h3>
                     <div class="results-content" id="results-content">
                     </div>
+                    <button class="add-to-meal-btn" id="add-to-meal-btn" onclick="addToMeal()" style="display: none;">
+                        <i class="fas fa-plus"></i> <span id="add-to-meal-text">Add to Meal</span>
+                    </button>
                 </div>
+                
+                <button class="reset-meals-btn" id="reset-meals-btn" onclick="resetDailyMeals()">
+                    <i class="fas fa-redo"></i> <span id="reset-meals-text">Reset Today's Meals</span>
+                </button>
             </div>
         </section>
 

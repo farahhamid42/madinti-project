@@ -1916,40 +1916,12 @@ function validateHealthForm() {
     return isValid;
 }
 
-function navigateToFoodCamera() {
-    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-    document.getElementById('food-camera-section').classList.add('active');
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-    document.querySelector('[data-page="food-camera"]').classList.add('active');
-    
-    // Show bottom nav
-    const bottomNav = document.getElementById('bottom-nav');
-    if (bottomNav) bottomNav.style.display = 'flex';
-    
-    startCamera();
-    applyFoodCameraTranslations();
-}
-
 function applyFoodCameraTranslations() {
+    if (typeof applyMealTrackerTranslations === 'function') {
+        applyMealTrackerTranslations();
+    }
+    
     const isAr = currentLang === 'ar';
-    
-    const title = document.getElementById('food-camera-title');
-    if (title) title.textContent = isAr ? 'ماسح السعرات الحرارية' : 'Food Calorie Scanner';
-    
-    const desc = document.getElementById('food-camera-desc');
-    if (desc) desc.textContent = isAr ? 'التقط صورة لطعامك وسيقوم الذكاء الاصطناعي بتحليل السعرات الحرارية والمعلومات الغذائية.' : 'Take a photo of your food and our AI will analyze the calories and nutritional information.';
-    
-    const captureText = document.getElementById('capture-text');
-    if (captureText) captureText.textContent = isAr ? 'التقط صورة' : 'Take Photo';
-    
-    const retakeText = document.getElementById('retake-text');
-    if (retakeText) retakeText.textContent = isAr ? 'إعادة التقاط' : 'Retake';
-    
-    const analyzeText = document.getElementById('analyze-text');
-    if (analyzeText) analyzeText.textContent = isAr ? 'تحليل الطعام' : 'Analyze Food';
-    
-    const resultsTitle = document.getElementById('results-title');
-    if (resultsTitle) resultsTitle.textContent = isAr ? 'التحليل الغذائي' : 'Nutritional Analysis';
     
     const backTexts = document.querySelectorAll('.back-text');
     backTexts.forEach(el => el.textContent = isAr ? 'العودة للرئيسية' : 'Back to Home');
@@ -1958,7 +1930,7 @@ function applyFoodCameraTranslations() {
     if (homeNav) homeNav.textContent = isAr ? 'المواقع' : 'Locations';
     
     const scanNav = document.querySelector('[data-page="food-camera"] span');
-    if (scanNav) scanNav.textContent = isAr ? 'مسح الطعام' : 'Scan Food';
+    if (scanNav) scanNav.textContent = isAr ? 'مسح' : 'Scan';
 }
 
 function applyAIPageTranslations() {
@@ -2178,12 +2150,16 @@ function retakePhoto() {
     startCamera();
 }
 
+let lastAnalyzedFood = null;
+let selectedMealType = 'breakfast';
+
 async function analyzeFood() {
     if (!capturedImageData) return;
     
     const analyzeBtn = document.getElementById('analyze-btn');
     const resultsDiv = document.getElementById('food-results');
     const resultsContent = document.getElementById('results-content');
+    const addToMealBtn = document.getElementById('add-to-meal-btn');
     
     if (analyzeBtn) {
         analyzeBtn.disabled = true;
@@ -2202,9 +2178,30 @@ async function analyzeFood() {
         if (data.success && resultsContent) {
             resultsContent.innerHTML = `<div class="food-analysis">${data.analysis.replace(/\n/g, '<br>')}</div>`;
             if (resultsDiv) resultsDiv.style.display = 'block';
+            
+            // Extract calories from analysis and store for adding to meal
+            const calorieMatch = data.analysis.match(/TOTAL CALORIES[:\s]*(\d+)/i) || 
+                                 data.analysis.match(/(\d+)\s*kcal/i) ||
+                                 data.analysis.match(/السعرات[:\s]*(\d+)/);
+            const foodMatch = data.analysis.match(/FOOD ITEMS[:\s]*([^\n]+)/i) ||
+                              data.analysis.match(/الأطعمة[:\s]*([^\n]+)/);
+            
+            if (calorieMatch) {
+                lastAnalyzedFood = {
+                    calories: parseInt(calorieMatch[1]),
+                    name: foodMatch ? foodMatch[1].trim().substring(0, 50) : (currentLang === 'ar' ? 'طعام' : 'Food item'),
+                    timestamp: Date.now()
+                };
+                if (addToMealBtn) addToMealBtn.style.display = 'flex';
+            } else {
+                lastAnalyzedFood = null;
+                if (addToMealBtn) addToMealBtn.style.display = 'none';
+            }
         } else {
             resultsContent.innerHTML = `<p>${currentLang === 'ar' ? 'تعذر تحليل الصورة' : 'Could not analyze the image'}</p>`;
             if (resultsDiv) resultsDiv.style.display = 'block';
+            lastAnalyzedFood = null;
+            if (addToMealBtn) addToMealBtn.style.display = 'none';
         }
     } catch (error) {
         console.error('Analysis error:', error);
@@ -2212,6 +2209,8 @@ async function analyzeFood() {
             resultsContent.innerHTML = `<p>${currentLang === 'ar' ? 'حدث خطأ' : 'An error occurred'}</p>`;
         }
         if (resultsDiv) resultsDiv.style.display = 'block';
+        lastAnalyzedFood = null;
+        if (addToMealBtn) addToMealBtn.style.display = 'none';
     } finally {
         if (analyzeBtn) {
             analyzeBtn.disabled = false;
@@ -2719,4 +2718,238 @@ function getStaticHealthAdvice(bmi, isAr, activity) {
             `مؤشر كتلة جسمك ${bmi} يشير إلى سمنة، وهي حالة تتطلب اهتماماً. يُنصح بشدة باستشارة طبيب أو أخصائي تغذية لوضع خطة صحية آمنة.` :
             `Your BMI of ${bmi} indicates obesity, which requires attention. It is strongly recommended to consult a doctor or nutritionist for a safe health plan.`;
     }
+}
+
+// Meal Tracking System
+const DAILY_CALORIE_GOAL = 2000;
+
+function getMealData() {
+    const today = new Date().toDateString();
+    const savedDate = localStorage.getItem('madinti_meals_date');
+    
+    if (savedDate !== today) {
+        localStorage.setItem('madinti_meals_date', today);
+        localStorage.setItem('madinti_meals', JSON.stringify({
+            breakfast: [],
+            lunch: [],
+            snack: [],
+            dinner: []
+        }));
+    }
+    
+    const meals = localStorage.getItem('madinti_meals');
+    return meals ? JSON.parse(meals) : { breakfast: [], lunch: [], snack: [], dinner: [] };
+}
+
+function saveMealData(meals) {
+    localStorage.setItem('madinti_meals', JSON.stringify(meals));
+}
+
+function getMealCalories(meals, mealType) {
+    return meals[mealType].reduce((sum, item) => sum + item.calories, 0);
+}
+
+function getTotalDailyCalories(meals) {
+    return Object.keys(meals).reduce((sum, mealType) => sum + getMealCalories(meals, mealType), 0);
+}
+
+function updateMealDisplay() {
+    const meals = getMealData();
+    const totalCalories = getTotalDailyCalories(meals);
+    const isAr = currentLang === 'ar';
+    
+    // Update daily total
+    const totalValueEl = document.getElementById('daily-total-value');
+    if (totalValueEl) totalValueEl.textContent = totalCalories;
+    
+    // Update progress bar
+    const progressEl = document.getElementById('goal-progress');
+    if (progressEl) {
+        const percent = Math.min((totalCalories / DAILY_CALORIE_GOAL) * 100, 100);
+        progressEl.style.width = `${percent}%`;
+    }
+    
+    // Update goal text
+    const goalTextEl = document.getElementById('daily-goal-text');
+    if (goalTextEl) {
+        goalTextEl.textContent = `${totalCalories} / ${DAILY_CALORIE_GOAL} kcal ${isAr ? 'هدف' : 'goal'}`;
+    }
+    
+    // Update meal cards
+    const mealNames = { 
+        breakfast: isAr ? 'الإفطار' : 'Breakfast',
+        lunch: isAr ? 'الغداء' : 'Lunch',
+        snack: isAr ? 'وجبة خفيفة' : 'Snack',
+        dinner: isAr ? 'العشاء' : 'Dinner'
+    };
+    
+    ['breakfast', 'lunch', 'snack', 'dinner'].forEach(mealType => {
+        const mealCalories = getMealCalories(meals, mealType);
+        const mealItems = meals[mealType];
+        
+        const calEl = document.getElementById(`meal-${mealType}-cal`);
+        if (calEl) calEl.textContent = `${mealCalories} kcal`;
+        
+        const nameEl = document.getElementById(`meal-${mealType}-name`);
+        if (nameEl) nameEl.textContent = mealNames[mealType];
+        
+        const itemsEl = document.getElementById(`meal-${mealType}-items`);
+        if (itemsEl) {
+            if (mealItems.length > 0) {
+                itemsEl.innerHTML = mealItems.map(item => 
+                    `<div class="meal-item"><span>${item.name.substring(0, 20)}</span><span>${item.calories} kcal</span></div>`
+                ).join('');
+            } else {
+                itemsEl.innerHTML = `<span style="color: #bdc3c7; font-style: italic;">${isAr ? 'لا يوجد طعام' : 'No items yet'}</span>`;
+            }
+        }
+        
+        // Update card styling
+        const cardEl = document.querySelector(`.meal-card[data-meal="${mealType}"]`);
+        if (cardEl) {
+            if (mealItems.length > 0) {
+                cardEl.classList.add('has-items');
+            } else {
+                cardEl.classList.remove('has-items');
+            }
+        }
+    });
+}
+
+function addToMeal() {
+    if (!lastAnalyzedFood) {
+        showToast(currentLang === 'ar' ? 'لا يوجد طعام للإضافة' : 'No food to add', 'error');
+        return;
+    }
+    
+    const meals = getMealData();
+    meals[selectedMealType].push({
+        name: lastAnalyzedFood.name,
+        calories: lastAnalyzedFood.calories,
+        timestamp: lastAnalyzedFood.timestamp
+    });
+    
+    saveMealData(meals);
+    updateMealDisplay();
+    
+    const mealNames = {
+        breakfast: currentLang === 'ar' ? 'الإفطار' : 'Breakfast',
+        lunch: currentLang === 'ar' ? 'الغداء' : 'Lunch',
+        snack: currentLang === 'ar' ? 'الوجبة الخفيفة' : 'Snack',
+        dinner: currentLang === 'ar' ? 'العشاء' : 'Dinner'
+    };
+    
+    showToast(
+        currentLang === 'ar' 
+            ? `تمت إضافة ${lastAnalyzedFood.calories} سعرة إلى ${mealNames[selectedMealType]}` 
+            : `Added ${lastAnalyzedFood.calories} kcal to ${mealNames[selectedMealType]}`,
+        'success'
+    );
+    
+    // Reset state
+    lastAnalyzedFood = null;
+    const addToMealBtn = document.getElementById('add-to-meal-btn');
+    if (addToMealBtn) addToMealBtn.style.display = 'none';
+    
+    // Retake photo for next scan
+    retakePhoto();
+}
+
+function resetDailyMeals() {
+    if (confirm(currentLang === 'ar' ? 'هل تريد مسح جميع الوجبات اليوم؟' : 'Reset all meals for today?')) {
+        localStorage.setItem('madinti_meals', JSON.stringify({
+            breakfast: [],
+            lunch: [],
+            snack: [],
+            dinner: []
+        }));
+        updateMealDisplay();
+        showToast(currentLang === 'ar' ? 'تم مسح الوجبات' : 'Meals reset', 'success');
+    }
+}
+
+function setupMealTypeSelector() {
+    const buttons = document.querySelectorAll('.meal-type-btn');
+    buttons.forEach(btn => {
+        btn.addEventListener('click', function() {
+            buttons.forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            selectedMealType = this.dataset.meal;
+        });
+    });
+    
+    // Also allow clicking meal cards to select meal type
+    const cards = document.querySelectorAll('.meal-card');
+    cards.forEach(card => {
+        card.addEventListener('click', function() {
+            const mealType = this.dataset.meal;
+            selectedMealType = mealType;
+            buttons.forEach(b => b.classList.remove('active'));
+            const targetBtn = document.querySelector(`.meal-type-btn[data-meal="${mealType}"]`);
+            if (targetBtn) targetBtn.classList.add('active');
+        });
+    });
+}
+
+function applyMealTrackerTranslations() {
+    const isAr = currentLang === 'ar';
+    
+    const title = document.getElementById('food-camera-title');
+    if (title) title.textContent = isAr ? 'متتبع السعرات الحرارية' : 'Meal Calorie Tracker';
+    
+    const desc = document.getElementById('food-camera-desc');
+    if (desc) desc.textContent = isAr ? 'امسح وجباتك لتتبع السعرات الحرارية اليومية.' : 'Scan your meals to track daily calorie intake.';
+    
+    const dailyLabel = document.getElementById('daily-total-label');
+    if (dailyLabel) dailyLabel.textContent = isAr ? 'إجمالي اليوم' : "Today's Total";
+    
+    const selectLabel = document.getElementById('select-meal-label');
+    if (selectLabel) selectLabel.textContent = isAr ? 'اختر نوع الوجبة:' : 'Select meal type:';
+    
+    const btnBreakfast = document.querySelector('#btn-breakfast span');
+    if (btnBreakfast) btnBreakfast.textContent = isAr ? 'الإفطار' : 'Breakfast';
+    
+    const btnLunch = document.querySelector('#btn-lunch span');
+    if (btnLunch) btnLunch.textContent = isAr ? 'الغداء' : 'Lunch';
+    
+    const btnSnack = document.querySelector('#btn-snack span');
+    if (btnSnack) btnSnack.textContent = isAr ? 'وجبة خفيفة' : 'Snack';
+    
+    const btnDinner = document.querySelector('#btn-dinner span');
+    if (btnDinner) btnDinner.textContent = isAr ? 'العشاء' : 'Dinner';
+    
+    const addToMealText = document.getElementById('add-to-meal-text');
+    if (addToMealText) addToMealText.textContent = isAr ? 'إضافة للوجبة' : 'Add to Meal';
+    
+    const resetText = document.getElementById('reset-meals-text');
+    if (resetText) resetText.textContent = isAr ? 'إعادة تعيين وجبات اليوم' : "Reset Today's Meals";
+    
+    const captureText = document.getElementById('capture-text');
+    if (captureText) captureText.textContent = isAr ? 'التقط صورة' : 'Take Photo';
+    
+    const retakeText = document.getElementById('retake-text');
+    if (retakeText) retakeText.textContent = isAr ? 'إعادة الالتقاط' : 'Retake';
+    
+    const analyzeText = document.getElementById('analyze-text');
+    if (analyzeText) analyzeText.textContent = isAr ? 'تحليل الطعام' : 'Analyze Food';
+    
+    const resultsTitle = document.getElementById('results-title');
+    if (resultsTitle) resultsTitle.textContent = isAr ? 'التحليل الغذائي' : 'Nutritional Analysis';
+    
+    updateMealDisplay();
+}
+
+function navigateToFoodCamera() {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('food-camera-section').classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.querySelector('[data-page="food-camera"]').classList.add('active');
+    
+    const bottomNav = document.getElementById('bottom-nav');
+    if (bottomNav) bottomNav.style.display = 'flex';
+    
+    startCamera();
+    setupMealTypeSelector();
+    updateMealDisplay();
+    applyFoodCameraTranslations();
 }

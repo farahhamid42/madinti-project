@@ -2415,6 +2415,226 @@ body.rtl .intro-card p {
     margin-top: 5px;
 }
 
+.daily-calories-summary {
+    max-width: 500px;
+    margin: 0 auto 25px;
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    border-radius: 16px;
+    padding: 20px;
+    color: white;
+    text-align: center;
+}
+
+.daily-total {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+.daily-total-label {
+    font-size: 14px;
+    opacity: 0.9;
+}
+
+.daily-total-value {
+    font-size: 42px;
+    font-weight: 700;
+}
+
+.daily-total-unit {
+    font-size: 16px;
+    opacity: 0.9;
+}
+
+.daily-goal-bar {
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 10px;
+    height: 12px;
+    overflow: hidden;
+    margin-bottom: 8px;
+}
+
+.goal-progress {
+    height: 100%;
+    background: white;
+    border-radius: 10px;
+    transition: width 0.5s ease;
+    width: 0%;
+}
+
+.daily-goal-text {
+    font-size: 13px;
+    opacity: 0.9;
+}
+
+.meal-cards {
+    max-width: 500px;
+    margin: 0 auto 25px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.meal-card {
+    background: white;
+    border-radius: 12px;
+    padding: 15px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    transition: all 0.3s;
+    border: 2px solid transparent;
+}
+
+.meal-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+.meal-card.has-items {
+    border-color: var(--primary-color);
+}
+
+.meal-icon {
+    font-size: 24px;
+    margin-bottom: 8px;
+}
+
+.meal-card[data-meal="breakfast"] .meal-icon { color: #f39c12; }
+.meal-card[data-meal="lunch"] .meal-icon { color: #e67e22; }
+.meal-card[data-meal="snack"] .meal-icon { color: #9b59b6; }
+.meal-card[data-meal="dinner"] .meal-icon { color: #3498db; }
+
+.meal-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.meal-name {
+    font-weight: 600;
+    color: var(--dark-color);
+    font-size: 14px;
+}
+
+.meal-calories {
+    color: var(--primary-color);
+    font-weight: 700;
+    font-size: 16px;
+}
+
+.meal-items {
+    margin-top: 8px;
+    font-size: 12px;
+    color: #7f8c8d;
+    max-height: 60px;
+    overflow-y: auto;
+}
+
+.meal-items .meal-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 2px 0;
+    border-bottom: 1px dashed #eee;
+}
+
+.meal-type-selector {
+    max-width: 500px;
+    margin: 0 auto 20px;
+    text-align: center;
+}
+
+.meal-type-selector label {
+    display: block;
+    margin-bottom: 12px;
+    color: var(--dark-color);
+    font-weight: 500;
+}
+
+.meal-type-buttons {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.meal-type-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 16px;
+    border: 2px solid #e0e0e0;
+    background: white;
+    border-radius: 25px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--dark-color);
+    transition: all 0.3s;
+}
+
+.meal-type-btn:hover {
+    border-color: var(--primary-color);
+}
+
+.meal-type-btn.active {
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+    color: white;
+}
+
+.meal-type-btn i {
+    font-size: 14px;
+}
+
+.add-to-meal-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 15px;
+    margin-top: 20px;
+    background: var(--primary-color);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.add-to-meal-btn:hover {
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+}
+
+.reset-meals-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    max-width: 500px;
+    width: 100%;
+    margin: 30px auto 0;
+    padding: 12px;
+    background: transparent;
+    color: #e74c3c;
+    border: 2px solid #e74c3c;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.reset-meals-btn:hover {
+    background: #e74c3c;
+    color: white;
+}
+
 .main-content {
     margin-bottom: 70px;
 }
