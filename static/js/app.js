@@ -856,6 +856,7 @@ function loadSportsMapLocations(sportFilter = null) {
         const iconClass = sportFilter ? (sportIcons[sportFilter] || 'fa-futbol') : 'fa-futbol';
         
         sportLocationsList.forEach(loc => {
+            const popupContent = createLocationPopup(loc);
             const marker = L.marker([loc.latitude, loc.longitude], {
                 icon: L.divIcon({
                     className: 'custom-marker',
@@ -863,7 +864,7 @@ function loadSportsMapLocations(sportFilter = null) {
                     iconSize: [30, 30],
                     iconAnchor: [15, 15]
                 })
-            }).addTo(sportsMap).bindPopup(loc.name);
+            }).addTo(sportsMap).bindPopup(popupContent, { maxWidth: 300 });
         });
         renderSportsInfoCards(sportLocationsList);
     });
@@ -881,11 +882,51 @@ function loadHealthMapLocations() {
         });
 }
 
+function createLocationPopup(loc) {
+    const stars = '★'.repeat(Math.round(loc.rating)) + '☆'.repeat(5 - Math.round(loc.rating));
+    const labels = currentLang === 'ar' ? {
+        rating: 'التقييم',
+        address: 'العنوان',
+        hours: 'ساعات العمل',
+        directions: 'الاتجاهات'
+    } : {
+        rating: 'Rating',
+        address: 'Address',
+        hours: 'Hours',
+        directions: 'Get Directions'
+    };
+    
+    return `
+        <div class="location-popup">
+            <h4 style="margin: 0 0 8px 0; color: #2c3e50; font-size: 16px;">${loc.name}</h4>
+            <p style="margin: 0 0 8px 0; color: #666; font-size: 13px;">${loc.description || ''}</p>
+            <div style="margin-bottom: 6px;">
+                <span style="color: #f39c12; font-size: 14px;">${stars}</span>
+                <span style="color: #666; font-size: 12px;"> (${loc.rating}/5)</span>
+            </div>
+            <p style="margin: 0 0 6px 0; font-size: 12px; color: #555;">
+                <i class="fas fa-map-marker-alt" style="color: #e74c3c; margin-right: 5px;"></i>
+                ${loc.address}
+            </p>
+            <p style="margin: 0 0 10px 0; font-size: 12px; color: #555;">
+                <i class="fas fa-clock" style="color: #3498db; margin-right: 5px;"></i>
+                ${loc.hours || 'Hours not available'}
+            </p>
+            <a href="https://www.google.com/maps/dir/?api=1&destination=${loc.latitude},${loc.longitude}" 
+               target="_blank" 
+               style="display: inline-block; background: linear-gradient(135deg, #2ecc71, #3498db); color: white; padding: 8px 16px; border-radius: 20px; text-decoration: none; font-size: 12px; font-weight: 600;">
+                <i class="fas fa-directions" style="margin-right: 5px;"></i>${labels.directions}
+            </a>
+        </div>
+    `;
+}
+
 function displayHealthLocationsOnMap(locs) {
     healthMap.eachLayer(layer => {
         if (layer instanceof L.Marker) healthMap.removeLayer(layer);
     });
     locs.forEach(loc => {
+        const popupContent = createLocationPopup(loc);
         const marker = L.marker([loc.latitude, loc.longitude], {
             icon: L.divIcon({
                 className: 'custom-marker',
@@ -893,7 +934,7 @@ function displayHealthLocationsOnMap(locs) {
                 iconSize: [30, 30],
                 iconAnchor: [15, 15]
             })
-        }).addTo(healthMap).bindPopup(loc.name);
+        }).addTo(healthMap).bindPopup(popupContent, { maxWidth: 300 });
     });
     renderHealthInfoCards(locs);
 }
