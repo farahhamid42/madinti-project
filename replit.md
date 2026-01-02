@@ -67,8 +67,17 @@ The project is fully functional with:
 - HTML5, CSS3, JavaScript
 
 ## Environment Variables
-- `MISTRAL_API_KEY` - Mistral AI API key for chatbot and food analysis
-- `SESSION_SECRET` - Flask session secret (optional, has default)
+- `MISTRAL_API_KEY` - Mistral AI API key for chatbot and food analysis (required)
+- `SESSION_SECRET` - Flask session secret (required for production)
+- `FLASK_DEBUG` - Set to "true" only for development (default: false)
+
+## Production Readiness
+The app includes security features for daily use:
+- **Rate Limiting:** API endpoints are protected (20 req/min for chat, 100 req/min for locations)
+- **Input Sanitization:** All user inputs are validated and sanitized
+- **Security Headers:** X-Content-Type-Options, X-Frame-Options, X-XSS-Protection
+- **Error Handling:** Graceful error responses with user-friendly messages
+- **Deployment:** Configured for Gunicorn with 2 workers
 
 ## Running the Application
 The application runs on port 5000. Start with:
