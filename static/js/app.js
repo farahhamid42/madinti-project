@@ -2954,6 +2954,208 @@ function resetDailyMeals() {
     }
 }
 
+// ============ Meal Alarm System ============
+let currentAlarmMeal = null;
+let alarmCheckInterval = null;
+let alarmAudio = null;
+
+const mealNames = {
+    en: { breakfast: 'Breakfast', lunch: 'Lunch', snack: 'Snack', dinner: 'Dinner' },
+    ar: { breakfast: 'الإفطار', lunch: 'الغداء', snack: 'وجبة خفيفة', dinner: 'العشاء' }
+};
+
+function getMealAlarms() {
+    const stored = localStorage.getItem('madinti_meal_alarms');
+    return stored ? JSON.parse(stored) : {
+        breakfast: { time: '08:00', enabled: false },
+        lunch: { time: '13:00', enabled: false },
+        snack: { time: '16:00', enabled: false },
+        dinner: { time: '19:00', enabled: false }
+    };
+}
+
+function saveMealAlarms(alarms) {
+    localStorage.setItem('madinti_meal_alarms', JSON.stringify(alarms));
+    updateAlarmIcons();
+}
+
+function updateAlarmIcons() {
+    const alarms = getMealAlarms();
+    ['breakfast', 'lunch', 'snack', 'dinner'].forEach(meal => {
+        const icon = document.getElementById(`alarm-icon-${meal}`);
+        const btn = icon?.parentElement;
+        if (btn) {
+            if (alarms[meal].enabled) {
+                btn.classList.add('active');
+                icon.className = 'fas fa-bell';
+            } else {
+                btn.classList.remove('active');
+                icon.className = 'fas fa-bell';
+            }
+        }
+    });
+}
+
+function openMealAlarmModal(meal) {
+    currentAlarmMeal = meal;
+    const alarms = getMealAlarms();
+    const mealAlarm = alarms[meal];
+    
+    const modal = document.getElementById('meal-alarm-modal');
+    const timeInput = document.getElementById('alarm-time-input');
+    const enabledToggle = document.getElementById('alarm-enabled-toggle');
+    const modalTitle = document.getElementById('alarm-modal-title');
+    
+    const lang = currentLang || 'en';
+    const mealName = mealNames[lang][meal] || meal;
+    modalTitle.textContent = lang === 'ar' ? `منبه ${mealName}` : `${mealName} Alarm`;
+    
+    timeInput.value = mealAlarm.time;
+    enabledToggle.checked = mealAlarm.enabled;
+    
+    modal.style.display = 'flex';
+    
+    // Request notification permission
+    if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission();
+    }
+}
+
+function closeMealAlarmModal() {
+    document.getElementById('meal-alarm-modal').style.display = 'none';
+    currentAlarmMeal = null;
+}
+
+function saveMealAlarm() {
+    if (!currentAlarmMeal) return;
+    
+    const timeInput = document.getElementById('alarm-time-input');
+    const enabledToggle = document.getElementById('alarm-enabled-toggle');
+    
+    const alarms = getMealAlarms();
+    alarms[currentAlarmMeal] = {
+        time: timeInput.value,
+        enabled: enabledToggle.checked
+    };
+    
+    saveMealAlarms(alarms);
+    closeMealAlarmModal();
+    
+    const lang = currentLang || 'en';
+    const mealName = mealNames[lang][currentAlarmMeal];
+    if (enabledToggle.checked) {
+        showToast(lang === 'ar' ? `تم ضبط منبه ${mealName} على ${timeInput.value}` : `${mealName} alarm set for ${timeInput.value}`, 'success');
+    } else {
+        showToast(lang === 'ar' ? `تم إيقاف منبه ${mealName}` : `${mealName} alarm disabled`, 'info');
+    }
+}
+
+function checkMealAlarms() {
+    const alarms = getMealAlarms();
+    const now = new Date();
+    const currentTime = now.toTimeString().slice(0, 5); // HH:MM format
+    
+    for (const [meal, alarm] of Object.entries(alarms)) {
+        if (alarm.enabled && alarm.time === currentTime) {
+            // Check if we already triggered this alarm today
+            const lastTrigger = localStorage.getItem(`alarm_triggered_${meal}`);
+            const today = now.toDateString();
+            
+            if (lastTrigger !== today) {
+                triggerMealAlarm(meal);
+                localStorage.setItem(`alarm_triggered_${meal}`, today);
+            }
+        }
+    }
+}
+
+function triggerMealAlarm(meal) {
+    const lang = currentLang || 'en';
+    const mealName = mealNames[lang][meal];
+    
+    // Show in-app notification
+    const notification = document.getElementById('alarm-notification');
+    const title = document.getElementById('alarm-notification-title');
+    const msg = document.getElementById('alarm-notification-msg');
+    
+    title.textContent = lang === 'ar' ? `حان وقت ${mealName}!` : `Time for ${mealName}!`;
+    msg.textContent = lang === 'ar' ? 'لا تنسَ تناول وجبة صحية!' : "Don't forget to eat healthy!";
+    
+    notification.style.display = 'flex';
+    
+    // Play alarm sound
+    playAlarmSound();
+    
+    // Show browser notification if permitted
+    if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification(`Madinti - ${mealName}`, {
+            body: lang === 'ar' ? 'حان وقت الوجبة!' : 'Time for your meal!',
+            icon: '/favicon.ico',
+            tag: `meal-alarm-${meal}`
+        });
+    }
+}
+
+function playAlarmSound() {
+    // Create a simple beep sound using Web Audio API
+    try {
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+        
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+        
+        oscillator.frequency.value = 800;
+        oscillator.type = 'sine';
+        gainNode.gain.value = 0.3;
+        
+        oscillator.start();
+        
+        // Beep pattern: on-off-on-off-on
+        setTimeout(() => { gainNode.gain.value = 0; }, 200);
+        setTimeout(() => { gainNode.gain.value = 0.3; }, 400);
+        setTimeout(() => { gainNode.gain.value = 0; }, 600);
+        setTimeout(() => { gainNode.gain.value = 0.3; }, 800);
+        setTimeout(() => { 
+            oscillator.stop();
+            audioContext.close();
+        }, 1000);
+    } catch (e) {
+        console.log('Audio not supported');
+    }
+}
+
+function dismissAlarmNotification() {
+    document.getElementById('alarm-notification').style.display = 'none';
+}
+
+function initMealAlarms() {
+    updateAlarmIcons();
+    
+    // Clear old alarm triggers at midnight
+    const lastReset = localStorage.getItem('alarm_reset_date');
+    const today = new Date().toDateString();
+    if (lastReset !== today) {
+        ['breakfast', 'lunch', 'snack', 'dinner'].forEach(meal => {
+            localStorage.removeItem(`alarm_triggered_${meal}`);
+        });
+        localStorage.setItem('alarm_reset_date', today);
+    }
+    
+    // Check alarms every 30 seconds
+    if (alarmCheckInterval) clearInterval(alarmCheckInterval);
+    alarmCheckInterval = setInterval(checkMealAlarms, 30000);
+    
+    // Also check immediately
+    checkMealAlarms();
+}
+
+// Initialize alarms when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(initMealAlarms, 1000);
+});
+
 function setupMealTypeSelector() {
     const buttons = document.querySelectorAll('.meal-type-btn');
     buttons.forEach(btn => {

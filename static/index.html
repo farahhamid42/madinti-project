@@ -586,6 +586,9 @@
                             <span class="meal-calories" id="meal-breakfast-cal">0 kcal</span>
                         </div>
                         <div class="meal-items" id="meal-breakfast-items"></div>
+                        <button class="meal-alarm-btn" onclick="openMealAlarmModal('breakfast')" title="Set Alarm">
+                            <i class="fas fa-bell" id="alarm-icon-breakfast"></i>
+                        </button>
                     </div>
                     <div class="meal-card" data-meal="lunch">
                         <div class="meal-icon"><i class="fas fa-cloud-sun"></i></div>
@@ -594,6 +597,9 @@
                             <span class="meal-calories" id="meal-lunch-cal">0 kcal</span>
                         </div>
                         <div class="meal-items" id="meal-lunch-items"></div>
+                        <button class="meal-alarm-btn" onclick="openMealAlarmModal('lunch')" title="Set Alarm">
+                            <i class="fas fa-bell" id="alarm-icon-lunch"></i>
+                        </button>
                     </div>
                     <div class="meal-card" data-meal="snack">
                         <div class="meal-icon"><i class="fas fa-cookie"></i></div>
@@ -602,6 +608,9 @@
                             <span class="meal-calories" id="meal-snack-cal">0 kcal</span>
                         </div>
                         <div class="meal-items" id="meal-snack-items"></div>
+                        <button class="meal-alarm-btn" onclick="openMealAlarmModal('snack')" title="Set Alarm">
+                            <i class="fas fa-bell" id="alarm-icon-snack"></i>
+                        </button>
                     </div>
                     <div class="meal-card" data-meal="dinner">
                         <div class="meal-icon"><i class="fas fa-moon"></i></div>
@@ -610,6 +619,51 @@
                             <span class="meal-calories" id="meal-dinner-cal">0 kcal</span>
                         </div>
                         <div class="meal-items" id="meal-dinner-items"></div>
+                        <button class="meal-alarm-btn" onclick="openMealAlarmModal('dinner')" title="Set Alarm">
+                            <i class="fas fa-bell" id="alarm-icon-dinner"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Meal Alarm Modal -->
+                <div class="meal-alarm-modal" id="meal-alarm-modal" style="display: none;">
+                    <div class="meal-alarm-content">
+                        <div class="meal-alarm-header">
+                            <h3><i class="fas fa-bell"></i> <span id="alarm-modal-title">Set Meal Alarm</span></h3>
+                            <button class="close-alarm-modal" onclick="closeMealAlarmModal()">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        <div class="meal-alarm-body">
+                            <div class="alarm-time-picker">
+                                <label id="alarm-time-label">Alarm Time</label>
+                                <input type="time" id="alarm-time-input" class="alarm-time-input">
+                            </div>
+                            <div class="alarm-toggle">
+                                <label id="alarm-enabled-label">Enable Alarm</label>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="alarm-enabled-toggle">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="meal-alarm-footer">
+                            <button class="save-alarm-btn" onclick="saveMealAlarm()">
+                                <i class="fas fa-check"></i> <span id="save-alarm-text">Save Alarm</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Alarm Notification -->
+                <div class="alarm-notification" id="alarm-notification" style="display: none;">
+                    <div class="alarm-notification-content">
+                        <i class="fas fa-bell alarm-ringing"></i>
+                        <h3 id="alarm-notification-title">Time for Breakfast!</h3>
+                        <p id="alarm-notification-msg">Don't forget to eat healthy!</p>
+                        <button class="dismiss-alarm-btn" onclick="dismissAlarmNotification()">
+                            <i class="fas fa-check"></i> <span id="dismiss-alarm-text">Dismiss</span>
+                        </button>
                     </div>
                 </div>
                 
