@@ -68,15 +68,41 @@ Always be friendly, encouraging, and supportive of users' health goals. When rec
 
 FALLBACK_MODELS = ["mistral-small-latest", "mistral-tiny", "open-mistral-7b"]
 
+def calculate_bmi(weight, height):
+    """Calculate BMI from weight (kg) and height (cm)."""
+    try:
+        weight_kg = float(weight)
+        height_m = float(height) / 100
+        if height_m > 0 and weight_kg > 0:
+            bmi = weight_kg / (height_m ** 2)
+            return round(bmi, 1)
+    except (ValueError, TypeError):
+        pass
+    return None
+
+def get_bmi_category(bmi):
+    """Get BMI category based on value."""
+    if bmi is None:
+        return None
+    if bmi < 18.5:
+        return "Underweight"
+    elif bmi < 25:
+        return "Normal weight"
+    elif bmi < 30:
+        return "Overweight"
+    else:
+        return "Obese"
+
 def get_user_profile_context(user_profile):
-    """Build personalized context from user profile data."""
+    """Build personalized context from user profile data including BMI."""
     if not user_profile:
         return ""
     
     age = user_profile.get('age', '')
     weight = user_profile.get('weight', '')
-    sex = user_profile.get('sex', '')
-    allergies = user_profile.get('allergies', '')
+    height = user_profile.get('height', '')
+    sex = user_profile.get('sex', '') or user_profile.get('gender', '')
+    allergies = user_profile.get('allergies', '') or user_profile.get('healthConditions', '')
     
     if not any([age, weight, sex]):
         return ""
@@ -86,12 +112,29 @@ def get_user_profile_context(user_profile):
         context += f"- Age: {age} years old\n"
     if weight:
         context += f"- Weight: {weight} kg\n"
+    if height:
+        context += f"- Height: {height} cm\n"
     if sex:
         context += f"- Sex: {sex}\n"
     if allergies:
         context += f"- Health conditions/Allergies: {allergies}\n"
     
-    context += "\nUse this profile information to give personalized health advice, recommend appropriate activities based on age and weight, and avoid suggesting foods or activities that conflict with their health conditions.\n"
+    bmi = calculate_bmi(weight, height)
+    if bmi:
+        category = get_bmi_category(bmi)
+        context += f"\n- BMI: {bmi} ({category})\n"
+        context += f"  * BMI Categories: Underweight (<18.5), Normal (18.5-24.9), Overweight (25-29.9), Obese (30+)\n"
+        
+        if category == "Underweight":
+            context += f"  * User is underweight - suggest nutritious high-calorie foods and strength training\n"
+        elif category == "Normal weight":
+            context += f"  * User has a healthy weight - encourage maintaining current habits\n"
+        elif category == "Overweight":
+            context += f"  * User is overweight - suggest cardio exercises and balanced diet\n"
+        else:
+            context += f"  * User is obese - recommend consulting healthcare provider and gradual lifestyle changes\n"
+    
+    context += "\nUse this profile information to give personalized health advice. If the user asks about their BMI, provide their exact BMI value and category with specific recommendations.\n"
     
     return context
 
