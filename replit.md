@@ -77,6 +77,12 @@ python app.py
 ```
 
 ## Recent Changes
+- January 2025: Updated ALL GPS coordinates to exact Google Maps locations (6+ decimal precision)
+- January 2025: Removed 2 fake locations (The Golden Waterfall Pool, Amman Waves Corniche) that don't exist on Google Maps
+- January 2025: Added Fakhr El-Din Restaurant with precise GPS coordinates (31.952206, 35.92038)
+- January 2025: Updated Beit Sitti to exact location (31.956652, 35.94576)
+- January 2025: Fixed duplicate coordinates - each location now has unique, verified GPS pins
+- January 2025: Updated all major venues: Fitness First, Gold's Gym, Hive Fit Nation, CrossFit Crescent, Orthodox Club, Al-Faisaly Sports Club, King Hussein Park, Wasfi Al Tal Forest, King of Bahrain Forest, Rainbow Street, etc.
 - December 2024: Added step counter page with circular progress, calories/distance/time tracking
 - December 2024: Added intro/welcome screen with app features preview and language selection
 - December 2024: Added food calorie scanner using AI vision analysis (Gemini)
@@ -90,6 +96,13 @@ python app.py
 - December 2024: Created `madinti_config.py` for centralized configuration management
 - December 2024: Updated chatbot and app to use config file for API key management
 - December 2024: Initial project setup with full MVP implementation
+
+## GPS Accuracy Policy
+All location pins use exact GPS coordinates verified against Google Maps:
+- Coordinates have 5-6 decimal precision (accurate to within meters)
+- Pin locations match actual building entrances/facilities
+- Each location has unique coordinates (no duplicates)
+- All locations verified to exist on Google Maps with correct names
 
 ## Theme Features
 Users can customize the app appearance with 4 built-in themes:
