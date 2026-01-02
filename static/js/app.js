@@ -384,7 +384,7 @@ async function generateAIAdvice() {
         const response = await fetch('/api/chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ message: prompt, userProfile: getUserProfile() })
+            body: JSON.stringify({ message: prompt, userProfile: getUserProfile(), lang: currentLang })
         });
         const data = await response.json();
         
@@ -1384,7 +1384,7 @@ function sendPanelMessage() {
     fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: message, history: [], userProfile: getUserProfile() })
+        body: JSON.stringify({ message: message, history: [], userProfile: getUserProfile(), lang: currentLang })
     })
     .then(res => res.json())
     .then(data => {
@@ -1420,7 +1420,7 @@ async function loadAIAdvice() {
         const response = await fetch('/api/chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ message: prompt, history: [], userProfile: getUserProfile() })
+            body: JSON.stringify({ message: prompt, history: [], userProfile: getUserProfile(), lang: currentLang })
         });
         const data = await response.json();
         if (data.success) {
@@ -1571,7 +1571,7 @@ async function sendMessage() {
         const response = await fetch('/api/chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ message: message, history: conversationHistory, userProfile: getUserProfile() })
+            body: JSON.stringify({ message: message, history: conversationHistory, userProfile: getUserProfile(), lang: currentLang })
         });
         const data = await response.json();
         if (data.success) {
@@ -1597,7 +1597,7 @@ function sendHomeMessage() {
     fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: message, history: [], userProfile: getUserProfile() })
+        body: JSON.stringify({ message: message, history: [], userProfile: getUserProfile(), lang: currentLang })
     })
     .then(res => res.json())
     .then(data => {
@@ -2586,7 +2586,7 @@ async function loadPersonalizedHealthAdvice() {
         const response = await fetch('/api/chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ message: prompt, history: [], userProfile: getUserProfile() })
+            body: JSON.stringify({ message: prompt, history: [], userProfile: getUserProfile(), lang: currentLang })
         });
         
         const data = await response.json();

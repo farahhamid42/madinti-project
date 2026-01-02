@@ -96,16 +96,21 @@ def get_user_profile_context(user_profile):
     
     return context
 
-def chat_with_gemini(user_message, conversation_history=None, user_profile=None):
+def chat_with_gemini(user_message, conversation_history=None, user_profile=None, lang='en'):
     """Send a message to Gemini and get a response with fallback models."""
     client = get_client()
     if client is None:
+        if lang == 'ar':
+            return "مساعد الذكاء الاصطناعي غير مُعد بعد. يرجى إضافة مفتاح API لتفعيل ميزة الدردشة."
         return "The AI assistant is not configured yet. Please add your Gemini API key to enable the chatbot feature."
     
     if conversation_history is None:
         conversation_history = []
     
     system_context = get_chatbot_context() + get_user_profile_context(user_profile)
+    
+    if lang == 'ar':
+        system_context += "\n\nIMPORTANT LANGUAGE INSTRUCTION: The user has selected Arabic language. You MUST respond entirely in Arabic (العربية). All your responses, recommendations, and advice should be written in Arabic. Use proper Arabic grammar and be culturally appropriate for Arabic-speaking users in Jordan."
     
     contents = []
     
