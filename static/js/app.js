@@ -590,8 +590,44 @@ function updateMapMarkers(locs) {
     markers.forEach(marker => map.removeLayer(marker));
     markers = [];
     
+    // Sport-specific icons and colors for detailed markers
+    const sportIcons = {
+        football: 'fa-futbol',
+        basketball: 'fa-basketball-ball',
+        swimming: 'fa-swimmer',
+        tennis: 'fa-table-tennis',
+        gym: 'fa-dumbbell',
+        running: 'fa-running',
+        martial: 'fa-hand-fist'
+    };
+    const sportColors = {
+        football: '#27ae60',
+        basketball: '#e67e22',
+        swimming: '#3498db',
+        tennis: '#9b59b6',
+        gym: '#e74c3c',
+        running: '#1abc9c',
+        martial: '#34495e'
+    };
+    
+    // Detect sport type for sports categories
+    function getIconForLocation(loc) {
+        if (loc.category === 'gym' || loc.category === 'sports_facility' || loc.category === 'walking_path') {
+            const searchText = (loc.name + ' ' + (loc.description || '')).toLowerCase();
+            for (const [sport, keywords] of Object.entries(sportKeywords)) {
+                if (keywords.some(kw => searchText.includes(kw.toLowerCase()))) {
+                    return { icon: sportIcons[sport], color: sportColors[sport] };
+                }
+            }
+            if (loc.category === 'gym') return { icon: 'fa-dumbbell', color: '#e74c3c' };
+            if (loc.category === 'walking_path') return { icon: 'fa-running', color: '#1abc9c' };
+            return { icon: 'fa-futbol', color: '#27ae60' };
+        }
+        return { icon: categoryIcons[loc.category], color: categoryColors[loc.category] || '#2ecc71' };
+    }
+    
     locs.forEach(loc => {
-        const color = categoryColors[loc.category] || '#2ecc71';
+        const { icon: iconClass, color } = getIconForLocation(loc);
         const shortName = loc.name.length > 25 ? loc.name.substring(0, 23) + '...' : loc.name;
         
         const icon = L.divIcon({
@@ -599,7 +635,7 @@ function updateMapMarkers(locs) {
             html: `
                 <div class="gmap-pin-container" title="${loc.name}">
                     <div class="gmap-pin" style="background-color: ${color};">
-                        <i class="fas ${categoryIcons[loc.category]}"></i>
+                        <i class="fas ${iconClass}"></i>
                     </div>
                     <div class="gmap-pin-tail" style="border-top-color: ${color};"></div>
                     <div class="gmap-label">${shortName}</div>
@@ -614,7 +650,7 @@ function updateMapMarkers(locs) {
             .bindPopup(`
                 <div class="gmap-popup">
                     <h4>${loc.name}</h4>
-                    <div class="popup-category"><i class="fas ${categoryIcons[loc.category]}"></i> ${categoryNames[loc.category]}</div>
+                    <div class="popup-category"><i class="fas ${iconClass}"></i> ${categoryNames[loc.category]}</div>
                     <div class="popup-rating">${getStarRating(loc.rating)} ${loc.rating}/5</div>
                     <div class="popup-address"><i class="fas fa-map-marker-alt"></i> ${loc.address}</div>
                 </div>
@@ -923,20 +959,46 @@ function loadSportsMapLocations(sportFilter = null) {
             martial: 'fa-hand-fist'
         };
         
-        const iconClass = sportFilter ? (sportIcons[sportFilter] || 'fa-futbol') : 'fa-futbol';
+        const sportColors = {
+            football: '#27ae60',
+            basketball: '#e67e22',
+            swimming: '#3498db',
+            tennis: '#9b59b6',
+            gym: '#e74c3c',
+            running: '#1abc9c',
+            martial: '#34495e'
+        };
+        
+        // Detect sport type for each location based on name/description
+        function detectSportType(loc) {
+            const searchText = (loc.name + ' ' + (loc.description || '')).toLowerCase();
+            for (const [sport, keywords] of Object.entries(sportKeywords)) {
+                if (keywords.some(kw => searchText.includes(kw.toLowerCase()))) {
+                    return sport;
+                }
+            }
+            // Default based on category
+            if (loc.category === 'gym') return 'gym';
+            if (loc.category === 'walking_path') return 'running';
+            return 'football';
+        }
         
         sportLocationsList.forEach(loc => {
             const popupContent = createLocationPopup(loc);
             const shortName = loc.name.length > 25 ? loc.name.substring(0, 23) + '...' : loc.name;
+            const detectedSport = detectSportType(loc);
+            const iconClass = sportIcons[detectedSport] || 'fa-futbol';
+            const pinColor = sportColors[detectedSport] || '#2ecc71';
+            
             const marker = L.marker([loc.latitude, loc.longitude], {
                 icon: L.divIcon({
                     className: 'gmap-marker',
                     html: `
                         <div class="gmap-pin-container" title="${loc.name}">
-                            <div class="gmap-pin" style="background-color: #2ecc71;">
+                            <div class="gmap-pin" style="background-color: ${pinColor};">
                                 <i class="fas ${iconClass}"></i>
                             </div>
-                            <div class="gmap-pin-tail" style="border-top-color: #2ecc71;"></div>
+                            <div class="gmap-pin-tail" style="border-top-color: ${pinColor};"></div>
                             <div class="gmap-label">${shortName}</div>
                         </div>
                     `,
