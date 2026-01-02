@@ -3427,3 +3427,117 @@ body.rtl .intro-card p {
     background: #f8d7da;
     color: #721c24;
 }
+
+/* Google Maps Style Markers */
+.gmap-marker {
+    background: transparent !important;
+    border: none !important;
+}
+
+.gmap-pin-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+}
+
+.gmap-pin {
+    width: 36px;
+    height: 36px;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+    border: 3px solid white;
+}
+
+.gmap-pin i {
+    transform: rotate(45deg);
+    color: white;
+    font-size: 14px;
+}
+
+.gmap-pin-tail {
+    width: 0;
+    height: 0;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 8px solid;
+    margin-top: -2px;
+}
+
+.gmap-label {
+    background: white;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #333;
+    white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    margin-top: 4px;
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Google Maps Style Popup */
+.gmap-popup {
+    padding: 5px 0;
+}
+
+.gmap-popup h4 {
+    margin: 0 0 8px 0;
+    color: #1a73e8;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.gmap-popup .popup-category {
+    color: #5f6368;
+    font-size: 13px;
+    margin-bottom: 6px;
+}
+
+.gmap-popup .popup-category i {
+    margin-right: 5px;
+    color: #2ecc71;
+}
+
+.gmap-popup .popup-rating {
+    color: #f39c12;
+    font-size: 13px;
+    margin-bottom: 6px;
+}
+
+.gmap-popup .popup-rating i {
+    font-size: 12px;
+}
+
+.gmap-popup .popup-address {
+    color: #5f6368;
+    font-size: 12px;
+}
+
+.gmap-popup .popup-address i {
+    color: #ea4335;
+    margin-right: 5px;
+}
+
+/* Leaflet popup styling to match Google Maps */
+.leaflet-popup-content-wrapper {
+    border-radius: 12px !important;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15) !important;
+    padding: 0 !important;
+}
+
+.leaflet-popup-content {
+    margin: 12px 16px !important;
+    min-width: 200px;
+}
+
+.leaflet-popup-tip {
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1) !important;
+}

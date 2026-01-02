@@ -554,22 +554,33 @@ function updateMapMarkers(locs) {
     
     locs.forEach(loc => {
         const color = categoryColors[loc.category] || '#2ecc71';
+        const shortName = loc.name.length > 20 ? loc.name.substring(0, 18) + '...' : loc.name;
         
         const icon = L.divIcon({
-            className: 'custom-marker',
-            html: `<div style="background-color: ${color}; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; box-shadow: 0 2px 5px rgba(0,0,0,0.3);"><i class="fas ${categoryIcons[loc.category]}"></i></div>`,
-            iconSize: [30, 30],
-            iconAnchor: [15, 15]
+            className: 'gmap-marker',
+            html: `
+                <div class="gmap-pin-container">
+                    <div class="gmap-pin" style="background-color: ${color};">
+                        <i class="fas ${categoryIcons[loc.category]}"></i>
+                    </div>
+                    <div class="gmap-pin-tail" style="border-top-color: ${color};"></div>
+                    <div class="gmap-label">${shortName}</div>
+                </div>
+            `,
+            iconSize: [120, 60],
+            iconAnchor: [60, 45]
         });
         
         const marker = L.marker([loc.latitude, loc.longitude], { icon })
             .addTo(map)
             .bindPopup(`
-                <b>${loc.name}</b><br>
-                ${categoryNames[loc.category]}<br>
-                Rating: ${loc.rating}/5<br>
-                <small>${loc.address}</small>
-            `);
+                <div class="gmap-popup">
+                    <h4>${loc.name}</h4>
+                    <div class="popup-category"><i class="fas ${categoryIcons[loc.category]}"></i> ${categoryNames[loc.category]}</div>
+                    <div class="popup-rating">${getStarRating(loc.rating)} ${loc.rating}/5</div>
+                    <div class="popup-address"><i class="fas fa-map-marker-alt"></i> ${loc.address}</div>
+                </div>
+            `, { maxWidth: 280 });
         
         marker.on('click', () => showLocationDetails(loc));
         markers.push(marker);
@@ -876,12 +887,21 @@ function loadSportsMapLocations(sportFilter = null) {
         
         sportLocationsList.forEach(loc => {
             const popupContent = createLocationPopup(loc);
+            const shortName = loc.name.length > 18 ? loc.name.substring(0, 16) + '...' : loc.name;
             const marker = L.marker([loc.latitude, loc.longitude], {
                 icon: L.divIcon({
-                    className: 'custom-marker',
-                    html: `<div style="background-color: #2ecc71; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white;"><i class="fas ${iconClass}"></i></div>`,
-                    iconSize: [30, 30],
-                    iconAnchor: [15, 15]
+                    className: 'gmap-marker',
+                    html: `
+                        <div class="gmap-pin-container">
+                            <div class="gmap-pin" style="background-color: #2ecc71;">
+                                <i class="fas ${iconClass}"></i>
+                            </div>
+                            <div class="gmap-pin-tail" style="border-top-color: #2ecc71;"></div>
+                            <div class="gmap-label">${shortName}</div>
+                        </div>
+                    `,
+                    iconSize: [120, 60],
+                    iconAnchor: [60, 45]
                 })
             }).addTo(sportsMap).bindPopup(popupContent, { maxWidth: 300 });
         });
@@ -946,12 +966,21 @@ function displayHealthLocationsOnMap(locs) {
     });
     locs.forEach(loc => {
         const popupContent = createLocationPopup(loc);
+        const shortName = loc.name.length > 18 ? loc.name.substring(0, 16) + '...' : loc.name;
         const marker = L.marker([loc.latitude, loc.longitude], {
             icon: L.divIcon({
-                className: 'custom-marker',
-                html: `<div style="background-color: #f39c12; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white;"><i class="fas fa-utensils"></i></div>`,
-                iconSize: [30, 30],
-                iconAnchor: [15, 15]
+                className: 'gmap-marker',
+                html: `
+                    <div class="gmap-pin-container">
+                        <div class="gmap-pin" style="background-color: #f39c12;">
+                            <i class="fas fa-utensils"></i>
+                        </div>
+                        <div class="gmap-pin-tail" style="border-top-color: #f39c12;"></div>
+                        <div class="gmap-label">${shortName}</div>
+                    </div>
+                `,
+                iconSize: [120, 60],
+                iconAnchor: [60, 45]
             })
         }).addTo(healthMap).bindPopup(popupContent, { maxWidth: 300 });
     });
