@@ -625,6 +625,38 @@
                     </div>
                 </div>
                 
+                <!-- Sync Code Setup -->
+                <div class="sync-code-section" id="sync-code-section">
+                    <div class="sync-code-info" onclick="openSyncCodeModal()">
+                        <i class="fas fa-sync-alt"></i>
+                        <span id="sync-code-display">Set Sync Code</span>
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                </div>
+                
+                <!-- Sync Code Modal -->
+                <div class="sync-code-modal" id="sync-code-modal" style="display: none;">
+                    <div class="sync-code-content">
+                        <div class="sync-code-header">
+                            <h3><i class="fas fa-sync-alt"></i> <span id="sync-modal-title">Sync Alarms</span></h3>
+                            <button class="close-sync-modal" onclick="closeSyncCodeModal()">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        <div class="sync-code-body">
+                            <p id="sync-code-description">Enter a sync code to sync your meal alarms across all your devices. Use the same code on all devices.</p>
+                            <div class="sync-code-input-wrapper">
+                                <input type="text" id="sync-code-input" class="sync-code-input" placeholder="Enter sync code (4+ characters)" maxlength="20">
+                            </div>
+                        </div>
+                        <div class="sync-code-footer">
+                            <button class="save-sync-code-btn" onclick="saveSyncCode()">
+                                <i class="fas fa-check"></i> <span id="save-sync-text">Save & Sync</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
                 <!-- Meal Alarm Modal -->
                 <div class="meal-alarm-modal" id="meal-alarm-modal" style="display: none;">
                     <div class="meal-alarm-content">

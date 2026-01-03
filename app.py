@@ -4,7 +4,7 @@ from functools import wraps
 from collections import defaultdict
 import time
 import re
-from database import init_db, get_all_locations, get_locations_by_category, search_locations, get_location_by_id, get_all_countries
+from database import init_db, get_all_locations, get_locations_by_category, search_locations, get_location_by_id, get_all_countries, get_meal_alarms, save_meal_alarm, mark_alarm_triggered
 from chatbot import chat_with_gemini, get_quick_recommendations
 from madinti_config import config
 
@@ -241,6 +241,89 @@ def api_analyze_food():
         })
     except Exception as e:
         return handle_error("Food analysis service temporarily unavailable", 500)
+
+# ============ Meal Alarm API Endpoints ============
+
+@app.route('/api/meal-alarms', methods=['GET'])
+@rate_limit(max_requests=60, window=60)
+def api_get_meal_alarms():
+    """Get meal alarms for a sync code."""
+    try:
+        sync_code = request.args.get('sync_code', '').strip()
+        
+        if not sync_code or len(sync_code) < 4 or len(sync_code) > 20:
+            return handle_error("Invalid sync code", 400)
+        
+        sync_code = sanitize_input(sync_code, 20)
+        alarms = get_meal_alarms(sync_code)
+        
+        return jsonify({
+            "success": True,
+            "alarms": alarms
+        })
+    except Exception as e:
+        return handle_error("Failed to get alarms", 500)
+
+@app.route('/api/meal-alarms', methods=['POST'])
+@rate_limit(max_requests=30, window=60)
+def api_save_meal_alarm():
+    """Save or update a meal alarm."""
+    try:
+        data = request.get_json()
+        
+        if not data:
+            return handle_error("Request data required", 400)
+        
+        sync_code = sanitize_input(data.get('sync_code', ''), 20)
+        meal_type = sanitize_input(data.get('meal_type', ''), 20)
+        alarm_time = sanitize_input(data.get('time', ''), 10)
+        enabled = bool(data.get('enabled', False))
+        
+        if not sync_code or len(sync_code) < 4:
+            return handle_error("Sync code must be at least 4 characters", 400)
+        
+        if meal_type not in ['breakfast', 'lunch', 'snack', 'dinner']:
+            return handle_error("Invalid meal type", 400)
+        
+        # Validate time format (HH:MM)
+        import re
+        if not re.match(r'^([01]?[0-9]|2[0-3]):[0-5][0-9]$', alarm_time):
+            return handle_error("Invalid time format", 400)
+        
+        save_meal_alarm(sync_code, meal_type, alarm_time, enabled)
+        
+        return jsonify({
+            "success": True,
+            "message": "Alarm saved"
+        })
+    except Exception as e:
+        return handle_error("Failed to save alarm", 500)
+
+@app.route('/api/meal-alarms/trigger', methods=['POST'])
+@rate_limit(max_requests=30, window=60)
+def api_trigger_alarm():
+    """Mark an alarm as triggered for today."""
+    try:
+        data = request.get_json()
+        
+        if not data:
+            return handle_error("Request data required", 400)
+        
+        sync_code = sanitize_input(data.get('sync_code', ''), 20)
+        meal_type = sanitize_input(data.get('meal_type', ''), 20)
+        date_str = sanitize_input(data.get('date', ''), 20)
+        
+        if not sync_code or not meal_type or not date_str:
+            return handle_error("Missing required fields", 400)
+        
+        mark_alarm_triggered(sync_code, meal_type, date_str)
+        
+        return jsonify({
+            "success": True,
+            "message": "Alarm trigger recorded"
+        })
+    except Exception as e:
+        return handle_error("Failed to record trigger", 500)
 
 @app.after_request
 def add_header(response):

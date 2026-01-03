@@ -51,6 +51,9 @@ The project is fully functional with:
 - `GET /api/countries` - Get available countries
 - `GET /api/recommendations` - Get top recommendations
 - `POST /api/chat` - Chat with AI assistant
+- `GET /api/meal-alarms?sync_code=CODE` - Get meal alarms for cross-device sync
+- `POST /api/meal-alarms` - Save meal alarm (body: sync_code, meal_type, time, enabled)
+- `POST /api/meal-alarms/trigger` - Mark alarm as triggered (body: sync_code, meal_type, date)
 
 ## Categories
 - Gyms & Fitness (gym)
@@ -86,6 +89,8 @@ python app.py
 ```
 
 ## Recent Changes
+- January 2026: Added cross-device meal alarm sync using sync codes - alarms now work across all devices with the same code
+- January 2026: Added meal alarm feature with individual alarms for breakfast/lunch/snack/dinner
 - January 2026: Added meal calorie tracker - scan foods and assign to breakfast/lunch/snack/dinner with daily totals
 - January 2026: Added meal type selector, daily calorie summary with progress bar, and meal cards showing items per meal
 - January 2026: Meal data persists in localStorage and resets daily

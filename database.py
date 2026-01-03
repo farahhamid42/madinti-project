@@ -1,6 +1,7 @@
 import sqlite3
 import json
 import os
+from datetime import datetime
 
 DATABASE_PATH = 'madinti.db'
 
@@ -14,6 +15,20 @@ def init_db():
     """Initialize the database with tables and sample data."""
     conn = get_db_connection()
     cursor = conn.cursor()
+    
+    # Create meal alarms table for cross-device sync
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS meal_alarms (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            sync_code TEXT NOT NULL,
+            meal_type TEXT NOT NULL,
+            alarm_time TEXT NOT NULL,
+            enabled INTEGER DEFAULT 0,
+            last_triggered_date TEXT,
+            updated_at TEXT,
+            UNIQUE(sync_code, meal_type)
+        )
+    ''')
     
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS locations (
@@ -2918,6 +2933,72 @@ def get_locations_summary():
             "hours": loc["hours"]
         })
     return summary
+
+# ============ Meal Alarm Functions ============
+
+def get_meal_alarms(sync_code):
+    """Get all meal alarms for a sync code."""
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute('SELECT * FROM meal_alarms WHERE sync_code = ?', (sync_code,))
+    alarms = cursor.fetchall()
+    conn.close()
+    
+    result = {}
+    for alarm in alarms:
+        result[alarm['meal_type']] = {
+            'time': alarm['alarm_time'],
+            'enabled': bool(alarm['enabled']),
+            'last_triggered_date': alarm['last_triggered_date']
+        }
+    
+    # Fill in defaults for missing meals
+    default_times = {'breakfast': '08:00', 'lunch': '13:00', 'snack': '16:00', 'dinner': '19:00'}
+    for meal in default_times:
+        if meal not in result:
+            result[meal] = {'time': default_times[meal], 'enabled': False, 'last_triggered_date': None}
+    
+    return result
+
+def save_meal_alarm(sync_code, meal_type, alarm_time, enabled):
+    """Save or update a meal alarm."""
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    now = datetime.now().isoformat()
+    
+    cursor.execute('''
+        INSERT INTO meal_alarms (sync_code, meal_type, alarm_time, enabled, updated_at)
+        VALUES (?, ?, ?, ?, ?)
+        ON CONFLICT(sync_code, meal_type) 
+        DO UPDATE SET alarm_time = ?, enabled = ?, updated_at = ?
+    ''', (sync_code, meal_type, alarm_time, 1 if enabled else 0, now, alarm_time, 1 if enabled else 0, now))
+    
+    conn.commit()
+    conn.close()
+    return True
+
+def mark_alarm_triggered(sync_code, meal_type, date_str):
+    """Mark an alarm as triggered for a specific date."""
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    
+    cursor.execute('''
+        UPDATE meal_alarms SET last_triggered_date = ? 
+        WHERE sync_code = ? AND meal_type = ?
+    ''', (date_str, sync_code, meal_type))
+    
+    conn.commit()
+    conn.close()
+    return True
+
+def sync_code_exists(sync_code):
+    """Check if a sync code has any alarms."""
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute('SELECT COUNT(*) FROM meal_alarms WHERE sync_code = ?', (sync_code,))
+    count = cursor.fetchone()[0]
+    conn.close()
+    return count > 0
 
 if __name__ == '__main__':
     init_db()

@@ -2954,17 +2954,153 @@ function resetDailyMeals() {
     }
 }
 
-// ============ Meal Alarm System ============
+// ============ Meal Alarm System with Cross-Device Sync ============
 let currentAlarmMeal = null;
 let alarmCheckInterval = null;
 let alarmAudio = null;
+let cachedAlarms = null;
 
 const mealNames = {
     en: { breakfast: 'Breakfast', lunch: 'Lunch', snack: 'Snack', dinner: 'Dinner' },
     ar: { breakfast: 'الإفطار', lunch: 'الغداء', snack: 'وجبة خفيفة', dinner: 'العشاء' }
 };
 
+function getSyncCode() {
+    return localStorage.getItem('madinti_sync_code') || '';
+}
+
+function setSyncCode(code) {
+    localStorage.setItem('madinti_sync_code', code);
+    updateSyncCodeDisplay();
+}
+
+function updateSyncCodeDisplay() {
+    const syncCode = getSyncCode();
+    const display = document.getElementById('sync-code-display');
+    const info = document.querySelector('.sync-code-info');
+    const lang = currentLang || 'en';
+    
+    if (display) {
+        if (syncCode) {
+            display.textContent = lang === 'ar' ? `متزامن: ${syncCode}` : `Synced: ${syncCode}`;
+            info?.classList.add('synced');
+        } else {
+            display.textContent = lang === 'ar' ? 'تعيين رمز المزامنة' : 'Set Sync Code';
+            info?.classList.remove('synced');
+        }
+    }
+}
+
+function openSyncCodeModal() {
+    const modal = document.getElementById('sync-code-modal');
+    const input = document.getElementById('sync-code-input');
+    const lang = currentLang || 'en';
+    
+    // Update text based on language
+    const title = document.getElementById('sync-modal-title');
+    const desc = document.getElementById('sync-code-description');
+    const saveText = document.getElementById('save-sync-text');
+    
+    if (lang === 'ar') {
+        title.textContent = 'مزامنة المنبهات';
+        desc.textContent = 'أدخل رمز مزامنة لمزامنة منبهات الوجبات عبر جميع أجهزتك. استخدم نفس الرمز على جميع الأجهزة.';
+        saveText.textContent = 'حفظ ومزامنة';
+        input.placeholder = 'أدخل رمز المزامنة (4+ أحرف)';
+    } else {
+        title.textContent = 'Sync Alarms';
+        desc.textContent = 'Enter a sync code to sync your meal alarms across all your devices. Use the same code on all devices.';
+        saveText.textContent = 'Save & Sync';
+        input.placeholder = 'Enter sync code (4+ characters)';
+    }
+    
+    input.value = getSyncCode();
+    modal.style.display = 'flex';
+}
+
+function closeSyncCodeModal() {
+    document.getElementById('sync-code-modal').style.display = 'none';
+}
+
+async function saveSyncCode() {
+    const input = document.getElementById('sync-code-input');
+    const code = input.value.trim();
+    const lang = currentLang || 'en';
+    
+    if (code.length < 4) {
+        showToast(lang === 'ar' ? 'الرمز يجب أن يكون 4 أحرف على الأقل' : 'Code must be at least 4 characters', 'error');
+        return;
+    }
+    
+    setSyncCode(code);
+    closeSyncCodeModal();
+    
+    // Fetch alarms from server
+    await fetchAlarmsFromServer();
+    
+    showToast(lang === 'ar' ? 'تم تعيين رمز المزامنة' : 'Sync code set successfully', 'success');
+}
+
+async function fetchAlarmsFromServer() {
+    const syncCode = getSyncCode();
+    if (!syncCode) return;
+    
+    try {
+        const response = await fetch(`/api/meal-alarms?sync_code=${encodeURIComponent(syncCode)}`);
+        const data = await response.json();
+        
+        if (data.success) {
+            cachedAlarms = data.alarms;
+            localStorage.setItem('madinti_meal_alarms', JSON.stringify(data.alarms));
+            updateAlarmIcons();
+        }
+    } catch (e) {
+        console.log('Failed to fetch alarms from server');
+    }
+}
+
+async function saveAlarmToServer(mealType, time, enabled) {
+    const syncCode = getSyncCode();
+    if (!syncCode) return;
+    
+    try {
+        await fetch('/api/meal-alarms', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                sync_code: syncCode,
+                meal_type: mealType,
+                time: time,
+                enabled: enabled
+            })
+        });
+    } catch (e) {
+        console.log('Failed to save alarm to server');
+    }
+}
+
+async function markAlarmTriggeredOnServer(mealType) {
+    const syncCode = getSyncCode();
+    if (!syncCode) return;
+    
+    const today = new Date().toDateString();
+    try {
+        await fetch('/api/meal-alarms/trigger', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                sync_code: syncCode,
+                meal_type: mealType,
+                date: today
+            })
+        });
+    } catch (e) {
+        console.log('Failed to mark alarm triggered on server');
+    }
+}
+
 function getMealAlarms() {
+    if (cachedAlarms) return cachedAlarms;
+    
     const stored = localStorage.getItem('madinti_meal_alarms');
     return stored ? JSON.parse(stored) : {
         breakfast: { time: '08:00', enabled: false },
@@ -2975,6 +3111,7 @@ function getMealAlarms() {
 }
 
 function saveMealAlarms(alarms) {
+    cachedAlarms = alarms;
     localStorage.setItem('madinti_meal_alarms', JSON.stringify(alarms));
     updateAlarmIcons();
 }
@@ -3026,7 +3163,7 @@ function closeMealAlarmModal() {
     currentAlarmMeal = null;
 }
 
-function saveMealAlarm() {
+async function saveMealAlarm() {
     if (!currentAlarmMeal) return;
     
     const timeInput = document.getElementById('alarm-time-input');
@@ -3039,6 +3176,10 @@ function saveMealAlarm() {
     };
     
     saveMealAlarms(alarms);
+    
+    // Save to server for cross-device sync
+    await saveAlarmToServer(currentAlarmMeal, timeInput.value, enabledToggle.checked);
+    
     closeMealAlarmModal();
     
     const lang = currentLang || 'en';
@@ -3054,16 +3195,19 @@ function checkMealAlarms() {
     const alarms = getMealAlarms();
     const now = new Date();
     const currentTime = now.toTimeString().slice(0, 5); // HH:MM format
+    const today = now.toDateString();
     
     for (const [meal, alarm] of Object.entries(alarms)) {
         if (alarm.enabled && alarm.time === currentTime) {
-            // Check if we already triggered this alarm today
+            // Check if we already triggered this alarm today (locally or on server)
             const lastTrigger = localStorage.getItem(`alarm_triggered_${meal}`);
-            const today = now.toDateString();
+            const serverTrigger = alarm.last_triggered_date;
             
-            if (lastTrigger !== today) {
+            if (lastTrigger !== today && serverTrigger !== today) {
                 triggerMealAlarm(meal);
                 localStorage.setItem(`alarm_triggered_${meal}`, today);
+                // Also mark on server for cross-device sync
+                markAlarmTriggeredOnServer(meal);
             }
         }
     }
@@ -3130,7 +3274,12 @@ function dismissAlarmNotification() {
     document.getElementById('alarm-notification').style.display = 'none';
 }
 
-function initMealAlarms() {
+async function initMealAlarms() {
+    updateSyncCodeDisplay();
+    
+    // Fetch alarms from server if sync code is set
+    await fetchAlarmsFromServer();
+    
     updateAlarmIcons();
     
     // Clear old alarm triggers at midnight
@@ -3149,6 +3298,9 @@ function initMealAlarms() {
     
     // Also check immediately
     checkMealAlarms();
+    
+    // Periodically sync with server (every 5 minutes)
+    setInterval(fetchAlarmsFromServer, 300000);
 }
 
 // Initialize alarms when page loads
